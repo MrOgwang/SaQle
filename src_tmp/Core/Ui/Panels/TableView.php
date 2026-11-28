@@ -58,7 +58,7 @@ final class TableView {
          }
 
          if($this->model::has_soft_delete()){
-             $query->where(config('model.is_removed_column')."__eq", 0);
+             $query->where(config('db.table.is_removed_column')."__eq", 0);
          }
          
          $this->data = $query->paginate(page: $page, count: $records)->all()->present('admin');

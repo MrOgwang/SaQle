@@ -11,15 +11,15 @@ class DefaultFileUrlEncoder implements FileUrlEncoderInterface {
          return base64_to_url(
              encrypt(
                  json_encode($file_meta), 
-                 config('app.media_encrypt_key'), 
-                 config('app.media_encrypt_salt')
+                 config('app.media.encrypt.url.key'), 
+                 config('app.media.encrypt.url.salt')
              )
          );
      }
 
      public function decode(string $encoded) : array {
 
-         $decrypted = decrypt($encoded, config('app.media_encrypt_key'), config('app.media_encrypt_salt'));
+         $decrypted = decrypt($encoded, config('app.media.encrypt.url.key'), config('app.media.encrypt.url.salt'));
 
          if(!$decrypted){
              throw internal_server_error_exception();

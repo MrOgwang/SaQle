@@ -9,7 +9,7 @@ use SaQle\Core\Queue\Drivers\{
 
 trait QueueUtils {
 	 protected static function resolve_driver() : QueueDriverInterface {
-         $driver = config('queue.driver');
+         $driver = config('app.queue.driver');
 
          return match($driver){
              'db' => new DatabaseQueueDriver(),
@@ -33,7 +33,7 @@ trait QueueUtils {
              }
          }
          
-         return config('queue.default');
+         return config('app.queue.default');
      }
 
 }

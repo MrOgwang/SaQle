@@ -51,7 +51,7 @@ final class ExceptionHandler {
           * 
           * NOTE: In the future one flag must be able to override the other
           * */
-         if(config('error.should_log')){
+         if(config('app.errors.logging.enabled')){
              log_to_file($e);
          }
      }

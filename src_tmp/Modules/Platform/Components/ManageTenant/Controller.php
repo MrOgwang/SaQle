@@ -9,7 +9,7 @@ class Controller {
 
 	 public function get(string $slug) : Message {
 
-	 	 $tenant_model = config('tenancy.model_class');
+	 	 $tenant_model = config('tenancy.tenant.model');
 
 	 	 $tenant = $tenant_model::using(system_connection())->get()->where('slug__eq', $slug)->limit(1)->first_or_null();
 

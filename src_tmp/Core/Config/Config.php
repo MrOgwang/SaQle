@@ -142,7 +142,9 @@ final class Config {
 
              'session_tenant_key' => '__tenant',
 
-             'page_component' => 'saqle.lib.page'
+             'page_component' => 'saqle.lib.page',
+
+             'error_component' => 'saqle.lib.error'
          ];
      }
 }

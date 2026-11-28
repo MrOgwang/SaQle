@@ -10,10 +10,10 @@ class JwtUserIDResolver implements UserIDResolverInterface {
 
      public function create(UserInterface $user): string {
 
-         $issuer     = config('auth.jwt_iss') ?? config('app.domains.root'); //the domain issuing the token
+         $issuer     = config('auth.tokens.jwt.issuer') ?? config('app.domain.root'); //the domain issuing the token
          $issued_at  = time();                          //the time issued in secends
          $not_before = time();                          //the time in seconds before which token is not valid
-         $expires_at = $issued_at + (config('auth.jwt_ttl') * 60);     //time to expire token
+         $expires_at = $issued_at + config('auth.tokens.jwt.ttl');     //time to expire token
          
          $payload = [
              'iat'       => $issued_at,
@@ -67,7 +67,7 @@ class JwtUserIDResolver implements UserIDResolverInterface {
          $payload = json_encode($payload);
          $payload = $this->base64_url_encode($payload);
 
-         $signature = hash_hmac("sha256", $header.".".$payload, config('auth.jwt_key'), true);
+         $signature = hash_hmac("sha256", $header.".".$payload, config('auth.tokens.jwt.secret'), true);
          $signature = $this->base64_url_encode($signature);
          return $header.".".$payload.".".$signature;
      }
@@ -77,7 +77,7 @@ class JwtUserIDResolver implements UserIDResolverInterface {
              throw new \Exception("invalid token format");
          }
 
-         $signature = hash_hmac("sha256", $matches["header"].".".$matches["payload"], config('auth.jwt_key'), true);
+         $signature = hash_hmac("sha256", $matches["header"].".".$matches["payload"], config('auth.tokens.jwt.secret'), true);
          $signature_from_token = $this->base64_url_decode($matches["signature"]);
 
          if(!hash_equals($signature, $signature_from_token)) {

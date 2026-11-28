@@ -75,7 +75,7 @@ class TenantMiddleware implements RequestMiddleware, ResponseMiddleware {
 
          if(Session::has('__manage_tenant__')){
 
-             $auth_model = config('auth.model_class');
+             $auth_model = config('auth.users.model');
 
              $user = $auth_model::get()->where('user_id', $request->user->user_id)->first_or_null();
 

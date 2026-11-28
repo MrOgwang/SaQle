@@ -14,7 +14,7 @@ class Mail {
 
      public static function queue(Mailable $mail, int $delay = 0, int $priority = 0){
 
-         $queue = config('queue.routing', [])['mail'] ?? "emails";
+         $queue = config('app.queue.routing', [])['mail'] ?? "emails";
          
          $manager = new QueueManager();
 

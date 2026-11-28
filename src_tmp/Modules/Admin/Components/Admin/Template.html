@@ -54,7 +54,7 @@
              @if($is_platform)
              <form method='POST' action="/saqle/signout">
              @else
-             <form method='POST' action="{{ route(config('auth.logout_route')) }}">
+             <form method='POST' action="{{ route(config('auth.routes.logout')) }}">
              @endif
                  @csrf
                  <button type='submit' class="flex center logout">

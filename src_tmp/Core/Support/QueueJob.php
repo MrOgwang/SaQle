@@ -20,6 +20,6 @@ trait QueueJob {
      }
 
      public function default_queue() : string {
-         return config('queue.default');
+         return config('app.queue.default');
      }
 }

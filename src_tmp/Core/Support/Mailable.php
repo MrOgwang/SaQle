@@ -108,6 +108,6 @@ abstract class Mailable implements Queueable {
      }
 
      public function default_queue() : string {
-         return config('queue.routing', [])['mail'] ?? "emails";
+         return config('app.queue.routing', [])['mail'] ?? "emails";
      }
 }

@@ -14,7 +14,7 @@ class Directory {
      protected array $blueprints = [];
 
      public function __construct(){
-         $this->blueprints = config('dir.blueprints', []);
+         $this->blueprints = config('app.media.blueprints', []);
      }
 
      public function create(string $path): string {

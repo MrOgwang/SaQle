@@ -107,7 +107,7 @@ final class Table {
       * 
       * RETURN_EXISTING - Return existing record(s) as it is. (alongside newly added ones if multiple records are being inserted)
       * 
-      * Defaults to the value set using config('model.action_on_duplicate') constant in app config, which defaults to ABORT_WITH_ERROR
+      * Defaults to the value set using config('db.table.action_on_duplicate') constant in app config, which defaults to ABORT_WITH_ERROR
       * 
       * */
      private string $_action_on_duplicate = '';
@@ -294,17 +294,17 @@ final class Table {
      public function set_table_defaults($model_class){
          $this->model_class = $model_class;
          $this->table_name = strtolower((new ReflectionClass($model_class))->getShortName());
-         $this->_with_user_audit = config('model.with_user_audit');
-         $this->_with_timestamps = config('model.with_timestamps');
-         $this->_with_soft_delete = config('model.with_soft_delete');
-         $this->created_at_column = config('model.created_at_column');
-         $this->author_column = config('model.author_column');
-         $this->modified_at_column = config('model.modified_at_column');
-         $this->modifier_column = config('model.modifier_column');
-         $this->is_removed_column = config('model.is_removed_column');
-         $this->removed_at_column = config('model.removed_at_column');
-         $this->remover_column = config('model.remover_column');
-         $this->action_on_duplicate(config('model.action_on_duplicate'));
+         $this->_with_user_audit = config('db.table.with_user_audit');
+         $this->_with_timestamps = config('db.table.with_timestamps');
+         $this->_with_soft_delete = config('db.table.with_soft_delete');
+         $this->created_at_column = config('db.table.created_at_column');
+         $this->author_column = config('db.table.author_column');
+         $this->modified_at_column = config('db.table.modified_at_column');
+         $this->modifier_column = config('db.table.modifier_column');
+         $this->is_removed_column = config('db.table.is_removed_column');
+         $this->removed_at_column = config('db.table.removed_at_column');
+         $this->remover_column = config('db.table.remover_column');
+         $this->action_on_duplicate(config('db.table.action_on_duplicate'));
      }
 
      public function clean_model_fields(){
@@ -396,7 +396,7 @@ final class Table {
 
      public function primary_key(string $name, ?string $type = null){
          $this->pk_name = $name;
-         $this->pk_type = $type ?? config('model.pk_type');
+         $this->pk_type = $type ?? config('db.table.pk_type');
      }
 
      public function temporary(bool $temporary = true){
@@ -714,7 +714,7 @@ final class Table {
 
      private static function assert_auth_model_exists(string $field) : string {
 
-         $model_class = config('auth.model_class');
+         $model_class = config('auth.users.model');
 
          if($model_class && class_exists($model_class) && is_subclass_of($model_class, Model::class)){
              return $model_class;
@@ -727,64 +727,64 @@ final class Table {
 
          $auth_model = self::assert_auth_model_exists('author');
          
-         return self::one_of($auth_model, foreign_key: $auth_model::get_pk_name())->column(config('model.author_column'));
+         return self::one_of($auth_model, foreign_key: $auth_model::get_pk_name())->column(config('db.table.author_column'));
      }
 
      public static function author_field2(?string $pk_type = null) : IField {
 
-         $pk_type ??= config('model.pk_type');
+         $pk_type ??= config('db.table.pk_type');
 
          return $pk_type === 'UUID' ? 
-         self::char_field()->column(config('model.author_column')) : 
-         self::integer_field()->column(config('model.author_column'));
+         self::char_field()->column(config('db.table.author_column')) : 
+         self::integer_field()->column(config('db.table.author_column'));
      }
 
      public static function modifier_field() : IField {
 
          $auth_model = self::assert_auth_model_exists('modifier');
 
-         return self::one_of($auth_model, foreign_key: $auth_model::get_pk_name())->column(config('model.modifier_column'));
+         return self::one_of($auth_model, foreign_key: $auth_model::get_pk_name())->column(config('db.table.modifier_column'));
      }
 
      public static function modifier_field2() : IField {
          
-         $pk_type ??= config('model.pk_type');
+         $pk_type ??= config('db.table.pk_type');
 
          return $pk_type === 'UUID' ? 
-         self::char_field()->column(config('model.modifier_column')) : 
-         self::integer_field()->column(config('model.modifier_column'));
+         self::char_field()->column(config('db.table.modifier_column')) : 
+         self::integer_field()->column(config('db.table.modifier_column'));
      }
 
      public static function remover_field() : IField {
 
          $auth_model = self::assert_auth_model_exists('remover');
 
-         return self::one_of($auth_model, foreign_key: $auth_model::get_pk_name())->column(config('model.remover_column'));
+         return self::one_of($auth_model, foreign_key: $auth_model::get_pk_name())->column(config('db.table.remover_column'));
 
      }
 
      public static function remover_field2() : IField {
 
-         $pk_type ??= config('model.pk_type');
+         $pk_type ??= config('db.table.pk_type');
 
          return $pk_type === 'UUID' ? 
-         self::char_field()->column(config('model.remover_column')) : 
-         self::integer_field()->column(config('model.remover_column'));
+         self::char_field()->column(config('db.table.remover_column')) : 
+         self::integer_field()->column(config('db.table.remover_column'));
      }
 
      public static function created_at_field() : IField {
-         return self::datetime_field()->column(config('model.created_at_column'));
+         return self::datetime_field()->column(config('db.table.created_at_column'));
      }
 
      public static function modified_at_field() : IField {
-         return self::datetime_field()->column(config('model.modified_at_column'));
+         return self::datetime_field()->column(config('db.table.modified_at_column'));
      }
 
      public static function removed_at_field() : IField {
-         return self::datetime_field()->column(config('model.removed_at_column'));
+         return self::datetime_field()->column(config('db.table.removed_at_column'));
      }
 
      public static function is_removed_field() : IField {
-         return self::boolean_field()->column(config('model.is_removed_column'));
+         return self::boolean_field()->column(config('db.table.is_removed_column'));
      }
 }

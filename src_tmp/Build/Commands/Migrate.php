@@ -229,7 +229,7 @@ class Migrate extends Command {
 
              $command = CommandContext::init();
 
-             $tenant_model = config('tenancy.model_class');
+             $tenant_model = config('tenancy.tenant.model');
 
              $tenants = $tenant_model::using(system_connection())->get()->all();
 

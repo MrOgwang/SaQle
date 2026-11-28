@@ -78,14 +78,7 @@ class ComponentCompiler {
                  'app.'.strtolower((new ReflectionClass($am))->getShortName())
              );
          }
-
-         //Additional component directories.
-         foreach (config('app.extra_components_dirs') as $directory) {
-             self::add_components_dir(
-                 path_join([config('base_path'), $directory]),
-                 'app'
-             );
-         }
+         
      }
 
      //Compile components.

@@ -11,7 +11,7 @@ class StorageServiceProvider extends ServiceProvider {
 
      public function register(): void {
 
-         $storage_drivers = config('app.media_storage_drivers');
+         $storage_drivers = config('app.media.storage.all');
 
          foreach($storage_drivers as $name => $config){
              

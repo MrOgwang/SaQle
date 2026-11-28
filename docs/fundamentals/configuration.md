@@ -284,34 +284,53 @@ General application settings contained in `App.php` file.
 ```php
 <?php
 return [
-	 /**
-	  * Application name.
-	  * */
-     'name' => '',
+     /**
+      * ------------------------------
+      * APPLICATION NAME
+      * ------------------------------
+      * */
+     'name' => env('APP_NAME', 'SaQle'),
 
      /**
+      * --------------------------------------------
+      * SECRET CRYPTOGRAPHIC KEY
+      * --------------------------------------------
       * Application's secret cryptographic key
       * This is used to sign component asset urls
       * */
-     'key' => '',
+     'key' => env('SECRET_CRYPTOGRAPHIC_KEY', ''),
 
      /**
-      * whether to display errors
+      * -------------------------------------------
+      * DISPLAY ERRORS
+      * ------------------------------------------
+      * Controls whether standard runtime errors, warnings and
+      * notices appear in the browser output.
+      * 
+      * Defaults to 0
       * */
-	 'display_errors' => 0,
+	 'display_errors' => env('DISPLAY_ERRORS', 0),
 
      /**
-      * whether to display startup errors
+      * ----------------------------------------------
+      * DISPLAY STARTUP ERRORS
+      * ----------------------------------------------
+      * Controls whether errors that happen during 
+      * PHP's initial boot-up sequence are shown
       * */
-	 'display_startup_errors' => 0,
+	 'display_startup_errors' => env('DISPLAY_STARTUP_ERRORS', 0),
 
-     //domain configurations
+     /**
+      * ----------------------------------------------------
+      * DOMAIN SETTINGS
+      * ----------------------------------------------------
+      * */
      'domain' => [
          /**
           * The canonical/root domain of the application.
-          * Used for URL genetaion and redirects
+          * Used for URL generation and redirects
           * */
-         'root' => '',
+         'root' => env('ROOT_DOMAIN'),
 
          /**
           * Domains that represent the central application
@@ -326,75 +345,202 @@ return [
      ],
 
  	 /**
-      * List of all the modules installed in the project
+      * --------------------------------------------------
+      * MODULES
+      * -------------------------------------------------
+      * List of all the module classes installed in the project
       * */
  	 'modules' => [],
-     
+
      /**
-      * the media url encryption key
+      * ------------------------------------------------
+      * MEDIA SETTINGS
+      * ------------------------------------------------
       * */
-     'media_encrypt_key' => '',
+     'media' => [
+         //media encryption keys and salts
+         'encrypt' => [
+             'url' => [
+                  'key' => env('MEDIA_URL_ENCRYPT_KEY', ''),
+                  'salt' => env('MEDIA_URL_ENCRYPT_SALT', '')
+             ]
+         ],
 
-     //the media url encryption salt
-     'media_encrypt_salt' => '',
+         //media storage drivers
+         'storage' => [
+            'default' => 'local',
+            'all'     => [
+                'local' => [
+                    'root'       => 'media',
+                    'base_url'   => '/media',
+                    'visibility' => 'private',
+                ],
+                's3' => [
+                    'root'       => 'media', 
+                    'base_url'   => 'https://yourdomain.com',
+                    'visibility' => 'private',
+                    'key'        => env('S3_ACCESS_KEY'),
+                    'secret'     => env('S3_SECRET_KEY'),
+                    'region'     => 'us-east-1',
+                    'bucket'     => 'my-app-bucket',
+                    'endpoint'   => 'https://amazonaws.com'
+                ],
+                'sftp' => [
+                    'root'       => '/uploads/media',
+                    'base_url'   => 'https://yourdomain.com',
+                    'visibility' => 'private',
+                    'host'       => '://yourdomain.com',
+                    'username'   => env('SFTP_USER_NAME'),
+                    'password'   => env('SFTP_PASSWORD'),
+                    'port'       => 22
+                ],
+            ]
+         ],
 
-     //media storage drivers
-     'media_storage_drivers' => [],
-
- 	 //api url prefixes
- 	 'api_url_prefixes' => ['/api/v1/'],
+         //media location blueprints
+         'blueprints' => [
+             'users.avatars' => '/users/avatars/{{ user_id }}/'
+         ]
+     ],
 
      /**
-       * By default, components will be searched in the top level project directory, or inside
-       * the individual module directories as listed in modules. 
-       * 
-       * In cases where your components also exist in other places, list the directory
-       * names here relative to the root directory.
-     * */
-     'extra_components_dirs' => [],
+      * -----------------------------------------------
+      * ROUTE SETTINGS
+      * -----------------------------------------------
+      * */
+     'routes' => [
+         'api' => [
+             'prefix' => ['/api'],
+             'versions' => ['v1', 'v2']
+         ]
+     ],
 
      /**
-       * By default, models will be searched in the top level project directory, or inside
-       * the individual module directories as listed in modules. 
-       * 
-       * In cases where your models also exist in other places, list the directory
-       * names here relative to the root directory.
-     * */
-     'extra_models_dirs' => [],
+      * ------------------------------------------
+      * COMPONENT SETTINGS
+      * ------------------------------------------
+      * */
+     'component' => [
+         'template_ext' => 'html'
+     ],
 
      /**
-       * By default, routes will be searched in the top level project directory, or inside
-       * the individual module directories as listed in modules. 
-       * 
-       * In cases where your routes also exist in other places, list the directory
-       * names here relative to the root directory.
-     * */
-     'extra_routes_dirs' => [],
+      * -------------------------------------------
+      * SYSTEM SETTINGS
+      * ------------------------------------------
+      * */
+     'system' => [
+         'date_format' => 'd/m/Y',
+         'time_format' => 'g:i A'
+     ],
 
      /**
-       * This is the extension of component temnplate files:
-       *  
-       * Defaults to html
-       * */ 
-     'component_template_ext' => 'html',
-
-     //system date format
-     'system_date_format' => 'd-m-Y',
-
-     //default time zone
+      * ----------------------------------------------
+      * APPLICATION TIMEZONE
+      * ---------------------------------------------
+      * */
  	 'timezone' => 'Africa/Nairobi',
- 	 
- 	 //system administrator settings
- 	 'system_admin_email' => '',
-     
- 	 'system_admin_name'  => ''
+
+     /**
+      * ---------------------------------------------
+      * EMAIL SETTINGS
+      * ---------------------------------------------
+      * */
+     'mail' => [
+         'driver' => 'smtp', //smtp, sendmail, mailgun
+         'username' => env('EMAIL_USER_NAME'),
+         'password' => env('EMAIL_PASSWORD'),
+         'host' => env('EMAIL_HOST'),
+         'port' => env('EMAIL_PORT'),
+         'sender_name' => env('EMAIL_SENDER_NAME'),
+         'sender_address' => env('EMAIL_SENDER_ADDRESS'),
+         'encryption' => 'ssl'
+     ],
+
+     /**
+      * ----------------------------------------------------
+      * QUEUE SETTINGS
+      * ----------------------------------------------------
+      * */
+     'queue' => [
+         'driver' => 'db',
+
+         'default' => 'default',
+
+         //map features to queue names
+         'routing' => [
+             'mail' => 'emails',
+             'notifications' => 'notifications',
+             'reports' => 'reports',
+             'uploads' => 'uploads',
+             'webhooks' => 'webhooks'
+         ],
+
+         //worker settings per queue
+         'queues' => [
+             'emails' => [
+                 'priority' => 10,
+                 'timeout' => 60,
+                 'tries' => 3
+             ],
+             'notifications' => [
+                 'priority' => 20,
+                 'timeout' => 30,
+                 'tries' => 5
+             ],
+             'reports' => [
+                 'priority' => 1,
+                 'timeout' => 300,
+                 'tries' => 1
+             ]
+         ]
+     ],
+
+     /**
+      * -----------------------------------------------
+      * ERROR SETTINGS
+      * -----------------------------------------------
+      * */
+     'errors' => [
+         /**
+          * Controls which PHP errors are reported 
+          * by the application
+          * */
+         'reporting' => E_ALL,
+
+         /**
+          * Whether errors and exceptions
+          * should be displayed to users
+          * */
+         'display' => false,
+
+         /**
+          * Whether detailed diagnostic information
+          * be exposed
+          * */
+         'debug' => true,
+
+         /**
+          * Whether errors should be logged and
+          * where
+          * */
+         'logging' => [
+             'enabled' => true,
+             'default' => 'file',
+             'channels' => [
+                 'file' => [
+                     'path' => '/logs/errors.txt'
+                 ]
+             ]
+         ]
+     ]
  ]
 ?>
 ```
 
 #### Authentication
 
-`Auth.php` file.
+Authentication and authorization settings contained in `Auth.php` file.
 
 ```php
 <?php
@@ -402,236 +548,337 @@ use SaQle\Auth\Models\BaseUser;
 use SaQle\Auth\Services\AuthenticationService;
 use SaQle\Auth\Identity\User\Providers\DefaultUserProvider;
 return [
-	 /**
-	  * --------------------------------------------
-	  * LOG IN STRATEGIES
-	  * -------------------------------------------
-	  * All ll the ways you would like users 
-	  * to log into your application
-	  * */
-	 'strategies' => [
-	 	 'default' => 'password',
-	 	 'all'     => ['password', 'google', 'link']
-	 ],
+    /*
+    *------------------------------------------------
+    * DEFAULT AUTHENTICATION STRATEGY
+    *------------------------------------------------
+    */
+    'defaults' => [
+        'strategy' => 'password',
+    ],
 
-     /**
-      * --------------------------------------------------
-      * USER PROVIDER
-      * -------------------------------------------------
-      * Takes in a User ID and returns a user object 
-      * that is injected into your request.
-      * 
-      * Allows you to define how the session user is
-      * to be represented in your application
-      * */
-	 'user_provider' => DefaultUserProvider::class,
+    /*
+    *-----------------------------------------
+    * AUTHENTICATION STRATEGIES
+    *-----------------------------------------
+    */
+    'strategies' => [
+        'enabled' => [
+            'password',
+            'google',
+            'link',
+        ],
+    ],
 
-     /**
-      * -------------------------------------------------
-      * LOG IN ROUTE
-      * -------------------------------------------------
-      * The name of the route responsible for signing in
-      * users into your application
-      * */
-	 'login_route' => null,
+    /*
+    *-------------------------------------------------
+    * USER CONFIGURATION
+    *-------------------------------------------------
+    */
+    'users' => [
+        'model' => BaseUser::class,
+        'provider' => DefaultUserProvider::class,
+        'backend' => AuthenticationService::class,
+    ],
 
-	 /**
-      * -------------------------------------------------
-      * LOG OUT ROUTE
-      * -------------------------------------------------
-      * The name of the route responsible for signing out
-      * users
-      * */
-	 'logout_route' => null,
+    /*
+    *-----------------------------------------------
+    * AUTHENTICATION ROUTES
+    *----------------------------------------------
+    */
+    'routes' => [
+        'login' => null,
+        'logout' => null,
+    ],
 
-	 /**
-	  * ------------------------------------------------
-	  * MODEL CLASS
-	  * ------------------------------------------------
-	  * This is the model that represents a user.
-	  * Must implement a `UserInterface` interface
-	  * */
-	 'model_class' => BaseUser::class,
+    /*
+    *---------------------------------------------
+    * PASSWORD HASHING
+    *---------------------------------------------
+    */
+    'passwords' => [
+        'default' => [
+            'algorithm' => PASSWORD_ARGON2ID,
+            'options' => [
+                'memory_cost' => 65536,
+                'time_cost' => 4,
+                'threads' => 2,
+            ],
+        ],
+    ],
 
-     /**
-      * ------------------------------------------------------
-      * BACKEND CLASS
-      * ------------------------------------------------------
-      * The service class responsible for user authentication
-      * */
- 	 'backend_class' => AuthenticationService::class,
- 	 
- 	 /**
- 	  * ------------------------------------------------------------
- 	  * PASSWORDS
- 	  * -----------------------------------------------------------
- 	  * Preferred password hashing strategies for your application
- 	  * */
- 	 'passwords' => [
- 	 	 'default' => [
- 	 	 	 'algorithm' => PASSWORD_ARGON2ID,
-		     'options' => [
-		         'memory_cost' => 65536,
-		         'time_cost' => 4,
-		         'threads' => 2,
-		     ],
- 	 	 ]
- 	 ],
+    /*
+    *------------------------------------------------
+    * PASSWORD RESET
+    *-----------------------------------------------
+    */
+    'password_reset' => [
+        'enabled' => true,
+        'token_expiry' => 3600, //seconds
+        'throttle' => 3600, //seconds
+    ],
 
-     /**
-      * the jwt token key
-      * */
- 	 'jwt_key' => '',
+    /*
+    *--------------------------------------------
+    * ACCOUNT VERIFICATION
+    *--------------------------------------------
+    */
+    'verification' => [
+        'enabled' => false,
+        'expiry' => 3600, //seconds
+    ],
 
- 	 /**
- 	  * Number of minutes a jwt token remains valid.
- 	  * Defaults to 5 minutes
- 	  * */
- 	 'jwt_ttl' => 5,
+    /*
+    *--------------------------------------------
+    * REMEMBER ME
+    *--------------------------------------------
+    */
+    'remember_me' => [
+        'enabled' => true,
+        'lifetime' => 2592000, //seconds
+    ],
 
- 	 /**
- 	  * the jwt issuer
- 	  * */
- 	 'jwt_iss' => ''
- ]
+    /*
+    *--------------------------------------------
+    * TOKEN CONFIGURATION
+    *-------------------------------------------
+    */
+    'tokens' => [
+        'jwt' => [
+            'secret' => '',
+            'issuer' => '',
+            'audience' => null,
+            'algorithm' => 'HS256',
+            'ttl' => 300, //seconds
+            'leeway' => 0,
+        ],
+    ],
+
+    /*
+    *--------------------------------------------
+    * AUTHENTICATION SECURITY
+    *-------------------------------------------
+    */
+    'security' => [
+        'login' => [
+            'max_attempts' => 5,
+            'lockout_duration' => 900, //seconds
+        ],
+    ]
+];
 ?>
 ```
 
 #### Database
 
-`Db.php` file.
+Database settings contained in `Db.php` file.
 
 ```php
 <?php
+use App\Databases\Schemas\DefaultDbSchema;
+use SaQle\Orm\Database\SystemSchema;
 return [
-	 /**
-      * The default connection to use.
-      * 
-      * This only takes effect where more than one connection is listed.
-      * 
-      * If not provided, the first connection in the list
-      * of connections will always be used as the default connection.
-      * 
+     /**
+      * -----------------------------------------------
+      * DB CONNECTIONS
+      * -----------------------------------------------
       * */
-     'default_connection' => '',
+     'connections' => [
+         'default' => [ 
+             'driver'    => 'mysql', 
+             'port'      => 3306, 
+             'username'  => env('DB_USER_NAME', 'root'), 
+             'password'  => env('DB_PASSWORD', ''),
+             'host'      => env('DB_HOST', 'localhost'),
+             'databases' => [ 
+                 'default' => [
+                     'name' => env('DB_NAME', 'mydb'),
+                     'schema' => DefaultDbSchema::class
+                 ],
 
-      /**
-      * The default database to use.
-      * 
-      * This only takes effect where more than one database is listed for the default connection.
-      * 
-      * If not provided, the first database in the list
-      * of databases for the default connection will be 
-      * used as the default database.
-      * 
-      * */
-     'default_database' => '',
+                 'system' => [ 
+                     'name' => env('DB_NAME', 'mydb').'_system',
+                     'schema' => SystemSchema::class
+                 ]
+             ] 
+         ],
+     ],
 
      /**
-      * Define all the database connections
+      * -----------------------------------------
+      * DATABASE TABLE SETTINGS
+      * ----------------------------------------
       * */
-     'connections' => []
+     'table' => [
+         /**
+          * Default primary key type for your database tables.
+          * Options [UUID, AUTO]
+         **/
+         'pk_type' => 'UUID',
+
+         /**
+          * Automatically adds an author, modifier and remover
+          * fields to your models, hence tables,
+          * without explicitly defining them.
+          * */
+         'with_user_audit' => true,
+
+         /**
+          * If with_user_adit is true, this is the name
+          * of your author column.
+          * */
+         'author_column' => 'author_id',
+
+         /**
+          * If with_user_adit is true, this is the name
+          * of your modifier column.
+          * */
+         'modifier_column' => 'modifier_id',
+
+         /**
+          * If with_user_adit is true, this is the name
+          * of your remover column.
+          * */
+         'remover_column' => 'remover_id',
+
+          /**
+           * Automatically adds a created_at, modified_at and
+           * removed_at fields to your models, hence your tables,
+           * without explicitly defining them
+           * */
+         'with_timestamps' => true,
+
+         /**
+          * If with_timestamps is true, this is the name
+          * of your created_at column.
+          * */
+         'created_at_column' => 'created_at',
+
+         /**
+          * If with_timestamps is true, this is the name
+          * of your modified_at column.
+          * */
+         'modified_at_column' => 'modified_at',
+
+         /**
+          * If with_timestamps is true, this is the name
+          * of your removed_at column.
+          * */
+         'removed_at_column' => 'removed_at',
+
+         /**
+          * Turns on soft deletes on your tables and 
+          * automatically adds an is_removed field to your
+          * models, hence tables without explicitly defining it.
+          * */
+         'with_soft_delete' => true,
+
+         /**
+          * If with_soft_delete is true, this is the name
+          * of the column that tracks deleted rows.
+          * */
+         'is_removed_column' => 'is_removed',
+
+         /**
+          * What happens when duplicates are encountered 
+          * during insert or update operations.
+          * 
+          * ABORT_WITH_ERROR
+          * Abort the insert or update operation and throw an exception
+          * 
+          * INSERT_MINUS_DUPLICATE
+          * Insert or update only the data that is not duplicating
+          * 
+          * UPDATE_ON_DUPLICATE
+          * Update the record that is already existing 
+          * with incoming values and return the updated version.
+          * 
+          * RETURN_EXISTING - 
+          * Return existing record(s) as is,
+          * Alongside newly added ones if multiple records are being inserted
+          * 
+          * Defaults to ABORT_WITH_ERROR
+          * 
+          * */ 
+         'action_on_duplicate' => 'ABORT_WITH_ERROR'
+
+     ]
 ]
 ?>
 ```
 
-#### Directory
-
-#### Error
-
-#### Mail
-
-#### Model
-
-#### Queue
-
 #### Session
 
-`Session.php` file.
+Session settings contained in `Session.php` file.
 
 ```php
 <?php
 use SaQle\Session\SessionHandler;
 return [
-      /**
-      * -----------------------------------------------
-      * COOKIE DOMAIN
-      * -----------------------------------------------
-      * Which domain the session cookie is valid for
-      * Example: 
-      * - If set to .example.com, the cookie works for www.example.com, 
-      * api.example.com, app.example.com.
-      * - If left blank, it defaults to the current host only
-      * 
-      * This is important if you want a single signon 
-      * across multiple sub domains
-      * */
-      'cookie_domain' => env('cookie_domain', $_SERVER['HTTP_HOST'] ?? ''),
 
-      /**
-      *-------------------------------------------------------
-      * SESSION HANDLER
-      * -----------------------------------------------------
-      * The mechanism by which session data is stored and retrieved
-      * 
-      * By default PHP saves sessions in files on disk (/tmp/sess_xxx)
-      * But you can override this with your own storage 
-      * (e.g., database, Redis, Memcached).
-      * */
-      'handler' => SessionHandler::class,
+    /*
+    *-------------------------------------------
+    * SESSION HANDLER
+    *--------------------------------------------
+    * Defines the mechanism used to store and retrieve session data.
+    * By default, PHP uses file-based session storage.
+    */
+    'handler' => SessionHandler::class,
 
-      /**
-      * ---------------------------------------------------------
-      * SESSION GC MAXLIFETIME
-      * ----------------------------------------------------------
-      * Lifetime (in seconds) of session data stored on the server 
-      * before garbage collection may delete it.
-      * 
-      * Controls how long session data exists on the server. 
-      * If too low, users get logged out often
-      * 
-      * Defaults to 1440 seconds(24 minutes)
-      * */
-     'gc_maxlifetime' => env('session_gc_maxlifetime', 1440),
+    /*
+    *---------------------------------------------------
+    * SESSION LIFETIME
+    *---------------------------------------------------
+    * Maximum lifetime of server-side session data in seconds.
+    * Defaults to 1440 seconds (24 minutes).
+    */
+    'lifetime' => 1440,
 
-      /**
-       * ------------------------------------------------------
-       * SESSION COOKIE LIFETIME
-       * -----------------------------------------------------
-       * Lifetime (in seconds) of the cookie on the client's browser.
-       * 
-       * Controls how long the browser remembers the session ID.
-       * 
-       * Defaults to 0 - which means until browser is closed
-       * */
-     'cookie_lifetime' => env('session_cookie_lifetime', 0),
+    /*
+    *--------------------------------------------------
+    * SESSION COOKIE
+    *--------------------------------------------------
+    */
+    'cookie' => [
+        'name' => 'SAQLE_SESSION',
+        'domain' => null,
+        'path' => '/',
+        'secure' => null,
+        'httponly' => true,
+        'samesite' => 'Lax',
+        /*
+         * Cookie lifetime in seconds.
+         * 0 means the cookie expires when the browser closes.
+         */
+        'lifetime' => 0,
+    ],
 
-     /**
-      * ----------------------------------------------------
-      * SESSION GC PROBABILITY & SESSION GC DIVISOR
-      * ---------------------------------------------------
-      * Controls how often the garbage collection is run
-      * 
-      * Example:
-      * probability / divisor = chance that this request will trigger GC.
-      * gc_probability = 1, gc_divisor = 100 → 1% chance per request.
-      * gc_probability = 1, gc_divisor = 1 → always run GC.
-      * 
-      * Garbage collection is expensive, 
-      * so PHP doesn't run it on every request. 
-      * 
-      * Tuning this helps balance between stale session 
-      * files vs. performance.
-      * */
-     'gc_probability' => env('session_gc_probability', 1),
-     'gc_divisor' => env('session_gc_divisor', 100),
- ]
+    /*
+    *--------------------------------------------------------------------------
+    * SESSION GARBAGE COLLECTION
+    *--------------------------------------------------------------------------
+    *
+    * Controls how frequently expired session data is cleaned up.
+    *
+    */
+    'gc' => [
+        'probability' => 1,
+        'divisor' => 100,
+    ],
+
+    /*
+    *--------------------------------------------------------------------------
+    * SESSION SECURITY
+    *--------------------------------------------------------------------------
+    */
+    'strict_mode' => true,
+];
 ?>
 ```
 
 #### Tenancy
 
-`Tenancy.php` file.
+Multitenancy settings contained in `Tenancy.php` file.
 
 ```php
 <?php
@@ -640,10 +887,10 @@ use SaQle\Auth\Identity\Tenant\Providers\DefaultTenantProvider;
 return [
      /**
       * -----------------------------------------------------
-      * ENABLE/DISABLE MULTITENANCY
-      * ---------------------------------------------------------
-      * Turn this on/off before any migrations are run to enable
-      * or disable multi tenancy
+      * MULTITENANCY
+      * ----------------------------------------------------
+      * Enable or disable multitenancy for the
+      * application
       * */
      'enabled' => false,
 
@@ -651,10 +898,11 @@ return [
       * ------------------------------------------------
       * TENANT IDENTIFICATION
       * ------------------------------------------------
-      * Resolvers are executed in order. The first resolver that
-      * returns a non-null value wins.
+      * Resolvers are executed in ascending priority order. 
+      * The first resolver that returns a non-null value wins.
       * */
      'resolvers' => [
+
          /**
           * Get tenant id from the logged in user object
           * */
@@ -664,37 +912,44 @@ return [
              'key'      => 'tenant_id',
              'priority' => 1
          ],
+
          /**
           * Get tenant id from request header
           * */
          [
              'resolver' => 'header',
-             'enabled'  => true,
+             'enabled'  => false,
              'key'      => 'X-Tenant',
              'priority' => 2
          ],
+
          /**
           * Get tenant id from url subdomain
+          * 
           * Example: tenant.yoursite.com
           * */
          [
              'resolver' => 'subdomain',
-             'enabled'  => true,
+             'enabled'  => false,
              'key'      => '',
              'priority' => 4
          ],
+
          /**
           * Get tenant id from url path
+          * 
           * Example: yoursite.com/:tenant/...
           * */
          [
              'resolver' => 'path',
-             'enabled'  => true,
+             'enabled'  => false,
              'key'      => 'tenant',
              'priority' => 3
          ],
+
          /**
           * Get tenant id from session
+          * 
           * */
          [
              'resolver' => 'session',
@@ -705,36 +960,26 @@ return [
      ],
 
      /**
-      * --------------------------------------------------
-      * TENANT PROVIDER
-      * -------------------------------------------------
-      * The tenant provider takes in a Tenant ID and returns
-      * an instance of a tenant object to be injected into
-      * your request as the session tenant.
-      * 
-      * This allows you to define how the session tenant is
-      * to be represented in your application
-      * */
-     'tenant_provider' => DefaultTenantProvider::class,
-
-     /**
       * ------------------------------------------------
-      * TENANT MODEL
+      * TENANT SETTINGS
       * ------------------------------------------------
-      * This model represents a tenant object. Defaults to BaseTenant
       * */
-     'model_class' => BaseTenant::class,
+     'tenant' => [
+         'model' => BaseTenant::class,
+         'provider' => DefaultTenantProvider::class
+     ],
 
      /**
       * ---------------------------------------------
-      * CACHE TENANT
+      * TENANT CACHING
       * ----------------------------------------------
-      * To avoid resolving the tenant on every request,
-      * turn this to true in order for the tenant to be cached to session
+      * Cache resolved tenant id to avoid unnecessary
+      * tenant resolution on subsequent requests.
       * */
-     'cache_session' => true,
+     'cache' => [
+         'enabled' => true,
+         'store' => 'session',
+     ],
 ];
-
 ?>
 ```
-

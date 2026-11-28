@@ -36,9 +36,6 @@ final class RouteCompiler {
      //build route source directories
      private static function initialize_sources(){
 
-         //Project routes
-         self::add_routes_dir(path_join([config('base_path'), 'src', 'Routes']));
-
          //Framework module routes
          foreach(config('framework_modules', [])  as $fm){
              self::add_routes_dir("", $fm);
@@ -47,11 +44,6 @@ final class RouteCompiler {
          //Application module routes
          foreach(config('app.modules', [])  as $am){
              self::add_routes_dir("", $am);
-         }
-
-         //Additional routes directories
-         foreach(config('app.extra_routes_dirs', []) as $d){
-             self::add_routes_dir(path_join([config('base_path'), $d]));
          }
      }
 

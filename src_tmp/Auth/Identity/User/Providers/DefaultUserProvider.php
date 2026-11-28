@@ -11,6 +11,6 @@ class DefaultUserProvider implements UserProviderInterface {
      public function __construct(
          private HashServiceInterface $hash_service
      ){
-         $this->model_class = config('auth.model_class');
+         $this->model_class = config('auth.users.model');
      }
 }

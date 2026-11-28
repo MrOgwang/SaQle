@@ -163,7 +163,7 @@ abstract class Model implements ITableSchema, IModel, JsonSerializable {
 
      private function create_shared_meta(string $class_name){
      	 $table = new Table();
-     	 $table->primary_key('id', config('model.pk_type')); //default primary key
+     	 $table->primary_key('id', config('db.table.pk_type')); //default primary key
          $table->set_table_defaults($class_name);
          $this->table_schema($table);
          self::$shared_meta[$class_name] = $table;

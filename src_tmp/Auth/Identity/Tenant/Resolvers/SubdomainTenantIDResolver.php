@@ -40,7 +40,7 @@ class SubdomainTenantIDResolver implements TenantIDResolverInterface {
 
              //find the actual tenant id
 
-             $model_class = config('tenancy.model_class');
+             $model_class = config('tenancy.tenant.model');
 
              $tenant = $model_class::using(system_connection())
              ->get()->select(['tenant_id'])->where('slug__eq', $subdomain)->first_or_null();

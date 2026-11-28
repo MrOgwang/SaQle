@@ -13,13 +13,13 @@ class SmtpTransport implements TransportInterface {
      public function __construct(){
          $this->mailer = new PHPMailer(true);
          $this->mailer->isSMTP();
-         $this->mailer->Host = config('mail.host');
+         $this->mailer->Host = config('app.mail.host');
          $this->mailer->SMTPAuth = true;
-         $this->mailer->Username = config('mail.username');
-         $this->mailer->Password = config('mail.password');
-         $this->mailer->SMTPSecure = config('mail.encryption');
-         $this->mailer->Port = config('mail.port');
-         $this->mailer->setFrom(config('mail.sender_address'), config('mail.sender_name'));
+         $this->mailer->Username = config('app.mail.username');
+         $this->mailer->Password = config('app.mail.password');
+         $this->mailer->SMTPSecure = config('app.mail.encryption');
+         $this->mailer->Port = config('app.mail.port');
+         $this->mailer->setFrom(config('app.mail.sender_address'), config('app.mail.sender_name'));
          $this->mailer->isHTML(true);
      }
 

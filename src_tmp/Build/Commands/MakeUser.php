@@ -27,7 +27,7 @@ class MakeUser extends Command {
 
          try{
 
-             $model_class = config('auth.model_class');
+             $model_class = config('auth.users.model');
 
              $data = $this->collect_user_data($model_class);
 

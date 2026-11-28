@@ -6,7 +6,7 @@ use SaQle\Core\Queue\Worker\QueueWorker;
 class QueueCron{
 
      static public function execute(){
-         $queues = array_values(config('queue.routing', []));
+         $queues = array_values(config('app.queue.routing', []));
 
          $workers = [];
 

@@ -9,7 +9,7 @@ use SaQle\Routing\Router;
 /**
  * Media routes
  * */
-foreach(config('app.media_storage_drivers') as $storage_key => $storage_config){
+foreach(config('app.media.storage.all') as $storage_key => $storage_config){
 
 	 $app_route = $storage_config['base_url']."/:storage_key/:file";
 	 Router::get($app_route, config('protected_file_component'))->name("app.{$storage_key}.media");

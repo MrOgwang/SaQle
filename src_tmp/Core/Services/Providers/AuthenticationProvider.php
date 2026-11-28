@@ -43,20 +43,20 @@ class AuthenticationProvider extends ServiceProvider {
 
          $this->app->container->singleton(UserProviderInterface::class, function($c){
  
-              return $c->resolve(config('auth.user_provider'));
+              return $c->resolve(config('auth.users.provider'));
 
          });
 
          //register tenant provider
          $this->app->container->singleton(TenantProviderInterface::class, function(){
-             $provider = config('tenancy.tenant_provider');
+             $provider = config('tenancy.tenant.provider');
              return new $provider();
          });
 
          //register log in strategies
          $registry = $this->app->container->resolve(StrategyRegistryInterface::class);
 
-         $strategies = config('auth.strategies.all', ['password']);
+         $strategies = config('auth.strategies.enabled', ['password']);
 
          foreach($strategies as $s){
 

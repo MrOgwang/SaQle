@@ -31,7 +31,7 @@ class Controller {
          }
 
          $file = url_to_base64($file);
-         $storage_config = config('app.media_storage_drivers')[$storage_key];
+         $storage_config = config('app.media.storage.all')[$storage_key];
 
          $url_encoder = new DefaultFileUrlEncoder();
 

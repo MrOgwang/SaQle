@@ -58,7 +58,13 @@ final class RouteMatcher {
      private static function find_matching_route(string $uri, string $method): ? array {
 
          //merge all prefixes
-         $all_prefixes = config('app.api_url_prefixes');
+         $api_prefix = config('app.routes.api.prefix');
+         $api_versions = config('app.routes.api.versions');
+         $all_prefixes = [];
+
+         foreach($api_versions as $v){
+             $all_prefixes[] = $api_prefix."/".$v;
+         }
 
          //get all compiled routes from your registry
          $compiled_routes = RouteRegistry::all();

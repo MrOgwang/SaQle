@@ -15,7 +15,7 @@ class TenantMigration extends Model {
 		 $table->primary_key("migration_id");
 
 	 	 $table->fields([
-	 	 	 'tenant' => Table::one_of(config('tenancy.model_class'))->required(),
+	 	 	 'tenant' => Table::one_of(config('tenancy.tenant.model'))->required(),
 		     'migration_name' => Table::char_field()->required()->max_length(200),
 		     'migration_timestamp' => Table::integer_field()->size('big')->required()->unsigned(),
 		     'prev_migration_name' => Table::char_field()->max_length(200),

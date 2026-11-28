@@ -19,7 +19,7 @@ class EventServiceProvider extends ServiceProvider {
           * This event is fired when the auth model class (User model for most cases)
           * is updated. The update session user listener automatically updates user details
           * */
-         $this->app->events->add($this->get_model_name(config('auth.model_class'))."::updated", [
+         $this->app->events->add($this->get_model_name(config('auth.users.model'))."::updated", [
              UpdateSessionUser::class
          ]);
 
@@ -27,7 +27,7 @@ class EventServiceProvider extends ServiceProvider {
           * When a tenant is saved into the database, this event listsner will run migrations for
           * that tenant.
           * */
-         $this->app->events->add($this->get_model_name(config('tenancy.model_class'))."::created", [
+         $this->app->events->add($this->get_model_name(config('tenancy.tenant.model'))."::created", [
              RunTenantMigrations::class
          ]);
          

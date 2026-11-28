@@ -29,7 +29,7 @@ class SystemSchema extends Schema {
 
 	 	 $models = [
 	 	 	 Migration::class,
-	  	     config('auth.model_class'),
+	  	     config('auth.users.model'),
 	 	 	 Session::class,
 	 	 	 FailedJob::class,
 	 	 	 Job::class,
@@ -37,7 +37,7 @@ class SystemSchema extends Schema {
 	 	 ];
 
 	 	 if(config('tenancy.enabled')){
-	 	 	 $models[] = config('tenancy.model_class');
+	 	 	 $models[] = config('tenancy.tenant.model');
 	 	 	 $models[] = TenantMigration::class;
 	 	 }
 

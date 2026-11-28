@@ -19,7 +19,7 @@ class MailManager {
      }
 
      protected function resolve_transport() : TransportInterface {
-         $driver = config('mail.driver', 'smtp');
+         $driver = config('app.mail.driver', 'smtp');
 
          return match($driver){
              'smtp' => new SmtpTransport(),

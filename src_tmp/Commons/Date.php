@@ -7,7 +7,7 @@ final class Date {
 	 public static function current_date(){
 		 date_default_timezone_set(config('app.timezone'));
          $current_date_time = new \DateTime();
-         $current_date = date(config('app.system_date_format'), $current_date_time->getTimestamp());
+         $current_date = date(config('app.system.date_format'), $current_date_time->getTimestamp());
          return $current_date;
 	 }
 
@@ -19,7 +19,7 @@ final class Date {
 	 }
 
 	 private static function get_separator(){
-	 	return match(config('app.system_date_format')){
+	 	return match(config('app.system.date_format')){
 	 		'Y-m-d', 'Y-d-m', 'd-Y-m', 'd-m-Y', 'm-d-Y', 'm-Y-d' => '-',
 	 		'Y/m/d', 'Y/d/m', 'd/Y/m', 'd/m/Y', 'm/d/Y', 'm/Y/d' => '/'
 	 	};
@@ -28,7 +28,7 @@ final class Date {
 	 private static function get_d_value($name, $current_date = null){
 	 	$current_date      = $current_date ?? self::current_date();
 	 	$date_parts        = explode(self::get_separator(), $current_date);
-	 	$date_format_parts = explode(self::get_separator(), config('app.system_date_format'));
+	 	$date_format_parts = explode(self::get_separator(), config('app.system.date_format'));
 	 	$index             = array_search($name, $date_format_parts);
 	 	return $date_parts[$index];
 	 }
@@ -61,7 +61,7 @@ final class Date {
 	 }
 
 	 public static function convert_date_2_format(string $date, string $format, string $nformat = ""){
-	 	 $nformat = $nformat ? $nformat : config('app.system_date_format');
+	 	 $nformat = $nformat ? $nformat : config('app.system.date_format');
          $res = date_create_from_format($format, $date);
          return date_format($res, $nformat);
      }

@@ -10,7 +10,7 @@ class Pk implements IField {
 
      public function __construct(?string $strategy = null){
         
-         $strategy = $strategy ?? config('model.pk_type');
+         $strategy = $strategy ?? config('db.table.pk_type');
          $this->strategy = strtoupper($strategy);
      }
 

@@ -11,7 +11,7 @@ final class StorageFactory {
 
          $driver_class = self::get_driver($name);
 
-         $config = config('app.media_storage_drivers', [])[$name] ?? null;
+         $config = config('app.media.storage.all', [])[$name] ?? null;
 
          if(!$config){
              throw new RuntimeException("The storage driver: {$name} not valid!");

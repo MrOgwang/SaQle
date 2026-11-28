@@ -12,7 +12,7 @@ class DefaultTenantProvider implements TenantProviderInterface {
      private string $model_class;
 
      public function __construct(){
-         $this->model_class = config('tenancy.model_class');
+         $this->model_class = config('tenancy.tenant.model');
      }
 
      public function find(string|int $id): ?TenantInterface {

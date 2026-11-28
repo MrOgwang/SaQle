@@ -6,7 +6,7 @@ namespace SaQle\Lib\Routes;
 
 use SaQle\Routing\Router;
 
-Router::get(config('error.route'), config('error.component'))->name('app.error');
+Router::get('/error/:code/', config('error_component'))->name('app.error');
 
 Router::get(
 	 '/forms/options', 

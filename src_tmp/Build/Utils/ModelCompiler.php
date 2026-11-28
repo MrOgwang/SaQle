@@ -157,9 +157,6 @@ class ModelCompiler {
      //build models source directories
      private static function initialize_sources(){
 
-         //Project models
-         self::add_models_dir(path_join([config('base_path'), 'src', 'Models']), 'app');
-
          //Framework module models
          foreach(config('framework_modules', [])  as $fm){
 
@@ -181,11 +178,6 @@ class ModelCompiler {
                 path: $module->path("Models"), 
                 prefix: "app.".strtolower((new ReflectionClass($am))->getShortName())
              );
-         }
-
-         //Additional app models directories
-         foreach(config('app.extra_models_dirs', []) as $d){
-             self::add_models_dir(path_join([config('base_path'), $d]), 'app');
          }
 
          //Additional framework models directories

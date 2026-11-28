@@ -43,7 +43,7 @@ final class HtmlResponseStrategy implements ResponseStrategy {
           * 
           * */
          if(!app()->has_reached(AppStage::REQUEST_RESOLUTION)){
-             return [config('page_component'), config('error.component')."@get"];
+             return [config('page_component'), config('error_component')."@get"];
          }
 
          /**
@@ -59,7 +59,7 @@ final class HtmlResponseStrategy implements ResponseStrategy {
          return array_merge(
              [config('page_component')], 
              $request->route->layout ?? [], 
-             [config('error.component')."@get"]
+             [config('error_component')."@get"]
          );
      }
 

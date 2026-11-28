@@ -111,7 +111,7 @@ final class Definition extends AbstractDefinition {
          $path = path_join([ 
              $this->path('Templates'),
              $name,
-             "Template.".config('app.component_template_ext')
+             "Template.".config('app.component.template_ext')
          ]);
 
          if(file_exists($path)){

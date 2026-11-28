@@ -12,7 +12,7 @@ class TempId extends TempModel {
 	 	 $table->name('model_temp_ids');
 
 	 	 $table->fields([
-		     'id_value' => strtolower(config('model.pk_type')) === 'auto' ? 
+		     'id_value' => strtolower(config('db.table.pk_type')) === 'auto' ? 
 		      Table::integer_field()->required()->unsigned()->min(1) : 
 		      Table::char_field()->required()
 	 	 ]);
