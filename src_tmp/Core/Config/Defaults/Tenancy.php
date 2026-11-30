@@ -1,4 +1,5 @@
 <?php
+
 use SaQle\Auth\Models\BaseTenant;
 use SaQle\Auth\Identity\Tenant\Providers\DefaultTenantProvider;
 
@@ -11,7 +12,7 @@ return [
       * Enable or disable multitenancy for the
       * application
       * */
-     'enabled' => false,
+     'enabled' => env('TENANCY_ENABLED'),
 
      /**
       * ------------------------------------------------

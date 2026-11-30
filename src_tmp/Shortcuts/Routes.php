@@ -30,7 +30,7 @@ if(!function_exists('resource_route_name')){
 
          $is_platform ??= ActorContext::is_platform();
 
-         $prefix = $is_platform ? 'saqle' : trim(config('admin.routes.name_prefix', "admin"));
+         $prefix = $is_platform ? 'saqle' : trim(config('app.default_admin.routes.name_prefix', "admin"));
 
          if($model){
 

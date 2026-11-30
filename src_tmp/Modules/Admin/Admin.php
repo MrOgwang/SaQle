@@ -28,7 +28,7 @@ class Admin extends Module implements AdminModule {
 
 	 	 $module->admin()->navigation(function($nav) use ($models){
 
-             $prefix = trim(config('admin.routes.name_prefix', "admin"));
+             $prefix = trim(config('app.default_admin.routes.name_prefix', "admin"));
 
              $nav->groups->add(
                  name:  'resources',
@@ -80,7 +80,7 @@ class Admin extends Module implements AdminModule {
          });
 
          $module->routes()
-         ->prefix(config('admin.routes.prefix', "/_admin"))
-         ->name(config('admin.routes.name_prefix', "admin"));
+         ->prefix(config('app.default_admin.routes.prefix', "/_admin"))
+         ->name(config('app.default_admin.routes.name_prefix', "admin"));
      } 
 }

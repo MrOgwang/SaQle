@@ -17,7 +17,7 @@ trait ResourceRouteUtils {
 
      protected function resource(string $model){
 
-         $prefix = ActorContext::is_platform() ? 'saqle' : trim(config('admin.routes.name_prefix', "admin"));
+         $prefix = ActorContext::is_platform() ? 'saqle' : trim(config('app.default_admin.routes.name_prefix', "admin"));
 
          $table = TableRegistry::get_model_table($model);
 

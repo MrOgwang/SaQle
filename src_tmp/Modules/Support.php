@@ -8,9 +8,9 @@
 
  function construct_route_authorization($model_label, $model_class){
 
-     $global = trim(config('admin.authorization.global', ""));
+     $global = trim(config('app.default_admin.authorization.global', ""));
 
-     $route  = trim(config('admin.authorization.resources', [])[$model_label] ?? "");
+     $route  = trim(config('app.default_admin.authorization.resources', [])[$model_label] ?? "");
 
      if($global && $route){
          return $global." && ".$route;
@@ -25,13 +25,13 @@
 
  function construct_route_middleware($model_label, $model_class){
 
-     $global = config('admin.middleware.global', []);
-     $route  = config('admin.middleware.resources', [])[$model_label] ?? [];
+     $global = config('app.default_admin.middleware.global', []);
+     $route  = config('app.default_admin.middleware.resources', [])[$model_label] ?? [];
 
      if($global && $route){
          return array_merge($global, $route);
      }
-
+ 
      if($global && !$route){
          return $global;
      }

@@ -22,8 +22,8 @@
      }
  }
 
- $authorize  = trim(config('admin.authorization.global', ""));
- $middleware = config('admin.middleware.global', []);
+ $authorize  = trim(config('app.default_admin.authorization.global', ""));
+ $middleware = config('app.default_admin.middleware.global', []);
  
  $overview = Router::get("/resources/overview/", 'saqle.admin.dashboard')
  ->layout(['saqle.admin.admin'])

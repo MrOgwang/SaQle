@@ -1,17 +1,22 @@
 <?php
 
-use SaQle\Session\SessionHandler;
+use SaQle\Session\Handlers\DbSessionHandler;
 
 return [
-
     /*
     *-------------------------------------------
-    * SESSION HANDLER
+    * SESSION HANDLERS
     *--------------------------------------------
     * Defines the mechanism used to store and retrieve session data.
     * By default, PHP uses file-based session storage.
     */
-    'handler' => SessionHandler::class,
+    'handlers' => [
+         'default' => env('SESSION_DRIVER'),
+         'enabled' => [
+             'file' => '',
+             'db' => DbSessionHandler::class
+         ]
+    ],
 
     /*
     *---------------------------------------------------
@@ -20,7 +25,7 @@ return [
     * Maximum lifetime of server-side session data in seconds.
     * Defaults to 1440 seconds (24 minutes).
     */
-    'lifetime' => 1440,
+    'lifetime' => env('SESSION_LIFETIME'),
 
     /*
     *--------------------------------------------------
@@ -29,25 +34,23 @@ return [
     */
     'cookie' => [
         'name' => 'SAQLE_SESSION',
-        'domain' => null,
+        'domain' => env('SESSION_DOMAIN'),
         'path' => '/',
-        'secure' => null,
+        'secure' => env('SESSION_SECURE_COOKIE'),
         'httponly' => true,
         'samesite' => 'Lax',
         /*
          * Cookie lifetime in seconds.
          * 0 means the cookie expires when the browser closes.
          */
-        'lifetime' => 0,
+        'lifetime' => env('SESSION_COOKIE_LIFETIME'),
     ],
 
     /*
     *--------------------------------------------------------------------------
     * SESSION GARBAGE COLLECTION
     *--------------------------------------------------------------------------
-    *
     * Controls how frequently expired session data is cleaned up.
-    *
     */
     'gc' => [
         'probability' => 1,

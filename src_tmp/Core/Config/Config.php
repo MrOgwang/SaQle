@@ -13,7 +13,14 @@ use SaQle\Lib\Lib;
 final class Config {
 
      public static function merge(array $config): array {
-         return array_replace_recursive(self::defaults(), $config);
+         $defaults = self::defaults();
+
+         print_r($defaults);
+         print_r($config);
+         $merged = array_replace_recursive($defaults, $config);
+         print_r($merged);
+
+         return $merged;
      }
 
      public static function load_configurations(string $config_dir) : array {

@@ -1,94 +1,57 @@
 <?php
 
-/**
- * Authentication and authorization configurations
- * */
-
 use SaQle\Auth\Models\BaseUser;
 use SaQle\Auth\Services\AuthenticationService;
 use SaQle\Auth\Identity\User\Providers\DefaultUserProvider;
 
 return [
+	 /*
+     *------------------------------------------------
+     * DEFAULT AUTHENTICATION STRATEGY
+     *------------------------------------------------
+     */
+     'defaults' => [
+         'strategy' => 'password',
+     ],
 
-	 /**
-	  * --------------------------------------------
-	  * LOG IN STRATEGIES
-	  * -------------------------------------------
-	  * 
-	  * These are all the ways you would like 
-	  * the users of your application to log into your app
-	  * 
-	  * */
-	 'strategies' => [
-	 	 'default' => 'password',
-	 	 'all'     => ['password', 'google', 'link']
-	 ],
+	 /*
+     *-----------------------------------------
+     * AUTHENTICATION STRATEGIES
+     *-----------------------------------------
+     */
+     'strategies' => [
+         'enabled' => [
+             'password',
+             'google',
+             'link',
+         ],
+     ],
 
-     /**
-      * --------------------------------------------------
-      * USER PROVIDER
-      * -------------------------------------------------
-      * 
-      * The user provider takes in a User ID and returns
-      * an instance of a user object to be injected into
-      * your request as the session user.
-      * 
-      * This allows you to define how the session user is
-      * to be represented in your application
-      * 
-      * */
-	 'user_provider' => DefaultUserProvider::class,
+     /*
+     *-------------------------------------------------
+     * USER CONFIGURATION
+     *-------------------------------------------------
+     */
+     'users' => [
+         'model' => BaseUser::class,
+         'provider' => DefaultUserProvider::class,
+         'backend' => AuthenticationService::class,
+     ],
 
-     /**
-      * -------------------------------------------------
-      * LOG IN ROUTE
-      * -------------------------------------------------
-      * 
-      * The name of the route responsible for signing in
-      * users into your application
-      * 
-      * */
-	 'login_route' => null,
+     /*
+     *-----------------------------------------------
+     * AUTHENTICATION ROUTES
+     *----------------------------------------------
+     */
+     'routes' => [
+         'login' => null,
+         'logout' => null,
+     ],
 
-	 /**
-      * -------------------------------------------------
-      * LOG OUT ROUTE
-      * -------------------------------------------------
-      * 
-      * The name of the route responsible for signing out
-      * users
-      * 
-      * */
-	 'logout_route' => null,
-
-	 /**
-	  * ------------------------------------------------
-	  * MODEL CLASS
-	  * ------------------------------------------------
-	  * 
-	  * This is the model that represents a user object
-	  * in your application. 
-	  * 
-	  * This class must implement a UserInterface
-	  * 
-	  * */
-	 'model_class' => BaseUser::class,
-
-     /**
-      * ------------------------------------------------------
-      * BACKEND CLASS
-      * ------------------------------------------------------
-      * 
-      * This is the service class responsible for user authentication
-      * */
- 	 'backend_class' => AuthenticationService::class,
- 	 
  	 /**
  	  * ------------------------------------------------------------
- 	  * PASSWORDS
+ 	  * PASSWORDS HASHING
  	  * -----------------------------------------------------------
- 	  * 
- 	  * Preferred password hashing strategies for your app
  	  * */
  	 'passwords' => [
  	 	 'default' => [
@@ -101,16 +64,63 @@ return [
  	 	 ]
  	 ],
 
-     //the jwt token key
- 	 'jwt_key' => '',
+ 	 /*
+     *------------------------------------------------
+     * PASSWORD RESET
+     *-----------------------------------------------
+     */
+     'password_reset' => [
+         'enabled' => true,
+         'token_expiry' => 3600, //seconds
+         'throttle' => 3600, //seconds
+     ],
 
- 	 /**
- 	  * When a jwt token is issued, this is the number of minutes it is to remain valid.
- 	  * Defaults to 5 minutes
- 	  * */
- 	 'jwt_ttl' => 5,
+     /*
+     *--------------------------------------------
+     * ACCOUNT VERIFICATION
+     *--------------------------------------------
+     */
+     'verification' => [
+         'enabled' => false,
+         'expiry' => 3600, //seconds
+     ],
 
- 	 //the jwt issuer
- 	 'jwt_iss' => ''
+     /*
+     *--------------------------------------------
+     * REMEMBER ME
+     *--------------------------------------------
+     */
+     'remember_me' => [
+         'enabled' => true,
+         'lifetime' => 2592000, //seconds
+     ],
+
+     /*
+     *--------------------------------------------
+     * TOKEN CONFIGURATION
+     *-------------------------------------------
+     */
+     'tokens' => [
+         'jwt' => [
+             'secret' => env('JWT_SECRET'),
+             'issuer' => env('JWT_ISSUER'),
+             'audience' => env('JWT_AUDIENCE'),
+             'algorithm' => 'HS256',
+             'ttl' => env('JWT_TTL'), //seconds
+             'leeway' => 0,
+         ],
+     ],
+
+     /*
+     *--------------------------------------------
+     * AUTHENTICATION SECURITY
+     *-------------------------------------------
+     */
+     'security' => [
+         'login' => [
+             'max_attempts' => 5,
+             'lockout_duration' => 900, //seconds
+         ],
+     ]
  ]
 ?>

@@ -1,11 +1,11 @@
 <?php
 
-namespace SaQle\Session;
+namespace SaQle\Session\Handlers;
 
 use SessionHandlerInterface;
 use SaQle\Session\Models\Session;
 
-class SessionHandler implements SessionHandlerInterface{
+class DbSessionHandler implements SessionHandlerInterface{
 
 	 public function open($save_path, $session_id) : bool{
 		 return true;

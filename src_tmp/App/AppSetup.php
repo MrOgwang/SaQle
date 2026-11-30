@@ -7,6 +7,7 @@ use SaQle\Core\Support\Environment;
 use SaQle\Core\Support\FrameworkEnvironment;
 use Dotenv\Dotenv;
 use Closure;
+use RuntimeException;
 
 final class AppSetup {
 
@@ -42,6 +43,8 @@ final class AppSetup {
 
              if(file_exists($env_dir.'/.env')){
                  Dotenv::createImmutable($env_dir)->load();
+             }else{
+                 throw new RuntimeException("No .env file found for ".$environment->value);
              }
          };
 

@@ -289,7 +289,7 @@ return [
       * APPLICATION NAME
       * ------------------------------
       * */
-     'name' => env('APP_NAME', 'SaQle'),
+     'name' => env('APP_NAME'),
 
      /**
       * --------------------------------------------
@@ -298,27 +298,7 @@ return [
       * Application's secret cryptographic key
       * This is used to sign component asset urls
       * */
-     'key' => env('SECRET_CRYPTOGRAPHIC_KEY', ''),
-
-     /**
-      * -------------------------------------------
-      * DISPLAY ERRORS
-      * ------------------------------------------
-      * Controls whether standard runtime errors, warnings and
-      * notices appear in the browser output.
-      * 
-      * Defaults to 0
-      * */
-	 'display_errors' => env('DISPLAY_ERRORS', 0),
-
-     /**
-      * ----------------------------------------------
-      * DISPLAY STARTUP ERRORS
-      * ----------------------------------------------
-      * Controls whether errors that happen during 
-      * PHP's initial boot-up sequence are shown
-      * */
-	 'display_startup_errors' => env('DISPLAY_STARTUP_ERRORS', 0),
+     'key' => env('APP_KEY'),
 
      /**
       * ----------------------------------------------------
@@ -330,7 +310,7 @@ return [
           * The canonical/root domain of the application.
           * Used for URL generation and redirects
           * */
-         'root' => env('ROOT_DOMAIN'),
+         'root' => env('APP_ROOT_DOMAIN'),
 
          /**
           * Domains that represent the central application
@@ -361,38 +341,38 @@ return [
          //media encryption keys and salts
          'encrypt' => [
              'url' => [
-                  'key' => env('MEDIA_URL_ENCRYPT_KEY', ''),
-                  'salt' => env('MEDIA_URL_ENCRYPT_SALT', '')
+                  'key' => env('MEDIA_URL_ENCRYPT_KEY'),
+                  'salt' => env('MEDIA_URL_ENCRYPT_SALT')
              ]
          ],
 
          //media storage drivers
          'storage' => [
-            'default' => 'local',
+            'default' => env('MEDIA_STORAGE_DRIVER'),
             'all'     => [
                 'local' => [
                     'root'       => 'media',
-                    'base_url'   => '/media',
+                    'base_url'   => env('MEDIA_LOCAL_BASE_URL'),
                     'visibility' => 'private',
                 ],
                 's3' => [
                     'root'       => 'media', 
-                    'base_url'   => 'https://yourdomain.com',
+                    'base_url'   => env('MEDIA_S3_BASE_URL'),
                     'visibility' => 'private',
-                    'key'        => env('S3_ACCESS_KEY'),
-                    'secret'     => env('S3_SECRET_KEY'),
-                    'region'     => 'us-east-1',
-                    'bucket'     => 'my-app-bucket',
-                    'endpoint'   => 'https://amazonaws.com'
+                    'key'        => env('AWS_ACCESS_KEY_ID'),
+                    'secret'     => env('AWS_SECRET_ACCESS_KEY'),
+                    'region'     => env('AWS_DEFAULT_REGION'),
+                    'bucket'     => env('AWS_BUCKET'),
+                    'endpoint'   => env('AWS_ENDPOINT')
                 ],
                 'sftp' => [
                     'root'       => '/uploads/media',
-                    'base_url'   => 'https://yourdomain.com',
+                    'base_url'   => env('MEDIA_SFTP_BASE_URL'),
                     'visibility' => 'private',
-                    'host'       => '://yourdomain.com',
-                    'username'   => env('SFTP_USER_NAME'),
+                    'host'       => env('SFTP_HOST'),
+                    'username'   => env('SFTP_USERNAME'),
                     'password'   => env('SFTP_PASSWORD'),
-                    'port'       => 22
+                    'port'       => env('SFTP_PORT')
                 ],
             ]
          ],
@@ -439,7 +419,7 @@ return [
       * APPLICATION TIMEZONE
       * ---------------------------------------------
       * */
- 	 'timezone' => 'Africa/Nairobi',
+ 	 'timezone' => env('APP_TIMEZONE'),
 
      /**
       * ---------------------------------------------
@@ -447,14 +427,14 @@ return [
       * ---------------------------------------------
       * */
      'mail' => [
-         'driver' => 'smtp', //smtp, sendmail, mailgun
-         'username' => env('EMAIL_USER_NAME'),
-         'password' => env('EMAIL_PASSWORD'),
-         'host' => env('EMAIL_HOST'),
-         'port' => env('EMAIL_PORT'),
-         'sender_name' => env('EMAIL_SENDER_NAME'),
-         'sender_address' => env('EMAIL_SENDER_ADDRESS'),
-         'encryption' => 'ssl'
+         'driver' => env('MAIL_MAILER'), //smtp, sendmail, mailgun
+         'username' => env('MAIL_USERNAME'),
+         'password' => env('MAIL_PASSWORD'),
+         'host' => env('MAIL_HOST'),
+         'port' => env('MAIL_PORT'),
+         'sender_name' => env('MAIL_FROM_NAME'),
+         'sender_address' => env('MAIL_FROM_ADDRESS'),
+         'encryption' => env('MAIL_ENCRYPTION')
      ],
 
      /**
@@ -463,7 +443,7 @@ return [
       * ----------------------------------------------------
       * */
      'queue' => [
-         'driver' => 'db',
+         'driver' => env('QUEUE_CONNECTION'),
 
          'default' => 'default',
 
@@ -492,7 +472,7 @@ return [
                  'priority' => 1,
                  'timeout' => 300,
                  'tries' => 1
-             ]
+             ] 
          ]
      ],
 
@@ -518,7 +498,7 @@ return [
           * Whether detailed diagnostic information
           * be exposed
           * */
-         'debug' => true,
+         'debug' => env('APP_DEBUG'),
 
          /**
           * Whether errors should be logged and
@@ -529,9 +509,56 @@ return [
              'default' => 'file',
              'channels' => [
                  'file' => [
-                     'path' => '/logs/errors.txt'
+                     'path' => env('LOG_PATH')
                  ]
              ]
+         ]
+     ],
+
+     'default_admin' => [
+         'enabled' => true,
+         
+         'authorization' => [
+             /**
+             * Global authorization guards.
+             * Applied to all protected default admin resources.
+             */
+             'global' => '',
+
+             //Resource-specific authorization guards.
+             'resources' => [
+                 //User::class => 'users.manage',
+             ],
+
+             //Optional action-specific authorization
+             'actions' => [
+                 //User::class => [
+                 //     'view'   => 'users.view',
+                 //     'create' => 'users.create',
+                 //     'update' => 'users.update',
+                 //     'delete' => 'users.delete',
+                 // ],
+             ]
+         ],
+
+         'middleware' => [
+             //Middleware applied to all admin routes.
+             'global' => [
+
+             ],
+
+             //Middleware applied to individual resources.
+             'resources' => [
+                 //User::class => [],
+             ]
+         ],
+
+         'routes' => [
+             //URL prefix for the default admin panel
+             'prefix' => '_admin',
+
+             //Prefix for generated route names
+             'name_prefix' => 'admin'
          ]
      ]
  ]
@@ -645,11 +672,11 @@ return [
     */
     'tokens' => [
         'jwt' => [
-            'secret' => '',
-            'issuer' => '',
-            'audience' => null,
+            'secret' => env('JWT_SECRET'),
+            'issuer' => env('JWT_ISSUER'),
+            'audience' => env('JWT_AUDIENCE'),
             'algorithm' => 'HS256',
-            'ttl' => 300, //seconds
+            'ttl' => env('JWT_TTL'), //seconds
             'leeway' => 0,
         ],
     ],
@@ -675,7 +702,6 @@ Database settings contained in `Db.php` file.
 
 ```php
 <?php
-use App\Databases\Schemas\DefaultDbSchema;
 use SaQle\Orm\Database\SystemSchema;
 return [
      /**
@@ -685,19 +711,19 @@ return [
       * */
      'connections' => [
          'default' => [ 
-             'driver'    => 'mysql', 
-             'port'      => 3306, 
-             'username'  => env('DB_USER_NAME', 'root'), 
-             'password'  => env('DB_PASSWORD', ''),
-             'host'      => env('DB_HOST', 'localhost'),
+             'driver'    => env('DB_CONNECTION'), 
+             'port'      => env('DB_PORT'), 
+             'username'  => env('DB_USERNAME'), 
+             'password'  => env('DB_PASSWORD'),
+             'host'      => env('DB_HOST'),
              'databases' => [ 
                  'default' => [
-                     'name' => env('DB_NAME', 'mydb'),
-                     'schema' => DefaultDbSchema::class
+                     'name' => env('DB_DATABASE'),
+                     'schema' => ''
                  ],
 
                  'system' => [ 
-                     'name' => env('DB_NAME', 'mydb').'_system',
+                     'name' => env('DB_DATABASE').'_system',
                      'schema' => SystemSchema::class
                  ]
              ] 
@@ -813,17 +839,24 @@ Session settings contained in `Session.php` file.
 
 ```php
 <?php
-use SaQle\Session\SessionHandler;
+use SaQle\Session\Handlers\DbSessionHandler;
 return [
-
     /*
     *-------------------------------------------
-    * SESSION HANDLER
+    * SESSION HANDLERS
     *--------------------------------------------
     * Defines the mechanism used to store and retrieve session data.
     * By default, PHP uses file-based session storage.
     */
-    'handler' => SessionHandler::class,
+    'handlers' => [
+         'default' => env('SESSION_DRIVER'),
+         'enabled' => [
+             'file' => '',
+             'db' => DbSessionHandler::class
+         ]
+    ]
+
+    ,
 
     /*
     *---------------------------------------------------
@@ -832,7 +865,7 @@ return [
     * Maximum lifetime of server-side session data in seconds.
     * Defaults to 1440 seconds (24 minutes).
     */
-    'lifetime' => 1440,
+    'lifetime' => env('SESSION_LIFETIME'),
 
     /*
     *--------------------------------------------------
@@ -841,25 +874,23 @@ return [
     */
     'cookie' => [
         'name' => 'SAQLE_SESSION',
-        'domain' => null,
+        'domain' => env('SESSION_DOMAIN'),
         'path' => '/',
-        'secure' => null,
+        'secure' => env('SESSION_SECURE_COOKIE'),
         'httponly' => true,
         'samesite' => 'Lax',
         /*
          * Cookie lifetime in seconds.
          * 0 means the cookie expires when the browser closes.
          */
-        'lifetime' => 0,
+        'lifetime' => env('SESSION_COOKIE_LIFETIME'),
     ],
 
     /*
     *--------------------------------------------------------------------------
     * SESSION GARBAGE COLLECTION
     *--------------------------------------------------------------------------
-    *
     * Controls how frequently expired session data is cleaned up.
-    *
     */
     'gc' => [
         'probability' => 1,
@@ -892,7 +923,7 @@ return [
       * Enable or disable multitenancy for the
       * application
       * */
-     'enabled' => false,
+     'enabled' => env('TENANCY_ENABLED'),
 
      /**
       * ------------------------------------------------
