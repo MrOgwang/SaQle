@@ -9,7 +9,7 @@ return [
       * -----------------------------------------------
       * */
      'connections' => [
-         'default' => [ 
+         /*'default' => [ 
              'driver'    => env('DB_CONNECTION'), 
              'port'      => env('DB_PORT'), 
              'username'  => env('DB_USERNAME'), 
@@ -26,7 +26,7 @@ return [
                      'schema' => SystemSchema::class
                  ]
              ] 
-         ],
+         ],*/
      ],
 
      /**

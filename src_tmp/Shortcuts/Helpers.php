@@ -42,7 +42,7 @@ if(!function_exists('command')){
 
 if(!function_exists('log_to_file')){
      function log_to_file(string $log){
-         $logger = new FileLogger(path_join([config('base_path'), 'logs', 'errors.txt']));
+         $logger = new FileLogger(path_join([config('base_path'), 'Logs', 'errors.txt']));
          $logger->log_to_file($log);
      }
 }

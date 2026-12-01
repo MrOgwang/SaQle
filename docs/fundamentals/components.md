@@ -356,7 +356,9 @@ final protected function context() : Context
 
 Set and access component context and properties.
 
-Some methods are final and are therefore not intended to be overridden. These include `path()`, `name()` and `context()`.
+Some methods are final and are therefore not intended to be overridden. These include `path()`, `name()` and `context()`. 
+
+We will discuss further how the component **Definition** file is applicable in the section [Component Operations](/fundamentals/components#component-operations).
 
 ### Script
 
@@ -415,7 +417,9 @@ For example, I want to use the `handwave.png` icon on the `Signin` component's U
 ```
 If the `asset` method is called without a component name, the asset will be searched for in the document root directory.
 
-### Component Themes
+## Component Operations
+
+### Themes
 
 Themes allow you to change the colour scheme of a component without modifying its main styles.
 
@@ -582,4 +586,125 @@ Template variations allow a single component to support multiple ways of present
 The component remains responsible for its definition and underlying functionality, while the selected template determines how its content is rendered.
 :::
 
-## The Message Object
+### Dependencies
+
+Most of the time, the component's `Style.css` and `Script.js` are enough for its required presentation, styling and behavior. Other times, you want to apply styles and behavior from external sources on the current component. You do this by defining component dependencies.
+
+You define component dependencies by using the `dependencies` method of the component's `Definition`.
+
+#### How It Works
+
+Consider a simple navigation component with the following `Template.html` file.
+
+```html
+<a href='{{ $navitem->link }}' class='flex v_center nav'>
+     <span><i data-lucide='{{ $navitem-icon }}'></i></span>
+     <span>{{ $navitem->title }}</span>
+</a>
+```
+
+Notice that we are using lucide icons in this template. We can link lucide js to our component by overriding the `public function dependencies() : array` method of the components `Definition`. 
+
+```php
+<?php
+namespace App\Modules\Lib\Components\Navigation;
+
+use SaQle\Core\Components\Abstracts\AbstractDefinition;
+
+final class Definition extends AbstractDefinition {
+
+     public function dependencies() : array {
+         return [
+             'scripts' => [
+                 '~https://unpkg.com/lucide@latest'
+             ],
+         ];
+     }
+}
+```
+
+This **script** file will only be loaded when this particular component is rendered. 
+
+The `dependencies` method returns an associative array with the following keys:
+
+1. `scripts`: which is an array of JavaScript files to load for this component.
+2. `styles`: which is an array of css files to load for this component.
+
+#### Dependency Levels
+
+There are three levels of dependencies that you can define for a component. 
+1. Styles and scripts owned by other components in the current project
+2. Styles and scripts defined in the public directory of the current project
+3. Styles and scripts loaded from the internet.
+
+##### 1. Styles and scripts from other components
+
+To link a component with styles or scripts defined in other components in the same project, use the `@` prefix with the name of the component to link.
+
+```php
+public function dependencies() : array {
+     return [
+         'styles' => [
+             '@app.auth.signin'
+         ],
+     ];
+}
+```
+
+This will load the styles defined for the component `app.auth.signin` into the current component.
+
+##### 2. Project's public styles and scripts
+
+Consider the following `Script.js` for our navigation component above.
+
+```js
+$(document).ready(function(){
+
+     //initialize lucide icons
+     lucide.createIcons();
+
+     //click handler
+     $('body').on('click', '.nav', function(e){
+         e.preventDefault();
+         console.log("I am clicked!");
+     });
+
+});
+```
+
+Now, say for local development we downloaded and saved a minified version of jquery in our projects public root. We can add that jquery dependency like this:
+
+```php
+public function dependencies() : array {
+     return [
+         'scripts' => [
+             'jquery'
+         ],
+     ];
+}
+```
+
+For public project assets, there is no prefix to the asset name. 
+
+##### 3. Styles and scripts from the internet
+
+We have already seen this when we loaded the lucide script file. 
+
+```php
+public function dependencies() : array {
+     return [
+         'scripts' => [
+             '~https://unpkg.com/lucide@latest'
+         ],
+     ];
+}
+```
+
+Add a `~` prefix to the asset url to load scripts and styles from the internet.
+
+### Component Context
+
+
+
+
+

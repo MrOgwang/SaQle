@@ -19,9 +19,14 @@ class Directory {
 
      public function create(string $path): string {
          if(!is_dir($path)){
+
              $old = umask(0);
-             mkdir($path, self::DIR_PERMISSION, true);
-             umask($old);
+
+             try{
+                 mkdir($path, self::DIR_PERMISSION, true);
+             }finally{
+                 umask($old);
+             }
          }
 
          return $path;

@@ -14,9 +14,9 @@ abstract class AppBuilder {
 
          $this->setup->base_path = realpath($base_path);
 
-         $this->setup->document_root = $this->setup->base_path.'/public';
+         $this->setup->document_root = $this->setup->base_path.'/Public';
 
-         $this->setup->config_dir = $this->setup->base_path.'/config';
+         $this->setup->config_dir = $this->setup->base_path.'/Config';
      }
 
      public function public_path(string $path): self {

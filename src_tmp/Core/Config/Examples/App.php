@@ -71,7 +71,7 @@ return [
                     'base_url'   => env('MEDIA_LOCAL_BASE_URL'),
                     'visibility' => 'private',
                 ],
-                's3' => [
+                /*'s3' => [
                     'root'       => 'media', 
                     'base_url'   => env('MEDIA_S3_BASE_URL'),
                     'visibility' => 'private',
@@ -89,7 +89,7 @@ return [
                     'username'   => env('SFTP_USERNAME'),
                     'password'   => env('SFTP_PASSWORD'),
                     'port'       => env('SFTP_PORT')
-                ],
+                ],*/
             ]
          ],
 
@@ -106,7 +106,7 @@ return [
       * */
      'routes' => [
          'api' => [
-             'prefix' => ['/api'],
+             'prefix' => '/api',
              'versions' => ['v1', 'v2']
          ]
      ],
@@ -119,6 +119,22 @@ return [
      'component' => [
          'template_ext' => 'html'
      ],
+
+     /**
+      * --------------------------------------------
+      * PUBLIC ASSETS
+      * --------------------------------------------
+      * Configure the base URL and directories used to serve public assets.
+      * Leave base_url empty to use the application's default URL.
+      * */
+    'assets' => [
+        'base_url' => '',
+        'directories' => [
+            /*'css'    => 'assets/css',
+            'js'     => 'assets/js',
+            'images' => 'assets/images',*/
+        ],
+    ],
 
      /**
       * -------------------------------------------
@@ -277,4 +293,5 @@ return [
              'name_prefix' => 'admin'
          ]
      ]
+ ];
 ?>

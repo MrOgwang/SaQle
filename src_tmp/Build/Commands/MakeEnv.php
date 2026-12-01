@@ -19,7 +19,7 @@ class MakeEnv extends Command {
          Cli::print("Creating a development .env file\n");
 
          $origin_file = path_join([config('base_path'), '.env.example']);
-         $destination_dir = path_join([config('base_path'), 'env', 'development']);
+         $destination_dir = path_join([config('base_path'), 'Env', 'Development']);
          $destination_file = path_join([$destination_dir, '.env']);
 
          if(file_exists($destination_file)){
@@ -39,14 +39,13 @@ class MakeEnv extends Command {
          //get the project folder name
          $project = basename(getcwd());
 
-         //convert to a nice application name
+         //convert to a application name
          $app_name = ucwords(str_replace(['-', '_'], ' ', $project));
          if(str_contains($app_name, " ")){
              $app_name = "'".$app_name."'";
          }
 
          //domains
-         $cookie_domain = '.'.strtolower($project).'.local';
          $root_domain = 'www.'.strtolower($project).'.local';
 
          //database names don't usually contain hyphens
@@ -55,15 +54,18 @@ class MakeEnv extends Command {
          //read template
          $contents = file_get_contents($origin_file);
 
-         $variables = [
+         $overrides = [
              'APP_NAME'        => $app_name,
-             'COOKIE_DOMAIN'   => $cookie_domain,
-             'ROOT_DOMAIN'     => $root_domain,
-             'DB_NAME'         => $db_name,
+             'APP_ROOT_DOMAIN' => $root_domain,
+             'DB_DATABASE'     => $db_name,
          ];
 
-         foreach($variables as $key => $value){
-             $contents = str_replace("{{{$key}}}", $value, $contents);
+         foreach($overrides as $key => $value) {
+             $contents = preg_replace(
+                 '/^' . preg_quote($key, '/') . '=.*/m',
+                 $key . '=' . $value,
+                 $contents
+             );
          }
 
          file_put_contents($destination_file, $contents);

@@ -7,6 +7,7 @@ use SaQle\Http\Message\Message;
 class Controller {
 
      public function get(string $type, string $file) {
+        
          $allowed_types = [
              'css' => 'text/css',
              'js'  => 'application/javascript'

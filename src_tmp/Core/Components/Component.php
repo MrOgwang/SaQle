@@ -480,15 +480,21 @@ class Component {
                   * project. 
                   * */
                  else{
+                     $assets_dir = "app.assets.directories.".$type;
                      $files[] = (Object)[
-                         'file' => path_join([config('base_path'), "public/static/{$type}/", "{$dep}.{$type}"]),
+                         'file' => path_join([
+                             config('base_path'), 
+                             "Public",
+                             config($assets_dir),
+                             "{$dep}.{$type}"
+                         ]),
                          'name' => null
                      ];
                  }
              }
      
              //2. Add this component theme assets if available
-             $theme = $def ? $def->theme() : "Default";
+             $theme = $def ? $def->theme(request()) : "Default";
              $theme_file = $this->get_path()."/Themes/{$theme}/{$name}.{$type}";
 
              if(file_exists($theme_file)){

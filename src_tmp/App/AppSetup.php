@@ -39,13 +39,13 @@ final class AppSetup {
 
          $this->environment_loader = function(Environment $environment) use ($base_path){
 
-             $env_dir = $base_path.'/env/'.$environment->value;
+             $env_dir = $base_path.'/Env/'.ucfirst($environment->value);
 
              if(file_exists($env_dir.'/.env')){
                  Dotenv::createImmutable($env_dir)->load();
-             }else{
+             }/*else{
                  throw new RuntimeException("No .env file found for ".$environment->value);
-             }
+             }*/
          };
 
          $this->framework_path = FrameworkEnvironment::framework_path();
@@ -62,8 +62,7 @@ final class AppSetup {
 
      public function get_project_configs(){
 
-         $config = !$this->config_dir ? [] : Config::load_configurations($this->config_dir);
+         return Config::load_configurations($this->config_dir);
          
-         return Config::merge($config);
      }
 }

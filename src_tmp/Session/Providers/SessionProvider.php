@@ -2,17 +2,15 @@
 
 namespace SaQle\Session\Providers;
 
-use SaQle\Core\Config\Config;
 use SaQle\Core\Services\Providers\ServiceProvider;
 
 final class SessionProvider extends ServiceProvider {
      public function register(): void {
-         
+
          $handler = config('session.handlers.default');
 
-         if($handler !== "file"){
+         if($handler && $handler !== "file"){
              $handler_class = config('session.handlers.enabled')[$handler] ?? null;
-             ini_set('session.save_handler', 'user');
              session_set_save_handler(new $handler_class(), true);
          }
          

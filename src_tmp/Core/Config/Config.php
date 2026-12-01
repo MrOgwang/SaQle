@@ -12,17 +12,6 @@ use SaQle\Lib\Lib;
 
 final class Config {
 
-     public static function merge(array $config): array {
-         $defaults = self::defaults();
-
-         print_r($defaults);
-         print_r($config);
-         $merged = array_replace_recursive($defaults, $config);
-         print_r($merged);
-
-         return $merged;
-     }
-
      public static function load_configurations(string $config_dir) : array {
          if(!is_dir($config_dir))
              return [];
@@ -59,12 +48,6 @@ final class Config {
          }
 
          return $config;
-     }
-
-     private static function defaults(): array {
-         $config_dir = __DIR__."/Defaults";
-
-         return self::load_configurations($config_dir);
      }
 
      public static function get_framework_configs($environment, $base_path, $framework_path, $document_root){

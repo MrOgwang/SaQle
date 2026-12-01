@@ -18,6 +18,8 @@ class FileLogger implements ReadWriteModes {
              return false;
          }
 
+         saqle_dir()->create(dirname($this->file_path));
+
          $file_handle = fopen($this->file_path, $this->file_mode);
 
 	     if(!$file_handle){

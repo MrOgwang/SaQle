@@ -390,7 +390,7 @@ return [
       * */
      'routes' => [
          'api' => [
-             'prefix' => ['/api'],
+             'prefix' => '/api',
              'versions' => ['v1', 'v2']
          ]
      ],
@@ -403,6 +403,22 @@ return [
      'component' => [
          'template_ext' => 'html'
      ],
+
+     /**
+      * --------------------------------------------
+      * PUBLIC ASSETS
+      * --------------------------------------------
+      * Configure the base URL and directories used to serve public assets.
+      * Leave base_url empty to use the application's default URL.
+      * */
+    'assets' => [
+        'base_url' => '',
+        'directories' => [
+            /*'css'    => 'assets/css',
+            'js'     => 'assets/js',
+            'images' => 'assets/images',*/
+        ],
+    ],
 
      /**
       * -------------------------------------------
@@ -561,7 +577,7 @@ return [
              'name_prefix' => 'admin'
          ]
      ]
- ]
+];
 ?>
 ```
 
@@ -710,7 +726,7 @@ return [
       * -----------------------------------------------
       * */
      'connections' => [
-         'default' => [ 
+         /*'default' => [ 
              'driver'    => env('DB_CONNECTION'), 
              'port'      => env('DB_PORT'), 
              'username'  => env('DB_USERNAME'), 
@@ -727,7 +743,7 @@ return [
                      'schema' => SystemSchema::class
                  ]
              ] 
-         ],
+         ],*/
      ],
 
      /**
@@ -829,7 +845,7 @@ return [
          'action_on_duplicate' => 'ABORT_WITH_ERROR'
 
      ]
-]
+];
 ?>
 ```
 
@@ -854,9 +870,7 @@ return [
              'file' => '',
              'db' => DbSessionHandler::class
          ]
-    ]
-
-    ,
+    ],
 
     /*
     *---------------------------------------------------
