@@ -13,8 +13,8 @@ use SaQle\Orm\Connection\ConnectionConfig;
 use SaQle\Orm\Database\Transaction\TransactionManager;
 use SaQle\Orm\Database\DbProxy;
 use SaQle\Orm\Database\Schema;
-use SaQle\Orm\Database\SystemSchema;
 use SaQle\Auth\Context\ActorContext;
+use SaQle\Orm\Database\SystemSchema;
 use ReflectionFunction;
 use Exception;
 
@@ -152,5 +152,16 @@ class Db {
          }
 
          return $schemas;
+     }
+
+     public static function get_system_schema() : ?string {
+
+         $schema = config('db.connections.default.databases.system.schema');
+
+         if(!$schema || !class_exists($schema) || !is_subclass_of($schema, SystemSchema::class)){
+             return null;
+         }
+
+         return $schema;
      }
 }

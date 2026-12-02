@@ -8,7 +8,6 @@ use SaQle\Core\Modules\{
 	 ModuleBuilder,
 	 AdminModule
 };
-use SaQle\Orm\Database\SystemSchema;
 use SaQle\Core\Ui\Utils\Label;
 use SaQle\Admin\Resources\ResourceDefinition;
 use SaQle\Auth\Middleware\{
@@ -16,12 +15,19 @@ use SaQle\Auth\Middleware\{
      PlatformAuthorizationMiddleware
 };
 use SaQle\Modules\Platform\Middleware\GuestOnlyMiddleware;
+use SaQle\Core\Support\Db;
 
 class Platform extends Module implements AdminModule {
 
 	 public function contribute(ModuleBuilder $module): void {
 
-         $schema = new SystemSchema();
+         $schema_class = Db::get_system_schema();
+
+         if(!$schema_class){
+             return;
+         }
+
+         $schema = new $schema_class();
 
          $models = $schema->get_defined_models();
 

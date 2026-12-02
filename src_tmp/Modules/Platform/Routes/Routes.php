@@ -4,17 +4,21 @@
 
  namespace SaQle\Modules\Platform\Routes;
 
- use SaQle\Orm\Database\SystemSchema;
+ use SaQle\Core\Support\Db;
  use SaQle\Routing\Router;
  
  require_once dirname(__DIR__)."/../Support.php";
 
- $system_schema = new SystemSchema();
+ $schema_class = Db::get_system_schema();
 
- $system_models = $system_schema->get_defined_models();
+ if($schema_class){
+ 	 $system_schema = new $schema_class();
 
- foreach($system_models as $model_label => $model_class){
-     register_resource_routes(true, $model_label, $model_class);
+     $system_models = $system_schema->get_defined_models();
+
+	 foreach($system_models as $model_label => $model_class){
+	     register_resource_routes(true, $model_label, $model_class);
+	 }
  }
 
  Router::route("/signin", 'saqle.platform.saqlesignin')
