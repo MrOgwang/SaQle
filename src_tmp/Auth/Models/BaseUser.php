@@ -37,11 +37,6 @@ class BaseUser extends Model implements UserInterface, ActorInterface {
 		 $table->fields([ 
 		     'first_name'   => Table::char_field()->required(),
 		     'last_name'    => Table::char_field()->required(),
-		     'gender'       => Table::choice_field([
-			 	 'male' => 'Male', 
-			 	 'female' => 'Female',
-			 	 'none' => 'Prefer not to say'
-			 ], true)->default('male'),
 		     'username'     => Table::char_field()->required(),
 		     'password'     => Table::password_field()->required()->max_length(255),
 		     'is_super_admin' => Table::boolean_field()->required()->render(function($value, $model){
