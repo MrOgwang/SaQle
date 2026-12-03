@@ -187,8 +187,73 @@ class TemplateCompiler {
 
          return $output;
      }
+     
+     private static function compile_component_tags(string $template): string {
 
-     private static function compile_component_tags(string $template) : string {
+         $pattern = '~
+            <ui:component:([a-zA-Z0-9_.-]+)
+            \s*
+            (
+                (?:
+                    [^<"\'>]
+                    |
+                    "(?:\\\\.|[^"\\\\])*"
+                    |
+                    \'(?:\\\\.|[^\'\\\\])*\'
+                )*
+            )
+            (?:
+                />
+                |
+                >
+                (.*?)
+                </ui:component:\1>
+            )
+         ~isx';
+
+         return preg_replace_callback(
+            $pattern,
+            [static::class, 'compile_component'],
+            $template
+         );
+     }
+
+     private static function compile_component(array $matches): string {
+
+        $name = $matches[1];
+
+        $name = trim($matches[1] ?? '');
+
+        if ($name === '') {
+            return '<!-- component missing name -->';
+        }
+
+        $attribute_string = trim($matches[2]);
+
+        $body = trim($matches[3] ?? '');
+
+        $attributes = self::parse_attributes($attribute_string);
+
+        $compiled_props = self::compile_props($attributes);
+
+        $blocks = [];
+
+        if ($body) {
+            $blocks = self::extract_blocks($body);
+        }
+
+        $compiled_blocks = self::compile_override_blocks($blocks);
+
+        return "<?php echo __renderer()->component('"
+            . $name
+            . "', "
+            . $compiled_props
+            . ", "
+            . $compiled_blocks
+            . "); ?>";
+     }
+
+     /*private static function compile_component_tags(string $template) : string {
 
          $pattern = '/
             <ui:(component|form)
@@ -246,7 +311,7 @@ class TemplateCompiler {
          $compiled_blocks = self::compile_override_blocks($blocks);
 
          return "<?php echo __renderer()->component('".$name."', ".$compiled_props.", ".$compiled_blocks."); ?>";
-     }
+     }*/
 
      private static function extract_blocks(string &$content) : array {
          $blocks = [];

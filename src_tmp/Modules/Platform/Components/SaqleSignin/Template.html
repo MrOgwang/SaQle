@@ -8,17 +8,15 @@
          @let($message = notification())
          @if($message)
          <div style='margin-bottom: 10px;'>
-             <ui:component name='saqle.lib.message' :type='$message->type' :message='$message->message'/>
+             <ui:component:saqle.lib.message :type='$message->type' :message='$message->message'/>
          </div>
          @endif
-         <ui:component 
-             name="saqle.lib.formfield" 
+         <ui:component:saqle.lib.formfield
              bind='app.auth.user:username' 
              required='0' 
              label="User Name"
          />
-         <ui:component 
-             name="saqle.lib.formfield" 
+         <ui:component:saqle.lib.formfield
              bind='app.auth.user:password' 
              required='0' 
              label="Password"

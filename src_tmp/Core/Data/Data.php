@@ -47,9 +47,13 @@ class Data implements ArrayAccess, Countable, IteratorAggregate {
          return array_key_exists($key, $this->data);
      }
 
-     public function remove(string $key): static {
-         
-         unset($this->data[$key]);
+     public function remove(array | string $key): static {
+
+         $key = !is_array($key) ? [$key] : $key;
+
+         foreach($key as $k){
+             unset($this->data[$k]);
+         }
 
          return $this;
      }

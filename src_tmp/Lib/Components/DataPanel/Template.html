@@ -141,7 +141,7 @@
 	 </div>
 	 @if($panel->paginator)
 	 <div class='datapanel-footer'>
-	 	 <ui:component :resource='$resource' name='saqle.lib.paginator' :paginator='$panel->data'/>
+	 	 <ui:component:saqle.lib.paginator :resource='$resource' :paginator='$panel->data'/>
 	 </div>
 	 @endif
  </div>

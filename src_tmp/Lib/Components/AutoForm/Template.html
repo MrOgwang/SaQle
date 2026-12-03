@@ -7,7 +7,7 @@
          @endif
          <div class="form-body">
          	 @foreach($form->get_fields() as $field)
-    	     <ui:component name="saqle.lib.formfield" :field="$field"/>
+    	     <ui:component:saqle.lib.formfield :field="$field"/>
     	     @endforeach 
          </div>
          <div class="form-footer">

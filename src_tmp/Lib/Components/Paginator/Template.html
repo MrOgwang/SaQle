@@ -3,7 +3,7 @@
  	 	 <p>Showing {{ $paginator->page_lower_limit() }} - {{ $paginator->page_upper_limit() }} of {{ $paginator->total_records() }}</p>
  	 </div>
  	 <div class="flex center pagination-records">
- 	 	 <ui:component :resource='$resource' name='saqle.lib.picker' label='Per page' 
+ 	 	 <ui:component:saqle.lib.picker :resource='$resource' label='Per page' 
  	 	     :options="[
  	 	         '5' => 5,
  	 	         '10' => 10,

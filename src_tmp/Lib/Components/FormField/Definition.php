@@ -32,7 +32,7 @@ final class Definition extends AbstractDefinition {
 
          parent::initialize($props);
 
-         $bind = $this->context()->props()->get('bind', null);
+         $bind = $this->props()->get('bind', null);
 
          $field = null;
 
@@ -49,7 +49,7 @@ final class Definition extends AbstractDefinition {
           * */
          else{
 
-             $field = $this->context()->props()->get('field', null);
+             $field = $this->props()->get('field', null);
 
              if(!$field || !$field instanceof FormFieldContainer){
 
@@ -73,24 +73,19 @@ final class Definition extends AbstractDefinition {
              throw new RuntimeException("Could not resolve field component!");
          }
 
+         $this->props()->remove(['bind', 'field']);
+
          /**
           * Override default field attributes with values
           * passed via props
           * */
-         $default_attrs = $field->get_attributes();
-
-         //do not override these attributes
-         $unsafe_attrs =  $not_bound ? [] : ['name', 'id'];
-
-         foreach($default_attrs as $attr => $attr_val){
-             if($this->context()->props()->exists($attr) && !in_array($attr, $unsafe_attrs)){
-                 $field->$attr($this->context()->props()->get($attr));
-             }
+         foreach($this->props()->get_all() as $k => $v){
+             $field->$k($v);
          }
 
          $field->value($field->default);
 
-         $this->context()->props()->set('field', $field);
+         $this->props()->set('field', $field);
      }
 
      private function make_file_name(string $type) : string {
@@ -104,7 +99,7 @@ final class Definition extends AbstractDefinition {
 
      public function template(Request $request): ?string {
 
-         $field = $this->context()->props()->get_or_fail('field');
+         $field = $this->props()->get_or_fail('field');
 
          $name = $this->make_file_name($field->type);
 

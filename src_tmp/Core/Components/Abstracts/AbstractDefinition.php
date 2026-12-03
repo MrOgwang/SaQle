@@ -7,6 +7,7 @@ use SaQle\Core\Components\{
      Context,
      Component
 };
+use SaQle\Core\Data\Data;
 use ReflectionClass;
 
 abstract class AbstractDefinition {
@@ -82,4 +83,12 @@ abstract class AbstractDefinition {
      final protected function context() : Context {
          return Component::current()->context();
      } 
+
+     final protected function props() : Data {
+         return $this->context()->props();
+     }
+
+     final protected function data() : Data {
+         return $this->context()->data();
+     }
 }
