@@ -50,6 +50,8 @@ class BaseUser extends Model implements UserInterface, ActorInterface {
 		 	 	 'tenant_id' => Table::char_field()->max_length(255), 
 		 	 ]);
 		 }
+
+		 $table->name_property(['first_name', 'last_name']);
 	 } 
 
      //check if a user passes a guard

@@ -28,6 +28,8 @@ class BaseTenant extends Model implements TenantInterface {
 		     })->required(),
 		 ]);
 
+		 $table->name_property(['tenant_name']);
+
 		 $table->with_user_audit(false); 
 		 $table->with_timestamps(true);
 		 $table->with_soft_delete(false);

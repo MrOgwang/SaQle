@@ -22,7 +22,7 @@ class ConnectionTarget {
 		 	 $tenant = request()->tenant ?? command()->attributes->get('tenant', null);
 
 		 	 if($tenant){
-		 	 	 $physical_db_name = $physical_db_name.'_'.strtolower(str_replace(" ", "_", $tenant->tenant_name));
+		 	 	 $physical_db_name = slugify($physical_db_name.'_'.$tenant->tenant_name, "_");
 		 	 }
 		 } 
 

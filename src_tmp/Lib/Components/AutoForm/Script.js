@@ -98,9 +98,9 @@
 
              select.appendChild(new Option("-- Select --", ""));
 
-             for(const id in result.data){
+             for(const id in result.data.choices){
                  select.appendChild(
-                     new Option(result.data[id], id)
+                     new Option(result.data.choices[id], id)
                  );
              }
          }

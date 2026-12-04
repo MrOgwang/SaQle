@@ -173,24 +173,27 @@ final class Str {
 		 $newstr = $newstr.$str_val;
 		 return $newstr; //return the new string.
 	 }
-	 public static function slugify($text){
-         //replace non letter or digits by -
-         $text = preg_replace('~[^\pL\d]+~u', '-', $text);
-         //transliterate
-         $text = iconv('utf-8', 'us-ascii//TRANSLIT', $text);
-         //remove unwanted characters
-         $text = preg_replace('~[^-\w]+~', '', $text);
-         //trim
-         $text = trim($text, '-');
-         //remove duplicate -
-         $text = preg_replace('~-+~', '-', $text);
-         //lowercase
-         $text = strtolower($text);
-         if(empty($text)){
-             return 'n-a';
-         }
-         return $text;
-     }
+	 public static function slugify(string $text, string $separator = '-'): string {
+	     //Replace non-letter/digit sequences with the separator
+	     $text = preg_replace('~[^\pL\d]+~u', $separator, $text);
+
+	     //Transliterate Unicode characters to ASCII
+	     $text = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $text);
+
+	     //Remove unwanted characters
+	     $text = preg_replace('~[^a-zA-Z0-9_-]+~', '', $text);
+
+	     //Trim separators
+	     $text = trim($text, '-_');
+
+	     //Remove duplicate separators
+	     $text = preg_replace('~[-_]+~', $separator, $text);
+
+	     //Lowercase
+	     $text = strtolower($text);
+
+	     return $text ?: 'n-a';
+	 }
      public function extract_hashtags($text){
          preg_match_all('/(^|[^a-z0-9_])#([a-z0-9_]+)/i', $text, $matched_hashtags);
          $hashtag = '';

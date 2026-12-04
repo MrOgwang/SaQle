@@ -15,8 +15,8 @@ if(!function_exists('str_plural')){
 }
 
 if(!function_exists('slugify')){
-     function slugify(string $value) : string {
-         return Str::slugify($value);
+     function slugify(string $value, string $separator = "-") : string {
+         return Str::slugify($value, $separator);
      }
 }
 
