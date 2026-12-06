@@ -24,7 +24,7 @@ use SaQle\Auth\Models\{
      BaseTenant
 };
 use SaQle\Http\Response\ResponseType;
-use SaQle\Middleware\Pipeable;
+use SaQle\Middleware\Interfaces\Pipeable;
 use SaQle\Core\Components\Component;
 use Closure;
 

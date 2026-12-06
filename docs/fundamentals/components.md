@@ -222,8 +222,8 @@ Your component is not required to have a template. A component that doesn't have
 	 <div>
 	 	 @notify
 	 	 @csrf
-	 	 <ui:component name="saqle.lib.formfield" bind='app.auth.user:username' label="User name"/>
-	 	 <ui:component name="saqle.lib.formfield" bind='app.auth.user:password'/>
+	 	 <ui:component:saqle.lib.formfield bind='app.auth.user:username' label="User name"/>
+	 	 <ui:component:saqle.lib.formfield bind='app.auth.user:password'/>
 	 	 <button type='submit'>Signin</button>
 	 </div>
 </form>
@@ -246,13 +246,13 @@ The **@notify** tag automatically adds a message in that exact place in case the
 
 This inserts a hidden input with a CSRF token value that will be validated when you post the form.
 
-3. `<ui:component name="saqle.lib.formfield" bind='app.auth.user:username' label="User name"/>`
+3. `<ui:component:saqle.lib.formfield bind='app.auth.user:username' label="User name"/>`
 
 We are using another component on our signin UI. This is the `saqle.lib.formfield` component. We have discussed how components are named. This is the `FormField` component, from the module `Lib`(The standard SaQle Library) provided by the framework hence the prefix `saqle`.
 
 This tags gives you a user name input field. 
 
-4. `<ui:component name="saqle.lib.formfield" bind='app.auth.user:password'/>`
+4. `<ui:component:saqle.lib.formfield bind='app.auth.user:password'/>`
 
 This will give you a password input field.
 
@@ -703,6 +703,30 @@ public function dependencies() : array {
 Add a `~` prefix to the asset url to load scripts and styles from the internet.
 
 ### Component Context
+
+Component context include the attributes passed when a component is declared in html and the data returned from a component's controller action execution.
+
+Consider a navigation component below:
+
+`app.lib.navitem`
+
+```html
+<a href='{{ $link }}' class='flex v_center nav'>
+     <span><i data-lucide='{{ $icon }}'></i></span>
+     <span>{{ $title }}</span>
+</a>
+```
+
+Say we wanted to use this on our header template:
+
+`app.lib.header`
+
+```html
+<div class='header'>
+    <ui:component:app.lib.navitem link="/" icon="home" title="Home"/>
+    <ui:component:app.lib.navitem link="/profile" icon="user" title="Profile"/>
+</div>
+```
 
 
 

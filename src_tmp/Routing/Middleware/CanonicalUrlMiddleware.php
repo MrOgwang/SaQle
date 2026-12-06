@@ -16,11 +16,14 @@
  * */
 namespace SaQle\Routing\Middleware;
 
-use SaQle\Middleware\RequestMiddleware;
+use SaQle\Middleware\Interfaces\{
+     InboundMiddlewareInterface,
+     Pipeable
+};
 use SaQle\Routing\Canonical\CanonicalUrlPolicy;
 use SaQle\Http\Message\Message;
 
-final class CanonicalUrlMiddleware implements RequestMiddleware {
+final class CanonicalUrlMiddleware implements InboundMiddlewareInterface {
 
      private CanonicalUrlPolicy $policy;
 
@@ -28,7 +31,7 @@ final class CanonicalUrlMiddleware implements RequestMiddleware {
          $this->policy = resolve(CanonicalUrlPolicy::class);
      }
 
-     public function before($request) : Message {
+     public function inbound(Pipeable $request) : Message {
 
          if($request->is_unsafe()){
              return Message::ok();

@@ -1,13 +1,16 @@
 <?php
 namespace SaQle\Http\Request\Middleware;
 
-use SaQle\Middleware\RequestMiddleware;
+use SaQle\Middleware\Interfaces\{
+     InboundMiddlewareInterface,
+     Pipeable
+};
 use SaQle\Http\Message\Message;
 use SaQle\Security\Csrf\CsrfToken;
 
-class CsrfMiddleware implements RequestMiddleware {
+class CsrfMiddleware implements InboundMiddlewareInterface {
      
-     public function before($request) : Message {
+     public function inbound(Pipeable $request) : Message {
 
          CsrfToken::get();
 

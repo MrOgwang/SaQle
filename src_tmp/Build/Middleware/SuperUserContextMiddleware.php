@@ -2,11 +2,18 @@
 
 namespace SaQle\Build\Middleware;
 
-use SaQle\Console\Middleware\BeforeCommandMiddleware;
+use SaQle\Middleware\Interfaces\{
+	 InboundMiddlewareInterface,
+	 Pipeable
+};
 use SaQle\Auth\Context\ActorContext;
+use SaQle\Http\Message\Message;
 
-final class SuperUserContextMiddleware implements BeforeCommandMiddleware {
-	 public function before($context){
+final class SuperUserContextMiddleware implements InboundMiddlewareInterface {
+	 public function inbound(Pipeable $context) : Message {
+	 	
 	 	 ActorContext::to_platform();
+
+	 	 return Message::ok();
 	 }
 }

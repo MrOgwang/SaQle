@@ -1,7 +1,7 @@
 <?php
 namespace SaQle\Core\Registries;
 
-use SaQle\Middleware\Pipeable;
+use SaQle\Middleware\Interfaces\Pipeable;
 use RuntimeException;
 
 class HttpMiddlewareRegistry extends MiddlewareRegistry { 

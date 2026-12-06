@@ -1,5 +1,5 @@
 <?php
-namespace SaQle\Middleware;
+namespace SaQle\Middleware\Interfaces;
 
 interface MiddlewareInterface {
 	 

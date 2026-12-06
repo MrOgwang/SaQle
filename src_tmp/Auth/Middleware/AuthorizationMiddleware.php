@@ -1,7 +1,10 @@
 <?php
 namespace SaQle\Auth\Middleware;
 
-use SaQle\Middleware\RequestMiddleware;
+use SaQle\Middleware\Interfaces\{
+     InboundMiddlewareInterface,
+     Pipeable
+};
 use SaQle\Auth\Guards\GuardEvaluator;
 use SaQle\Auth\Exceptions\AuthorizationException;
 use SaQle\Http\Message\Message;
@@ -9,9 +12,9 @@ use SaQle\Http\Message\Message;
 /**
 * This middleware checks that the user meets route permissions
 */
-class AuthorizationMiddleware implements RequestMiddleware {
+class AuthorizationMiddleware implements InboundMiddlewareInterface {
      
-      public function before($request) : Message {
+      public function inbound(Pipeable $request) : Message {
 
          $result = GuardEvaluator::authorize($request->route->guards ?? []);
 

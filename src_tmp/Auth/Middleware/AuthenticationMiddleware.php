@@ -17,11 +17,14 @@
 namespace SaQle\Auth\Middleware;
 
 use SaQle\Http\Message\Message;
-use SaQle\Middleware\RequestMiddleware;
+use SaQle\Middleware\Interfaces\{
+     InboundMiddlewareInterface,
+     Pipeable
+};
 use SaQle\Auth\Services\AuthenticationService;
 use SaQle\Core\Services\IService;
 
-class AuthenticationMiddleware implements RequestMiddleware {
+class AuthenticationMiddleware implements InboundMiddlewareInterface {
      
      private IService $auth_service;
 
@@ -34,7 +37,7 @@ class AuthenticationMiddleware implements RequestMiddleware {
          $this->auth_service = resolve(AuthenticationService::class);
      }
 
-     public function before($request) : Message {
+     public function inbound(Pipeable $request) : Message {
          
          $user = $this->auth_service->resolve_user();
  

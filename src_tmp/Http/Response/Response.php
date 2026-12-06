@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace SaQle\Http\Response;
 
+use SaQle\Middleware\Interfaces\Pipeable;
 use RuntimeException;
 
-abstract class Response {
+abstract class Response implements Pipeable {
      protected int $status = 200;
      protected array $headers = [];
      protected array $cookies = [];

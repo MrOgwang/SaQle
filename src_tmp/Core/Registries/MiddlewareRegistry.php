@@ -5,14 +5,10 @@ use SaQle\Http\Request\{
      Request,
      RequestScope
 };
-use SaQle\Middleware\Pipeable;
-use SaQle\Console\Middleware\{
-     BeforeCommandMiddleware,
-     AfterCommandMiddleware
-};
-use SaQle\Middleware\{
-     RequestMiddleware,
-     ResponseMiddleware
+use SaQle\Middleware\Interfaces\Pipeable;
+use SaQle\Middleware\Interfaces\{
+     InboundMiddlewareInterface,
+     OutboundMiddlewareInterface
 };
 
 abstract class MiddlewareRegistry {
@@ -39,12 +35,12 @@ abstract class MiddlewareRegistry {
          ?bool  $is_api = null,
          string $type = "http"
      ){
-         $before_class = RequestMiddleware::class;
-         $after_class  = ResponseMiddleware::class;
+         $before_class = InboundMiddlewareInterface::class;
+         $after_class  = OutboundMiddlewareInterface::class;
 
          if($type === 'console'){
-             $before_class = BeforeCommandMiddleware::class;
-             $after_class  = AfterCommandMiddleware::class;
+             $before_class = InboundMiddlewareInterface::class;
+             $after_class  = OutboundMiddlewareInterface::class;
          }
 
          $scope = is_null($is_api) ? RequestScope::ALL : ($is_api ? RequestScope::API : RequestScope::WEB);

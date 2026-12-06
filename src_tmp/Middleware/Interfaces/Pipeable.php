@@ -1,6 +1,6 @@
 <?php
 
-namespace SaQle\Middleware;
+namespace SaQle\Middleware\Interfaces;
 
 /**
  * Pipeable

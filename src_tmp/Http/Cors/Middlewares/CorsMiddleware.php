@@ -16,16 +16,17 @@
  * */
 namespace SaQle\Http\Cors\Middlewares;
 
-use SaQle\Middleware\{
-     RequestMiddleware,
-     ResponseMiddleware
+use SaQle\Middleware\Interfaces\{
+     InboundMiddlewareInterface,
+     OutboundMiddlewareInterface,
+     Pipeable
 };
 use SaQle\Http\Message\Message;
 use SaQle\Http\HttpStatus;
 
-class CorsMiddleware implements RequestMiddleware, ResponseMiddleware {
+class CorsMiddleware implements InboundMiddlewareInterface, OutboundMiddlewareInterface {
 
-     public function before($request) : Message {
+     public function inbound(Pipeable $request) : Message {
          $app         = app();
          $origins     = $app->cors->get_origins();
          $headers     = $app->cors->get_headers();
@@ -81,7 +82,7 @@ class CorsMiddleware implements RequestMiddleware, ResponseMiddleware {
          return Message::ok();
      }
 
-     public function after($request, $response) : Message {
+     public function outbound(Pipeable $request, Pipeable $response) : Message {
          $cors_headers = $request->attributes->get('cors_headers', []);
          $response->headers($cors_headers);
 

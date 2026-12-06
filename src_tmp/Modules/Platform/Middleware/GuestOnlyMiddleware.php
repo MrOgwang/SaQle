@@ -2,13 +2,16 @@
 
 namespace SaQle\Modules\Platform\Middleware;
 
+use SaQle\Middleware\Interfaces\{
+     InboundMiddlewareInterface,
+     Pipeable
+};
 use SaQle\Http\Message\Message;
-use SaQle\Middleware\RequestMiddleware;
 use SaQle\Auth\Guards\Guard;
 
-class GuestOnlyMiddleware implements RequestMiddleware {
+class GuestOnlyMiddleware implements InboundMiddlewareInterface {
 
-     public function before($request) : Message {
+     public function inbound(Pipeable $request) : Message {
 
          if(Guard::check('__authenticated__', $request->user)){
 

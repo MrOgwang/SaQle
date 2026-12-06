@@ -3,7 +3,7 @@
 namespace SaQle\Console;
 
 use SaQle\Core\Data\Data;
-use SaQle\Middleware\Pipeable;
+use SaQle\Middleware\Interfaces\Pipeable;
 
 class CommandContext implements Pipeable {
 

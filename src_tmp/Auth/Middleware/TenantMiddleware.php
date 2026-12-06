@@ -16,9 +16,10 @@
  * */
 namespace SaQle\Auth\Middleware;
 
-use SaQle\Middleware\{   
-     RequestMiddleware,
-     ResponseMiddleware
+use SaQle\Middleware\Interfaces\{
+     InboundMiddlewareInterface,
+     OutboundMiddlewareInterface,
+     Pipeable
 };
 use SaQle\Auth\Identity\Tenant\Interfaces\TenantProviderInterface;
 use SaQle\Auth\Identity\Tenant\Resolvers\TenantIDResolver;
@@ -30,14 +31,14 @@ use SaQle\Core\Support\{
 };
 use RuntimeException;
 
-class TenantMiddleware implements RequestMiddleware, ResponseMiddleware {
+class TenantMiddleware implements InboundMiddlewareInterface, OutboundMiddlewareInterface {
 
      public function __construct(
          private TenantIDResolver $id_resolver,
          private TenantProviderInterface $tenant_provider
      ){}
 
-     public function before($request) : Message {
+     public function inbound(Pipeable $request) : Message {
 
          $tenant_key = config('session_tenant_key');
 
@@ -88,7 +89,7 @@ class TenantMiddleware implements RequestMiddleware, ResponseMiddleware {
          return Message::ok();
      }
 
-     public function after($request, $response) : Message {
+     public function outbound(Pipeable $request, Pipeable $response) : Message {
          if(Session::has('__manage_tenant__')){
              Session::remove('__manage_tenant__');
          }

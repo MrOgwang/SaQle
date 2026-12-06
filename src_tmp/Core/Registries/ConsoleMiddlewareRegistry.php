@@ -2,7 +2,7 @@
 
 namespace SaQle\Core\Registries;
 
-use SaQle\Middleware\Pipeable;
+use SaQle\Middleware\Interfaces\Pipeable;
 
 class ConsoleMiddlewareRegistry extends MiddlewareRegistry {
 

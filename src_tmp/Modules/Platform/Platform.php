@@ -11,8 +11,8 @@ use SaQle\Core\Modules\{
 use SaQle\Core\Ui\Utils\Label;
 use SaQle\Admin\Resources\ResourceDefinition;
 use SaQle\Auth\Middleware\{
-     PlatformAuthenticationMiddleware,
-     PlatformAuthorizationMiddleware
+     AuthenticationMiddleware,
+     AuthorizationMiddleware
 };
 use SaQle\Modules\Platform\Middleware\GuestOnlyMiddleware;
 use SaQle\Core\Support\Db;
@@ -89,8 +89,8 @@ class Platform extends Module implements AdminModule {
      public function register(App $app): void {
 
          //register http middleware
-         $app->http_middleware->add('__authentication__', PlatformAuthenticationMiddleware::class, false);
-         $app->http_middleware->add('__authorization__', PlatformAuthorizationMiddleware::class, false);
+         $app->http_middleware->add('__authentication__', AuthenticationMiddleware::class, false);
+         $app->http_middleware->add('__authorization__', AuthorizationMiddleware::class, false);
          $app->http_middleware->add('__guestonly__', GuestOnlyMiddleware::class, false, false);
          
      } 
