@@ -4,8 +4,12 @@ namespace SaQle\Middleware\Config;
 
 abstract class AbstractMiddlewareConfig implements MiddlewareConfigInterface {
 
-     protected function add(string $alias, string $class) : MiddlewareDefinition {
-         return new MiddlewareDefinition($alias, $class);
+     protected function http(string $alias, string $class) : HttpMiddlewareDefinition {
+         return new HttpMiddlewareDefinition($alias, $class);
+     }
+
+     protected function console(string $alias, string $class) : ConsoleMiddlewareDefinition {
+         return new ConsoleMiddlewareDefinition($alias, $class);
      }
 
 }

@@ -2,7 +2,7 @@
 
 namespace SaQle\Middleware\Config;
 
-final class MiddlewareDefinition {
+class MiddlewareDefinition {
      public function __construct(
          //middleware aliase
          public readonly string $alias,
@@ -13,8 +13,8 @@ final class MiddlewareDefinition {
          //whether middleware is to execute or not
          public bool $enabled = true,
 
-         //execute for web, api or all requests
-         public bool $channel = "all"
+         //whether middleware is route/command specific or not
+         public bool $local = false
      ){}
 
      public function disabled(): self {
@@ -29,14 +29,14 @@ final class MiddlewareDefinition {
          return $this;
      }
 
-     public function web() : self {
-         $this->channel = "web";
+     public function global() : self {
+         $this->local = false;
 
          return $this;
      }
 
-     public function api() : self {
-         $this->channel = "api";
+     public function local() : self {
+         $this->local = true;
 
          return $this;
      }

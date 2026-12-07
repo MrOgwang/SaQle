@@ -23,11 +23,11 @@ class HttpKernel extends Kernel {
 
      private function bootstrap_request(Request $request) : ? Message {
          date_default_timezone_set(config('app.timezone'));
-         return HttpMiddlewarePipeline::run('before', $request, null);
+         return HttpMiddlewarePipeline::run('inbound', $request, null);
      }
 
      private function bootstrap_response(Request $request, Response $response) : ?Message {
-         return HttpMiddlewarePipeline::run('after', $request, $response);
+         return HttpMiddlewarePipeline::run('outbound', $request, $response);
      }
 
      private function response(Request $request, Message $result, bool $first_pass = false) : Response {

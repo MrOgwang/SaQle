@@ -2,9 +2,8 @@
 namespace SaQle\App;
 
 use SaQle\Core\Services\Container\Container;
+use SaQle\Middleware\Registries\MiddlewareRegistry;
 use SaQle\Core\Registries\{
-    HttpMiddlewareRegistry,
-    ConsoleMiddlewareRegistry,
     EventRegistry,
     CachedEventRegistry,
     RuleHandlerRegistry,
@@ -44,9 +43,7 @@ final class App {
 
      private AppStage $stage;
 
-     public HttpMiddlewareRegistry $http_middleware;
-
-     public ConsoleMiddlewareRegistry $console_middleware;
+     public MiddlewareRegistry $middleware;
 
      public CommandRegistry $commands;
 
@@ -73,8 +70,7 @@ final class App {
 
          // 2. Initialize CORE infrastructure FIRST
          $this->container = new Container();
-         $this->http_middleware = new HttpMiddlewareRegistry();
-         $this->console_middleware = new ConsoleMiddlewareRegistry();
+         $this->middleware = new MiddlewareRegistry();
          $this->commands = new CommandRegistry();
          $this->guards = new GuardManager();
          $this->rules = new RuleHandlerRegistry();
@@ -109,8 +105,7 @@ final class App {
          $this->modules->register();
 
          //8. register middleware
-         $this->register_http_middleware();
-         $this->register_console_middleware();
+         $this->register_middleware();
 
          //9. unpack framework + app providers
          $this->unpack_providers();
@@ -153,30 +148,10 @@ final class App {
          }
      }
 
-     private function register_http_middleware(){
+     private function register_middleware(){
 
-         if($this->setup->http_middleware){
-             foreach($this->setup->http_middleware->all() as $n => $m){
+         $this->middleware->register($this->setup->middleware);
 
-                 $is_global = $m['is_global'] === 'true' ? true : false;
-                 $is_api = $m['is_api'] === 'null' ? null : ($m['is_api'] === 'true' ? true : false);
-
-                 $this->http_middleware->add($n, $m['middleware'], $is_global, $is_api);
-             }
-         }
-     }
-
-     private function register_console_middleware(){
-
-         if($this->setup->console_middleware){
-             foreach($this->setup->console_middleware->all() as $n => $m){
-
-                 $is_global = $m['is_global'] === 'true' ? true : false;
-                 $is_api = $m['is_api'] === 'null' ? null : ($m['is_api'] === 'true' ? true : false);
-
-                 $this->console_middleware->add($n, $m['middleware'], $is_global, $is_api);
-             }
-         }
      }
 
      private function load_environment(): void {
