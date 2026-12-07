@@ -24,9 +24,9 @@ class CommandDispatcher {
          $signature = $command->signature();
 
          //this here is the http equivalent of a request
-         $context = new SignatureBinder()->bind($parsed, $signature);
+         $context = new SignatureBinder()->bind($parsed, $signature, $definition);
 
-         ConsoleMiddlewarePipeline::run('before', $context, $definition->middleware);
+         ConsoleMiddlewarePipeline::run('inbound', $context);
 
          return $command->handle($context);
 

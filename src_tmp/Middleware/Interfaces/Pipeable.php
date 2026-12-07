@@ -9,5 +9,5 @@ namespace SaQle\Middleware\Interfaces;
  * pipeline
  * */
 interface Pipeable {
-	 
+	 public function middleware() : array;
 }

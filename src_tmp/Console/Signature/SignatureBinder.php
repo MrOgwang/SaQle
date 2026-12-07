@@ -4,12 +4,13 @@ namespace SaQle\Console\Signature;
 
 use SaQle\Console\{
      ParsedCommand,
-     CommandContext
+     CommandContext,
+     CommandDefinition
 };
 use SaQle\Console\Exceptions\MissingArgumentException;
 
 class SignatureBinder {
-     public function bind(ParsedCommand $parsed, Signature $signature) : CommandContext {
+     public function bind(ParsedCommand $parsed, Signature $signature, CommandDefinition $def) : CommandContext {
          $arguments = [];
 
          foreach($signature->arguments() as $index => $argument){
@@ -45,7 +46,8 @@ class SignatureBinder {
              command: $parsed->command,
              arguments: $arguments,
              options: $options,
-             raw: $parsed->raw
+             raw: $parsed->raw,
+             middleware: $def->middleware
          ); 
      }
 }

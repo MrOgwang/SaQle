@@ -15,8 +15,10 @@ use SaQle\Middleware\Interfaces\{
 
 final class MiddlewareRegistry {
 
+     //http middleware definitions
      protected array $http = [];
 
+     //console middleware definitions
      protected array $console = [];
 
      public function register(?AbstractMiddlewareConfig $config = null) {
@@ -50,24 +52,59 @@ final class MiddlewareRegistry {
 
              $this->console[] = $console_middleware;
          }
-
      }
 
-     abstract protected function filter_middleware(array $stack, Pipeable $pipeable) : array;
-
-     protected function get_before(Pipeable $pipeable) : array {
-         return $this->filter_middleware($this->before_stack, $pipeable);
+     public function get(string $type, Pipeable $pipeable) : array {
+         return match($type){
+             'http' => $this->get_http_middleware(),
+             'console' => $this->get_console_middleware()
+         };
      }
 
-     protected function get_after(Pipeable $pipeable) : array {
-         return $this->filter_middleware($this->after_stack, $pipeable);
-     }
+     private function get_middleware(array $collection, Pipeable $pipeable){
 
-     public function get(string $phase, Pipeable $pipeable) : array {
-         if($phase === 'before'){
-             return $this->get_before($pipeable);
+         $shortlisted = [];
+
+         $local = $pipeable->middleware();
+
+         foreach($collection as $def){
+             
+             //global middleware makes it
+             if($def->local === false){
+                 $shortlisted[] = $def;
+                 continue;
+             }
+
+             /**
+              * Local middleware must be assigned explcitly
+              * to the route or command to make it.
+              * */
+             if(in_array($def->alias, $local)){
+                 $shortlisted[] = $def;
+                 continue;
+             }
+
          }
 
-         return $this->get_after($pipeable);
+         return $shortlisted;
+     }
+
+     private function get_http_middleware(Pipeable $pipeable) : array {
+
+         $shortlisted = $this->get_middleware($this->http, $pipeable);
+
+         //filter further by channel
+         $channel = $pipeable->scope();
+
+         return array_filter($shortlisted, function($m) use ($channel){
+             return $m->channel === "all" || $m->channel === $channel;
+         });
+     }
+
+     private function get_console_middleware(Pipeable $pipeable) : array {
+
+         $shortlisted = $this->get_middleware($this->console, $pipeable);
+
+         return $shortlisted;
      }
 }

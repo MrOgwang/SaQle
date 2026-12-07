@@ -2,8 +2,7 @@
 
 namespace SaQle\Console;
 
-class CommandDefinition
-{
+class CommandDefinition {
     public function __construct(
         public string $name,
         public string $class,

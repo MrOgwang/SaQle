@@ -11,12 +11,13 @@ class CommandContext implements Pipeable {
      
      private function __construct(
          protected string $command = "",
-         protected array $arguments = [],
-         protected array $options = [],
-         protected array $raw = [],
-         protected Input $input = new Input(),
+         protected array  $arguments = [],
+         protected array  $options = [],
+         protected array  $raw = [],
+         protected Input  $input = new Input(),
          protected Output $output = new Output(),
-         public Data $attributes = new Data()
+         public    Data   $attributes = new Data(),
+         protected array  $middleware = []
      ) {}
 
      public function command(): string {
@@ -67,5 +68,13 @@ class CommandContext implements Pipeable {
              options: $options,
              raw: $raw
          );
+     }
+
+     /**
+      * Return all the local middleware assigned
+      * to current command
+      * */
+     public function middleware() : array {
+         return $this->middleware;
      }
 }

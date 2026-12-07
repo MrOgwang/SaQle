@@ -275,4 +275,12 @@ class Request implements Pipeable {
      public function is_unsafe() : bool {
          return in_array($this->method, self::UNSAFE_METHODS, true);
      }
+     
+     /**
+      * Return all the local middleware assigned
+      * to current route
+      * */
+     public function middleware() : array {
+         return $this->route->middleware;
+     }
 }
