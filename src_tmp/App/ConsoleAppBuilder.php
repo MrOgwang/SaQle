@@ -16,15 +16,5 @@ final class ConsoleAppBuilder extends AppBuilder {
 
          return $this;
      }
-
-     public function middleware(Closure $callback) : self {
-
-         $builder = new MiddlewareBuilder();
-
-         $callback($builder);
-
-         $this->setup->console_middleware = $builder;
-
-         return $this;
-     }
+     
 }

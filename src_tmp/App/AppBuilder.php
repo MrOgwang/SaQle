@@ -46,6 +46,13 @@ abstract class AppBuilder {
 
          return $this;
      }
+
+     public function middleware(AbstractMiddlewareConfig $config) : self {
+
+         $this->setup->middleware = $config;
+
+         return $this;
+     }
     
      public function build(): App {
          

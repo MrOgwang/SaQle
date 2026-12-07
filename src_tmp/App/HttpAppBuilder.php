@@ -3,6 +3,7 @@
 namespace SaQle\App;
 
 use Closure;
+use SaQle\Middleware\Config\AbstractMiddlewareConfig;
 
 final class HttpAppBuilder extends AppBuilder {
 
@@ -13,17 +14,6 @@ final class HttpAppBuilder extends AppBuilder {
          $callback($builder);
 
          $this->setup->cors = $builder->to_array();
-
-         return $this;
-     }
-
-     public function middleware(Closure $callback) : self {
-
-         $builder = new MiddlewareBuilder();
-
-         $callback($builder);
-
-         $this->setup->http_middleware = $builder;
 
          return $this;
      }

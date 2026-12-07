@@ -6,6 +6,7 @@ use SaQle\Core\Config\Config;
 use SaQle\Core\Support\Environment;
 use SaQle\Core\Support\FrameworkEnvironment;
 use Dotenv\Dotenv;
+use SaQle\Middleware\Config\AbstractMiddlewareConfig;
 use Closure;
 use RuntimeException;
 
@@ -25,9 +26,7 @@ final class AppSetup {
 
      public array $providers = [];
 
-     public ?MiddlewareBuilder $http_middleware = null;
-
-     public ?MiddlewareBuilder $console_middleware = null;
+     public ?AbstractMiddlewareConfig $middleware = null;
 
      public array $cors = [];
 
