@@ -31,7 +31,7 @@ use SaQle\Http\Request\Request;
 use SaQle\Http\Kernel\HttpKernel;
 use SaQle\Console\Kernel\CliKernel;
 use SaQle\Session\Providers\SessionProvider;
-use SaQle\Auth\Guards\GuardManager;
+use SaQle\Auth\Authorization\GuardManager;
 use SaQle\Http\Request\RequestScope;
 use SaQle\Auth\Providers\PlatformAuthorizationProvider;
 use SaQle\Console\Providers\FrameworkCommandsProvider;

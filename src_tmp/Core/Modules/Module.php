@@ -61,7 +61,6 @@ abstract class Module {
              homepage: "",
              priority: 1
          );
- 
      }
 
      //util methods

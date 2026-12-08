@@ -1,5 +1,5 @@
 <?php
-namespace SaQle\Auth\Guards;
+namespace SaQle\Auth\Authorization;
 
 /**
  * Evaluate guards provided in the form of 

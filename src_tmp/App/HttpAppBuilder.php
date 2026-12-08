@@ -3,7 +3,6 @@
 namespace SaQle\App;
 
 use Closure;
-use SaQle\Middleware\Config\AbstractMiddlewareConfig;
 
 final class HttpAppBuilder extends AppBuilder {
 

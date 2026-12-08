@@ -8,7 +8,7 @@ namespace SaQle\Routing;
 
 use SaQle\Core\Assert\Assert;
 use SaQle\Core\Registries\ComponentRegistry;
-use SaQle\Auth\Guards\GuardParser;
+use SaQle\Auth\Authorization\GuardParser;
 use InvalidArgumentException;
 use RuntimeException;
 

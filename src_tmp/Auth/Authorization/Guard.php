@@ -1,6 +1,6 @@
 <?php
 
-namespace SaQle\Auth\Guards;
+namespace SaQle\Auth\Authorization;
 
 use Closure;
 use SaQle\Auth\Exceptions\AuthorizationException;
@@ -9,19 +9,28 @@ final class Guard {
 
      protected static array $guards = [];
 
-     protected static array $before = [];
+     protected static callable $bypass = null;
 
-     public static function before(Closure $callback): void {
-         self::$before[] = $callback;
+     protected static callable $after = null;
+
+     public static function bypass(Closure $callback): void {
+         self::$bypass = $callback;
      }
 
-     protected static function run_before(string $guard, $user, array $args): ?bool {
-         foreach(self::$before as $callback){
-             $result = $callback($user, $guard, ...$args);
+     public static function after(Closure $callback): void {
+         self::$after = $callback;
+     }
 
-             if($result !== null){
-                 return (bool)$result;
-             }
+     protected static function run_bypass(string $guard, $user, array $args): ?bool {
+
+         if(!self::$bypass){
+             return null;
+         }
+
+         $result = self::$bypass($user, $guard, ...$args);
+
+         if($result !== null){
+             return (bool)$result;
          }
 
          return null;
@@ -46,7 +55,7 @@ final class Guard {
 
          $resolved_user = $user ?? resolve('request')->user;
 
-         $before = self::run_before($name, $resolved_user, $args);
+         $before = self::run_bypass($name, $resolved_user, $args);
 
          if($before !== null){
              return $before;

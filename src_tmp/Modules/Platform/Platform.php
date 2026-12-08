@@ -61,7 +61,6 @@ class Platform extends Module implements AdminModule {
 	 	 });
 
          $module->platform()->resources(function($res) use ($models){
-
              foreach($models as $table => $model){
 
                  $definition = new ResourceDefinition($model);
@@ -78,20 +77,10 @@ class Platform extends Module implements AdminModule {
 
                  $res->add($definition);
              }
-
          });
 
          $module->routes()
          ->prefix("/saqle")
          ->name("saqle");
      }
-
-     public function register(App $app): void {
-
-         //register http middleware
-         $app->http_middleware->add('__authentication__', AuthenticationMiddleware::class, false);
-         $app->http_middleware->add('__authorization__', AuthorizationMiddleware::class, false);
-         $app->http_middleware->add('__guestonly__', GuestOnlyMiddleware::class, false, false);
-         
-     } 
 }

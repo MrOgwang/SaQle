@@ -3,8 +3,9 @@
 namespace SaQle\Auth\Interfaces;
 
 interface GuardInterface {
+     public function bypassable() : bool;
 
      public function passes() : bool;
 
-     public function on_fail() : void;
+     public function onfail() : void;
 }

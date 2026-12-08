@@ -5,7 +5,7 @@ use SaQle\Middleware\Interfaces\{
      InboundMiddlewareInterface,
      Pipeable
 };
-use SaQle\Auth\Guards\GuardEvaluator;
+use SaQle\Auth\Authorization\GuardEvaluator;
 use SaQle\Auth\Exceptions\AuthorizationException;
 use SaQle\Http\Message\Message;
 

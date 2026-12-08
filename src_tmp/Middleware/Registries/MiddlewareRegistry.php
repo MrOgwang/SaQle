@@ -21,6 +21,14 @@ final class MiddlewareRegistry {
      //console middleware definitions
      protected array $console = [];
 
+     public function http(){
+
+     }
+
+     public function console(){
+
+     }
+
      public function register(?AbstractMiddlewareConfig $config = null) {
          if(!$config){
              return;

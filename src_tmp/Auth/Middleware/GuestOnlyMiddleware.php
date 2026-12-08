@@ -1,13 +1,13 @@
 <?php
 
-namespace SaQle\Modules\Platform\Middleware;
+namespace SaQle\Auth\Middleware;
 
 use SaQle\Middleware\Interfaces\{
      InboundMiddlewareInterface,
      Pipeable
 };
 use SaQle\Http\Message\Message;
-use SaQle\Auth\Guards\Guard;
+use SaQle\Auth\Authorization\Guard;
 
 class GuestOnlyMiddleware implements InboundMiddlewareInterface {
 

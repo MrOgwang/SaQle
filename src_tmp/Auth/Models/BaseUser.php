@@ -6,7 +6,7 @@ use SaQle\Orm\Entities\Model\Schema\{
 	 Table,
 	 NamedForm
 };
-use SaQle\Auth\Guards\Guard;
+use SaQle\Auth\Authorization\Guard;
 use SaQle\Auth\Identity\User\Interfaces\{
 	 UserInterface,
 	 ActorInterface

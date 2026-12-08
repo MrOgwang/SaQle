@@ -3,6 +3,7 @@
 namespace SaQle\App;
 
 use SaQle\Core\Support\Environment;
+use SaQle\Middleware\Config\AbstractMiddlewareConfig;
 
 abstract class AppBuilder {
 

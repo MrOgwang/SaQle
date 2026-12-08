@@ -1,6 +1,6 @@
 <?php
 
-namespace SaQle\Auth\Guards;
+namespace SaQle\Auth\Authorization;
 
 /**
  * Parses a guard expression into a Abstract Syntax Tree (AST)

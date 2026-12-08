@@ -373,7 +373,7 @@ namespace SchoolPortal\Controllers;
 
 use SaQle\Controllers\ProxyController;
 use SaQle\Controllers\Base\BaseController;
-use SaQle\Auth\Guards\Guard;
+use SaQle\Auth\Authorization\Guard;
 
 //require your controllers
 use SchoolPortal\Controllers\{Teachers, Students, SupportStaff, Dashboard};

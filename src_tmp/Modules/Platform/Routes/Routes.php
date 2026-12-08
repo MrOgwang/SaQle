@@ -27,7 +27,7 @@
  ->methods(function(){
 	 Router::method("GET", "get")->name('form');
 	 Router::method("POST", "post")->name('submit');
- });
+ }); 
 
  Router::post("/signout", 'saqle.platform.saqlesignout')
  ->authorize('__authenticated__ && __super_admin__')

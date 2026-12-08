@@ -1,6 +1,6 @@
 <?php
 
-namespace SaQle\Auth\Guards;
+namespace SaQle\Auth\Authorization;
 
 use Closure;
 
