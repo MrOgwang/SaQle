@@ -2,21 +2,21 @@
 
 namespace SaQle\Auth\Authorization\Guards;
 
-use SaQle\Auth\Interfaces\GuardInterface;
+use SaQle\Auth\Authorization\Guard;
 use SaQle\Auth\Identity\User\Interfaces\UserInterface;
 use SaQle\Http\Request\Request;
 use SaQle\Auth\Exceptions\AuthorizationException;
 
-class Authenticated implements GuardInterface {
-	 public function bypassable() : bool {
+class Authenticated extends Guard {
+	 public function interceptable() : bool {
 	 	 return false;
 	 }
 
-     public function passes(?UserInterface $user = null) : bool {
+     public function check(?UserInterface $user = null, ...$args) : bool {
      	 return $user ? true : false;
      }
 
-     public function onfail(Request $ request) : void {
+     public function onfail(Request $request) : never {
      	 if($request->is_web_request()){
              redirect(route('saqle.login.form'));
          }

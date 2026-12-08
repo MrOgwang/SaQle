@@ -7,11 +7,17 @@ use SaQle\Http\Request\{
      Request,
      RequestScope
 };
-use SaQle\Middleware\Interfaces\Pipeable;
 use SaQle\Middleware\Interfaces\{
+     Pipeable,
+     MiddlewareDefinitionInterface,
      InboundMiddlewareInterface,
      OutboundMiddlewareInterface
 };
+use SaQle\Middleware\Config\{
+     HttpMiddlewareDefinition,
+     ConsoleMiddlewareDefinition
+};
+use InvalidArgumentException;
 
 final class MiddlewareRegistry {
 
@@ -21,15 +27,27 @@ final class MiddlewareRegistry {
      //console middleware definitions
      protected array $console = [];
 
-     public function http(){
-
+     public function http(string $alias, string $class) : HttpMiddlewareDefinition {
+         return $this->add(new HttpMiddlewareDefinition($alias, $class));
      }
 
-     public function console(){
-
+     public function console(string $alias, string $class) : ConsoleMiddlewareDefinition {
+         return $this->add(new ConsoleMiddlewareDefinition($alias, $class));
      }
 
-     public function register(?AbstractMiddlewareConfig $config = null) {
+     public function add(MiddlewareDefinitionInterface $middleware) {
+         if($middleware instanceof HttpMiddlewareDefinition){
+             $this->http[] = $middleware;
+         }elseif($middleware instanceof ConsoleMiddlewareDefinition) {
+             $this->console[] = $middleware;
+         }else{
+             throw new InvalidArgumentException('Unsupported middleware definition.');
+         }
+
+         return $middleware;
+     }
+
+     public function from_config(?AbstractMiddlewareConfig $config = null) {
          if(!$config){
              return;
          }

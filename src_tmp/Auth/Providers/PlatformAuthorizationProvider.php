@@ -6,6 +6,11 @@ use SaQle\Auth\Authorization\Guards\{
      Authenticated,
      SuperAdmin
 };
+use SaQle\Auth\Middleware\{
+     AuthenticationMiddleware,
+     AuthorizationMiddleware,
+     GuestOnlyMiddleware
+};
 
 class PlatformAuthorizationProvider extends ServiceProvider {
      public function register(): void {
@@ -15,10 +20,10 @@ class PlatformAuthorizationProvider extends ServiceProvider {
          $this->app->guards->add('__super_admin__', SuperAdmin::class);
 
          //register platform middleware
-         $this->app->middleware->add('__authentication__', AuthenticationMiddleware::class, false);
-         $this->app->middleware->add('__authorization__', AuthorizationMiddleware::class, false);
-         $this->app->middleware->add('__guestonly__', GuestOnlyMiddleware::class, false, false);
+         $this->app->middleware->http('__authentication__', AuthenticationMiddleware::class)->local();
+         $this->app->middleware->http('__authorization__', AuthorizationMiddleware::class)->local();
+         $this->app->middleware->http('__guestonly__', GuestOnlyMiddleware::class, false)->web()->local();
 
-     }
+     } 
 }
 ?>

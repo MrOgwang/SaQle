@@ -5,7 +5,10 @@ use SaQle\Middleware\Interfaces\{
      InboundMiddlewareInterface,
      Pipeable
 };
-use SaQle\Auth\Authorization\GuardEvaluator;
+use SaQle\Auth\Authorization\{
+     AuthorizationEval,
+     Authorization
+};
 use SaQle\Auth\Exceptions\AuthorizationException;
 use SaQle\Http\Message\Message;
 
@@ -16,14 +19,10 @@ class AuthorizationMiddleware implements InboundMiddlewareInterface {
      
       public function inbound(Pipeable $request) : Message {
 
-         $result = GuardEvaluator::authorize($request->route->guards ?? []);
+         $result = AuthorizationEval::evaluate($request->route->guards ?? []);
 
          if(!$result->passed){
-             if($result->on_fail){
-                 call_user_func($result->on_fail);
-             }
-
-             throw new AuthorizationException('Unauthorized');
+             Authorization::fail($result->failed_guard);
          }
 
          return Message::ok();

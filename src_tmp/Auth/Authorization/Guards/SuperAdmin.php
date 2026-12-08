@@ -2,22 +2,22 @@
 
 namespace SaQle\Auth\Authorization\Guards;
 
-use SaQle\Auth\Interfaces\GuardInterface;
+use SaQle\Auth\Authorization\Guard;
 use SaQle\Auth\Exceptions\AuthorizationException;
 use SaQle\Auth\Services\AuthenticationService;
 use SaQle\Auth\Identity\User\Interfaces\UserInterface;
 use SaQle\Http\Request\Request;
 
-class SuperAdmin implements GuardInterface {
-	 public function bypassable() : bool {
+class SuperAdmin extends Guard {
+	 public function interceptable() : bool {
 	 	 return true;
 	 }
 
-     public function passes(?UserInterface $user = null) : bool {
+     public function check(?UserInterface $user = null, ...$args) : bool {
      	 return $user->is_super_admin === 1 ? true : false;
      }
 
-     public function onfail(Request $request) : void {
+     public function onfail(Request $request) : never {
      	 if($request->is_web_request()){
                      
              $auth_service = resolve(AuthenticationService::class);

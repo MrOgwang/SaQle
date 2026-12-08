@@ -2,10 +2,13 @@
 
 namespace SaQle\Auth\Interfaces;
 
+use SaQle\Auth\Identity\User\Interfaces\UserInterface;
+use SaQle\Http\Request\Request;
+
 interface GuardInterface {
-     public function bypassable() : bool;
+     public function interceptable(): bool;
 
-     public function passes() : bool;
+     public function check(?UserInterface $user = null, ...$args) : bool;
 
-     public function onfail() : void;
+     public function onfail(Request $request): never;
 }

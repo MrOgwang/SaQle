@@ -183,4 +183,8 @@ abstract class Response implements Pipeable {
      }
 
      abstract protected function send_content(): void;
+
+     public function middleware() : array {
+         return [];
+     }
 }

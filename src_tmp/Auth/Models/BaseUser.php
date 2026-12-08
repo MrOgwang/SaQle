@@ -6,7 +6,7 @@ use SaQle\Orm\Entities\Model\Schema\{
 	 Table,
 	 NamedForm
 };
-use SaQle\Auth\Authorization\Guard;
+use SaQle\Auth\Authorization\Authorization;
 use SaQle\Auth\Identity\User\Interfaces\{
 	 UserInterface,
 	 ActorInterface
@@ -56,12 +56,12 @@ class BaseUser extends Model implements UserInterface, ActorInterface {
 
      //check if a user passes a guard
 	 public function check(string $action, ...$args) : bool {
-	 	 return Guard::check($action, $this, ...$args);
+	 	 return Authorization::check($action, $this, ...$args);
 	 }
 
 	 //check if a user passes a guard and throw an error
 	 public function authorize(string $role, ...$args) : bool {
-	 	 return Guard::authorize($role, $this, ...$args);
+	 	 return Authorization::enforce($role, $this, ...$args);
 	 }
 
 	 public function is_guest() : bool {

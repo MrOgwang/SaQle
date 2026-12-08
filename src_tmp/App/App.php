@@ -150,7 +150,7 @@ final class App {
 
      private function register_middleware(){
 
-         $this->middleware->register($this->setup->middleware);
+         $this->middleware->from_config($this->setup->middleware);
 
      }
 

@@ -10,11 +10,6 @@ use SaQle\Core\Modules\{
 };
 use SaQle\Core\Ui\Utils\Label;
 use SaQle\Admin\Resources\ResourceDefinition;
-use SaQle\Auth\Middleware\{
-     AuthenticationMiddleware,
-     AuthorizationMiddleware
-};
-use SaQle\Modules\Platform\Middleware\GuestOnlyMiddleware;
 use SaQle\Core\Support\Db;
 
 class Platform extends Module implements AdminModule {

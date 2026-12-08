@@ -24,7 +24,7 @@ abstract class Module {
       * */
      public function register(App $app): void {
 
-     } 
+     }
 
      /**
       * Declare what the module adds (admin navigation, permissions, schedules, commands, etc.)

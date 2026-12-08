@@ -2,7 +2,9 @@
 
 namespace SaQle\Middleware\Config;
 
-class MiddlewareDefinition {
+use SaQle\Middleware\Interfaces\MiddlewareDefinitionInterface;
+
+class MiddlewareDefinition implements MiddlewareDefinitionInterface {
      public function __construct(
          //middleware aliase
          public readonly string $alias,
