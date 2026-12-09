@@ -17,7 +17,7 @@ use SaQle\Http\Message\Message;
 */
 class AuthorizationMiddleware implements InboundMiddlewareInterface {
      
-      public function inbound(Pipeable $request) : Message {
+      public function inbound(Pipeable $request, ...$args) : Message {
 
          $result = AuthorizationEval::evaluate($request->route->guards ?? []);
 

@@ -44,8 +44,10 @@ return [
      *----------------------------------------------
      */
      'routes' => [
-         'login' => null,
+         'login'  => null,
          'logout' => null,
+         'home'   => null,
+         'guest'  => null
      ],
 
  	 /**

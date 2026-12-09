@@ -26,7 +26,7 @@ use SaQle\Http\HttpStatus;
 
 class CorsMiddleware implements InboundMiddlewareInterface, OutboundMiddlewareInterface {
 
-     public function inbound(Pipeable $request) : Message {
+     public function inbound(Pipeable $request, ...$args) : Message {
          $app         = app();
          $origins     = $app->cors->get_origins();
          $headers     = $app->cors->get_headers();
@@ -82,7 +82,7 @@ class CorsMiddleware implements InboundMiddlewareInterface, OutboundMiddlewareIn
          return Message::ok();
      }
 
-     public function outbound(Pipeable $request, Pipeable $response) : Message {
+     public function outbound(Pipeable $request, ?Pipeable $response = null, ...$args) : Message {
          $cors_headers = $request->attributes->get('cors_headers', []);
          $response->headers($cors_headers);
 

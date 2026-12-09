@@ -31,7 +31,7 @@ final class CanonicalUrlMiddleware implements InboundMiddlewareInterface {
          $this->policy = resolve(CanonicalUrlPolicy::class);
      }
 
-     public function inbound(Pipeable $request) : Message {
+     public function inbound(Pipeable $request, ...$args) : Message {
 
          if($request->is_unsafe()){
              return Message::ok();

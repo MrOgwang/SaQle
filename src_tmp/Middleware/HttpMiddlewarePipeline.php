@@ -19,8 +19,8 @@ class HttpMiddlewarePipeline {
 
          $phase_class = $phase === "inbound" ? InboundMiddlewareInterface::class : OutboundMiddlewareInterface::class;
 
-         $phase_middleware = array_filter($middleware, function($m) use ($phase_class) {
-             return is_a($m::class, $phase_class, true);
+         $phase_middleware = array_filter($middleware, function($def) use ($phase_class) {
+             return is_a($def->class, $phase_class, true);
          });
          
          return self::run_middlewares($phase, $phase_middleware, $request, $response);
@@ -37,7 +37,8 @@ class HttpMiddlewarePipeline {
 
              $instance = resolve($def->class);
              
-             $message = $phase === 'inbound' ? $instance->inbound($request) : $instance->outbound($request, $response);
+             $message = $phase === 'inbound' ? $instance->inbound($request, ...$def->args) : 
+             $instance->outbound($request, $response, ...$def->args);
 
              if(!$message->is_success()){
                  return $message;

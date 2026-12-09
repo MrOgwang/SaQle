@@ -10,7 +10,7 @@ use SaQle\Security\Csrf\CsrfToken;
 
 class CsrfMiddleware implements InboundMiddlewareInterface {
      
-     public function inbound(Pipeable $request) : Message {
+     public function inbound(Pipeable $request, ...$args) : Message {
 
          CsrfToken::get();
 

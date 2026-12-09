@@ -10,7 +10,7 @@ use SaQle\Auth\Context\ActorContext;
 use SaQle\Http\Message\Message;
 
 final class SuperUserContextMiddleware implements InboundMiddlewareInterface {
-	 public function inbound(Pipeable $context) : Message {
+	 public function inbound(Pipeable $context, ...$args) : Message {
 	 	
 	 	 ActorContext::to_platform();
 

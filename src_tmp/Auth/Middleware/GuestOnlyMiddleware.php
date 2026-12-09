@@ -7,19 +7,32 @@ use SaQle\Middleware\Interfaces\{
      Pipeable
 };
 use SaQle\Http\Message\Message;
-use SaQle\Auth\Authorization\Authorization;
+use SaQle\Auth\Authorization\{
+     AuthorizationEval,
+     GuardParser
+};
+use SaQle\Auth\Context\ActorContext;
 
 class GuestOnlyMiddleware implements InboundMiddlewareInterface {
 
-     public function inbound(Pipeable $request) : Message {
+     public function inbound(Pipeable $request, ...$args) : Message {
 
-         if(Authorization::check('__authenticated__', $request->user)){
-
-             if(!str_starts_with($request->uri(), "/saqle/resources/overview")){
-                 return Message::redirect(route('saqle.overview'));
-             }
+         if(ActorContext::is_platform()){
+             $checks = '__authenticated__';
+             $redirect = config('saqle.routes.home');
+         }else{
+             $checks = $args['checks'];
+             $redirect = config('auth.routes.home');
          }
 
+         $guards = new GuardParser()->parse($checks);
+
+         $result = AuthorizationEval::evaluate($guards);
+
+         if($result->passed){
+             return Message::redirect(route($redirect));
+         }
+         
          return Message::ok();
      }
 

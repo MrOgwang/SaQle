@@ -60,13 +60,15 @@ class CommandContext implements Pipeable {
          string $command = "",
          array $arguments = [],
          array $options = [],
-         array $raw = []
+         array $raw = [],
+         array $middleware = []
      ) : CommandContext {
          return self::$instance ??= new self(
              command: $command,
              arguments: $arguments,
              options: $options,
-             raw: $raw
+             raw: $raw,
+             middleware: $middleware
          );
      }
 

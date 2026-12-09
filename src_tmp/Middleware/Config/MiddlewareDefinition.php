@@ -5,6 +5,9 @@ namespace SaQle\Middleware\Config;
 use SaQle\Middleware\Interfaces\MiddlewareDefinitionInterface;
 
 class MiddlewareDefinition implements MiddlewareDefinitionInterface {
+
+     public array $args = [];
+
      public function __construct(
          //middleware aliase
          public readonly string $alias,
@@ -39,6 +42,12 @@ class MiddlewareDefinition implements MiddlewareDefinitionInterface {
 
      public function local() : self {
          $this->local = true;
+
+         return $this;
+     }
+
+     public function args(array $args) {
+         $this->args = $args;
 
          return $this;
      }

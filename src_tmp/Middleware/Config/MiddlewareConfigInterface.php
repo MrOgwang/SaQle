@@ -20,4 +20,10 @@ interface MiddlewareConfigInterface {
       * be assigned collectively
       * */
      public function groups() : array;
+
+     /**
+      * Add route specific middleware args that could
+      * override the central registered args
+      * */
+     public function route_args() : array;
 }

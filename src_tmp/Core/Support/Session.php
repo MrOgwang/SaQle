@@ -59,7 +59,7 @@ final class Session {
          return self::real()->exists($key);
      }
 
-     public static function remove(string $key): bool {
+     public static function remove(string $key): RealSession {
          return self::real()->remove($key);
      }
 }

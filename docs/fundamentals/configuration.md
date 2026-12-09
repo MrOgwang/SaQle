@@ -632,6 +632,8 @@ return [
     'routes' => [
         'login' => null,
         'logout' => null,
+        'home'   => null,
+        'guest'  => null
     ],
 
     /*

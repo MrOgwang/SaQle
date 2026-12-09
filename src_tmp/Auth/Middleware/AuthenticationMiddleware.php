@@ -37,7 +37,7 @@ class AuthenticationMiddleware implements InboundMiddlewareInterface {
          $this->auth_service = resolve(AuthenticationService::class);
      }
 
-     public function inbound(Pipeable $request) : Message {
+     public function inbound(Pipeable $request, ...$args) : Message {
          
          $user = $this->auth_service->resolve_user();
  

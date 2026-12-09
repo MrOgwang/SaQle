@@ -34,7 +34,8 @@ class ConsoleMiddlewarePipeline {
 
              $instance = resolve($def->class);
 
-             $phase === 'inbound' ? $instance->inbound($context) :  $instance->outbound($context);
+             $phase === 'inbound' ? $instance->inbound($context, ...$def->args) :  
+             $instance->outbound($context, null, ...$def->args);
 
          }
          

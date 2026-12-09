@@ -134,7 +134,16 @@ final class Config {
 
              'page_component' => 'saqle.lib.page',
 
-             'error_component' => 'saqle.lib.error'
+             'error_component' => 'saqle.lib.error',
+
+             'saqle' => [
+                 'routes' => [
+                     'login'  => 'saqle.login.form',
+                     'logout' => 'saqle.logout',
+                     'home'   => 'saqle.overview',
+                     'guest'  => 'saqle.login.form'
+                 ]
+             ]
          ];
      }
 }

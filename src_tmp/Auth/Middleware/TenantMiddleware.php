@@ -38,7 +38,7 @@ class TenantMiddleware implements InboundMiddlewareInterface, OutboundMiddleware
          private TenantProviderInterface $tenant_provider
      ){}
 
-     public function inbound(Pipeable $request) : Message {
+     public function inbound(Pipeable $request, ...$args) : Message {
 
          $tenant_key = config('session_tenant_key');
 
@@ -89,7 +89,7 @@ class TenantMiddleware implements InboundMiddlewareInterface, OutboundMiddleware
          return Message::ok();
      }
 
-     public function outbound(Pipeable $request, Pipeable $response) : Message {
+     public function outbound(Pipeable $request, ?Pipeable $response = null, ...$args) : Message {
          if(Session::has('__manage_tenant__')){
              Session::remove('__manage_tenant__');
          }
