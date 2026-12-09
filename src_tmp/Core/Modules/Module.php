@@ -7,7 +7,6 @@ use SaQle\Core\Registries\ModelRegistry;
 use ReflectionClass;
 
 abstract class Module {
-
      final public function path(?string $append = null): string {
 
          $dir = dirname((new ReflectionClass($this))->getFileName());
@@ -51,7 +50,6 @@ abstract class Module {
      * Optional module metadata.
      */
      public function manifest(): ModuleManifest {
-
          return new ModuleManifest(
              name: strtolower((new ReflectionClass(static::class))->getShortName()),
              class: static::class,
@@ -65,12 +63,10 @@ abstract class Module {
 
      //util methods
      static public function get_models(bool $with_seeders = false) : array {
-
          return ModelRegistry::get_module_models(get_called_class());
      }
 
      static public function get_models_except(array $exclude = [], bool $with_seeders = false) : array {
-
          return array_diff(self::get_models(), $exclude);
      }
 }

@@ -58,33 +58,16 @@ final class MiddlewareRegistry {
              return;
          }
 
-         $global = $config->global();
-         $local  = $config->local();
-
-         foreach($global['http'] as $http_middleware){
-             $http_middleware->global();
-
-             $this->http[$http_middleware->alias] = $http_middleware;
+         foreach($config->global() as $gdef){
+             $gdef->global();
+             $this->add($gdef);
          }
 
-         foreach($global['console'] as $console_middleware){
-             $console_middleware->global();
-
-             $this->console[$console_middleware->alias] = $console_middleware;
+         foreach($config->local() as $ldef){
+             $ldef->local();
+             $this->add($ldef);
          }
-
-         foreach($local['http'] as $http_middleware){
-             $http_middleware->local();
-
-             $this->http[$http_middleware->alias] = $http_middleware;
-         }
-
-         foreach($local['console'] as $console_middleware){
-             $console_middleware->local();
-
-             $this->console[$console_middleware->alias] = $console_middleware;
-         }
-
+         
          $this->groups = $config->groups();
 
          $this->route_args = $config->route_args();
@@ -118,7 +101,7 @@ final class MiddlewareRegistry {
           * expand to have only middleware aliase names.
           * */
          $expanded_local = [];
-         
+
          foreach($local as $name){
 
              if(array_key_exists($name, $collection) && array_key_exists($name, $this->groups)){

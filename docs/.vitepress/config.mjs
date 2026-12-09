@@ -142,7 +142,7 @@
                      },
                      { 
                          text: 'Middleware', 
-                         link: '' 
+                         link: '/fundamentals/middleware' 
                      },
                      { 
                          text: 'Templates', 
