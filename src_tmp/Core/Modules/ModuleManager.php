@@ -4,6 +4,11 @@ namespace SaQle\Core\Modules;
 
 use SaQle\App\App;
 use InvalidArgumentException;
+use SaQle\Core\Modules\Config\ModuleConfig;
+use SaQle\Modules\Platform\Platform as PlatformModule;
+use SaQle\Modules\Admin\Admin as AdminModule;
+use SaQle\Admin\Platform;
+use SaQle\Admin\Admin;
 
 final class ModuleManager {
 
@@ -25,37 +30,38 @@ final class ModuleManager {
 
              $this->modules[$class] = $module;
          }
-
-         $this->resolve_dependencies();
      }
 
      public function register() : void {
          foreach($this->modules as $class => $instance){
-             $instance->register($this->app);
+             $instance->register($this->app->container);
          } 
      }
 
-     public function contribute() : void {
+     public function configure() : void {
          foreach($this->modules as $class => $instance){
-            
-             $builder = new ModuleBuilder($instance, $this->app);
 
-             $instance->contribute($builder);
+             $config = new ModuleConfig($instance);
+
+             $instance->configure($config);
+
+             if($instance instanceof PlatformModule){
+                 $instance->navigation(Platform::navigation());
+                 $instance->resources(Platform::resources());
+             }elseif($instance instanceof AdminModule){
+                 $instance->navigation(Admin::navigation());
+                 $instance->resources(Admin::resources());
+             }
          }
      }
 
      public function boot(): void {
          foreach($this->modules as $class => $instance){
-
              $instance->boot($this->app);
          }
      }
 
      public function all(): array {
          return $this->modules;
-     }
-
-     private function resolve_dependencies(): void {
-         // Dependency resolution goes here.
      }
 }

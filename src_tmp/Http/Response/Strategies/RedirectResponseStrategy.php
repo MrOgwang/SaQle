@@ -14,6 +14,8 @@ final class RedirectResponseStrategy implements ResponseStrategy {
 
          $data = $result->get_data();
 
+         log_to_file(json_encode($data));
+
          foreach($data as $key => $value){
              Session::flash($key, $value);
          }

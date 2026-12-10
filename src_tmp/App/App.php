@@ -111,7 +111,7 @@ final class App {
          $this->unpack_providers();
 
          //10. Module contributions
-         $this->modules->contribute();
+         $this->modules->configure();
 
          //11. Runtime initialization
          $this->modules->boot();

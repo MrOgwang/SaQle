@@ -3,7 +3,9 @@
 namespace SaQle\Core\Modules;
 
 use SaQle\App\App;
+use SaQle\Core\Services\Container\Container;
 use SaQle\Core\Registries\ModelRegistry;
+use SaQle\Core\Modules\Config\ModuleConfig;
 use ReflectionClass;
 
 abstract class Module {
@@ -21,14 +23,14 @@ abstract class Module {
      /**
       * Bind module services to the container
       * */
-     public function register(App $app): void {
+     public function register(Container $container): void {
 
      }
 
      /**
-      * Declare what the module adds (admin navigation, permissions, schedules, commands, etc.)
+      * Configure your module
       * */
-     public function contribute(ModuleBuilder $module): void {
+     public function configure(ModuleConfig $config) : void {
 
      }
 
@@ -37,13 +39,6 @@ abstract class Module {
       * */
      public function boot(App $app): void {
 
-     }
-
-     /**
-      * Declare module dependencies
-      * */
-     public function requires(): array {
-         return [];
      }
 
      /**

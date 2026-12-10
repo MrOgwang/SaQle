@@ -1,11 +1,12 @@
 <?php
 
-namespace SaQle\Core\Modules;
+namespace SaQle\Core\Modules\Config;
 
 use ReflectionClass;
 use SaQle\Routing\RouteRegistry;
+use SaQle\Core\Modules\Module;
 
-final class RouteModuleBuilder {
+final class ModuleRouteConfig {
 
      public function __construct(
          private Module $module

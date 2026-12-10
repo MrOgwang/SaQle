@@ -235,8 +235,9 @@ class FormField {
      }
 
      public function value(mixed $val){
-         $this->attributes['value'] = $val;
 
+         $this->attributes['value'] = $val;
+         
          return $this;
      }
 }

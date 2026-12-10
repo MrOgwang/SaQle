@@ -65,7 +65,6 @@ final class Form {
 
      //runtime context api
      public function bind(FormContext $context, Request $request){
-
          $model_data = $context->model ? $context->model->get_data() : [];
 
          foreach($this->fields as $field){
@@ -213,4 +212,25 @@ final class Form {
          return $this->fields[$name] ?? null;
      }
 
+     //add a form field to this form
+     public function add(string $name, FormField $field) : static {
+         $this->fields[$name] = $field;
+
+         return $this;
+     }
+
+     //order the form fields according to the fields order provided
+     public function order(array $field_order) : static {
+         uksort($this->fields, function ($a, $b) use ($field_order) {
+             $pos_a = array_search($a, $field_order, true);
+             $pos_b = array_search($b, $field_order, true);
+
+             $pos_a = $pos_a === false ? PHP_INT_MAX : $pos_a;
+             $pos_b = $pos_b === false ? PHP_INT_MAX : $pos_b;
+
+             return $pos_a <=> $pos_b;
+         });
+
+         return $this;
+     }
 }

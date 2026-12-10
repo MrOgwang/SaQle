@@ -15,8 +15,8 @@ final class FormContext extends RuntimeContext {
      ){}
 
      static public function make(?object $model = null){
-         $errors       = Session::get('__errors', []);
-         $input        = Session::get('__old', []);
+         $errors       = Session::get('errors', []);
+         $input        = Session::get('input', []);
          $notification = Session::get('__notification');
          $message      = $notification ? new FormMessage($notification['type'], $notification['message']) : null;
 

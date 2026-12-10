@@ -70,13 +70,27 @@ final class MakeModule extends Command {
 
 namespace {$namespace};
 
-use SaQle\Core\Modules\{
-     Module,
-     ModuleBuilder
-};
+use SaQle\App\App;
+use SaQle\Core\Modules\Module;
+use SaQle\Core\Modules\Config\ModuleConfig;
+use SaQle\Core\Services\Container\Container;
 
 class {$name} extends Module {
-     
+
+     //bind services to the dependecy injection container
+     public function register(Container $container): void {
+
+     }
+
+     //configure the module
+     public function configure(ModuleConfig $config) : void {
+
+     }
+
+     //initialize your module
+     public function boot(App $app): void {
+
+     }
 }
 
 PHP;

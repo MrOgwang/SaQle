@@ -36,12 +36,12 @@ final class Definition extends AbstractDefinition {
 
          $field = null;
 
-         $not_bound = false;
-
          if($bind !== null){
 
              //translate the bind prop into a FormField value
              $field = $this->construct_field($bind);
+
+             $field->value($field->default);
          }
          /**
           * There should be a field prop provided here,
@@ -52,8 +52,6 @@ final class Definition extends AbstractDefinition {
              $field = $this->props()->get('field', null);
 
              if(!$field || !$field instanceof FormFieldContainer){
-
-                 $not_bound = true;
 
                  $field = new FormFieldContainer([
                      'id'          => '',
@@ -82,8 +80,6 @@ final class Definition extends AbstractDefinition {
          foreach($this->props()->get_all() as $k => $v){
              $field->$k($v);
          }
-
-         $field->value($field->default);
 
          $this->props()->set('field', $field);
      }

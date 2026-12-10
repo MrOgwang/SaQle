@@ -2,80 +2,26 @@
 
 namespace SaQle\Modules\Platform;
 
-use SaQle\App\App;
-use SaQle\Core\Modules\{
-	 Module,
-	 ModuleBuilder,
-	 AdminModule
-};
-use SaQle\Core\Ui\Utils\Label;
-use SaQle\Admin\Resources\ResourceDefinition;
+use SaQle\Core\Modules\AdminModule;
+use SaQle\Core\Modules\Config\ModuleConfig;
 use SaQle\Core\Support\Db;
 
-class Platform extends Module implements AdminModule {
+class Platform extends AdminModule {
 
-	 public function contribute(ModuleBuilder $module): void {
-
+     protected function schema_models() : array {
          $schema_class = Db::get_system_schema();
 
          if(!$schema_class){
-             return;
+             return [];
          }
 
          $schema = new $schema_class();
 
-         $models = $schema->get_defined_models();
+         return $schema->get_defined_models();
+     }
 
-	 	 $module->platform()->navigation(function($nav) use ($models) {
+     public function configure(ModuleConfig $config) : void {
 
-             $nav->groups->add(
-                 name:  'resources',
-                 label: 'Resources',
-                 icon: ''
-             );
-
-             $nav->links->add(
-                 name:  'overview',
-                 label: 'Overview',
-                 route: "saqle.overview",
-                 icon:  'grid-2x2',
-                 group: 'resources'
-             );
-
-             foreach($models as $table => $model){
-
-                 $nav->links->add(
-                     name:   strtolower($table),
-                     label:  Label::make($table),
-                     route:  implode(".", ["saqle", $table, "list"]),
-                     icon:  'boxes',
-                     group: 'resources'
-                 );
-
-             }
-	 	 });
-
-         $module->platform()->resources(function($res) use ($models){
-             foreach($models as $table => $model){
-
-                 $definition = new ResourceDefinition($model);
-
-                 $definition->list()->component("saqle.lib.resourcelist");
-
-                 $definition->show()->component("saqle.lib.resourceview");
-
-                 $definition->create()->component("saqle.lib.resourcecreate");
-
-                 $definition->edit()->component("saqle.lib.resourceedit");
-
-                 $definition->delete()->component("saqle.lib.resourcedelete");
-
-                 $res->add($definition);
-             }
-         });
-
-         $module->routes()
-         ->prefix("/saqle")
-         ->name("saqle");
+         $config->routes()->prefix("/saqle")->name("saqle");
      }
 }
