@@ -32,6 +32,9 @@ final class Form {
      //final fields to be shown on form
      private array $fields = [];
 
+     //decorated field instances belonging to this form
+     private array $fields_instances = [];
+
      public function __construct(string $name, string $model_class, array $form_fields){
          $this->name = $name;
          $this->model_class = $model_class;
@@ -85,7 +88,7 @@ final class Form {
                  $value = $context->input[$field->name];
              }elseif(array_key_exists($field->name, $model_data)){
                  $value = $model_data[$field->name];
-             }elseif($field->value){
+             }elseif($field->value !== null){
                  if(is_callable($field->value)){
                     $callback = $field->value;
                     $value = $callback($request);
@@ -152,6 +155,17 @@ final class Form {
          $this->fields_register = [];
      }
 
+     private function initialize_fields() : void {
+
+         if(!empty($this->fields_instances)){
+             return;
+         }
+
+         foreach($this->fields_register as $field_name => $field){
+             $this->fields_instances[$field_name] = $this->decorate_field($field);
+         }
+     }
+
      private function decorate_field(FormField $field) : FormField {
          $new_field = unserialize(serialize($field));
 
@@ -167,23 +181,23 @@ final class Form {
      }
 
      public function fill_all(){
-         $this->fields = [];
 
-         foreach($this->fields_register as $field_name => $field){
-             $this->fields[$field_name] = $this->decorate_field($field);
-         }
+         $this->initialize_fields();
+
+         $this->fields = $this->fields_instances;
 
          return $this;
      }
 
      public function fill(array $fields){
 
+         $this->initialize_fields();
+
          $fillable_fields = [];
 
          foreach($fields as $field_name){
-             if(isset($this->fields_register[$field_name])){
-                 $field = $this->decorate_field($this->fields_register[$field_name]);
-                 $fillable_fields[$field_name] = $field;
+             if(isset($this->fields_instances[$field_name])){
+                 $fillable_fields[$field_name] = $this->fields_instances[$field_name];
              }
          }
 
@@ -193,12 +207,14 @@ final class Form {
      }
 
      public function exclude(array $fields){
-  
+
+         $this->initialize_fields();
+
          $fillable_fields = [];
 
-         foreach($this->fields_register as $field_name => $field){
-             if(!in_array($field_name, $fields)){
-                 $fillable_fields[$field_name] = $this->decorate_field($field);
+         foreach($this->fields_instances as $field_name => $field){
+             if(!in_array($field_name, $fields, true)){
+                 $fillable_fields[$field_name] = $field;
              }
          }
 
@@ -214,7 +230,12 @@ final class Form {
 
      //add a form field to this form
      public function add(string $name, FormField $field) : static {
-         $this->fields[$name] = $field;
+
+         $this->fields_register[$name] = $field;
+
+         $this->fields_instances[$name] = $this->decorate_field($field);
+
+         $this->fields[$name] = $this->fields_instances[$name];
 
          return $this;
      }
