@@ -37,7 +37,7 @@ use SaQle\Auth\Providers\PlatformAuthorizationProvider;
 use SaQle\Console\Providers\FrameworkCommandsProvider;
 use SaQle\Auth\Context\ActorContext;
 use SaQle\Core\Modules\ModuleManager;
-
+use SaQle\Modules\Admin\Admin;
 
 final class App {
 
@@ -87,7 +87,7 @@ final class App {
 
          //5. Load project configurations
          $config = array_merge($config, $setup->get_project_configs());
-         $this->expose_configs($config);
+         $this->expose_configs($config, true);
 
          //6. Remaining services
          $this->cors   = new CorsConfig($setup->cors);
@@ -117,11 +117,24 @@ final class App {
          $this->modules->boot();
      }
 
-     private function expose_configs(array $config){
+     private function expose_configs(array $config, bool $initialize = false){
          $repo = $this->container->resolve(ConfigRepository::class);
          $repo->merge($config);
          $repo->resolve_closures();
          $repo->resolve_references();
+
+         if($initialize){
+
+             $admin_enabled = $repo->get('app.default_admin.enabled', false);
+
+             if($admin_enabled){
+                 $framework_modules = $repo->get('framework_modules', []);
+                 $admin_module = $repo->get('app.default_admin.module') ?? Admin::class;
+
+                 $framework_modules[] = $admin_module;
+                 $repo->set('framework_modules', $framework_modules);
+             }
+         }
      }
 
      private function unpack_providers(): void {

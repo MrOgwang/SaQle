@@ -250,6 +250,8 @@ return [
      'default_admin' => [
          'enabled' => true,
 
+         'module' => null,
+
          'authorization' => [
              /**
              * Global authorization guards.

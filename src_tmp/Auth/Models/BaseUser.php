@@ -79,8 +79,6 @@ class BaseUser extends Model implements UserInterface, ActorInterface {
 	 	 $tenant_id_field = $form->field('tenant_id');
 	 	 if($tenant_id_field){
 	 	 	 $tenant_id_field->type('hidden')->value(function($request){
-	 	 	 	 //print_r($request);
-	 	 	 	 //echo "\nID:".$request->tenant->tenant_id."\n";
 	 	 	 	 return $request->tenant ? $request->tenant->tenant_id : "";
 	 	 	 });
 	 	 }

@@ -6,7 +6,6 @@ use SaQle\Core\Assert\Assert;
 use RecursiveIteratorIterator;
 use RecursiveDirectoryIterator;
 use SaQle\Modules\Asset\Asset;
-use SaQle\Modules\Admin\Admin;
 use SaQle\Modules\Platform\Platform;
 use SaQle\Lib\Lib;
 
@@ -108,7 +107,6 @@ final class Config {
              'framework_modules' => [
                  Lib::class,
                  Asset::class,
-                 Admin::class,
                  Platform::class
              ],
 

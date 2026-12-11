@@ -533,6 +533,8 @@ return [
 
      'default_admin' => [
          'enabled' => true,
+
+         'module' => null,
          
          'authorization' => [
              /**

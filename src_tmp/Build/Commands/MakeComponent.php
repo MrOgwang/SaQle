@@ -21,7 +21,7 @@ final class MakeComponent extends Command {
          ->argument(
              name: 'module',
              default: "",
-             required: false,
+             required: true,
              description: 'The module to which the component belongs'
          )
          ->flag(
