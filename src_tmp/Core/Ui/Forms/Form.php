@@ -67,7 +67,7 @@ final class Form {
      }
 
      //runtime context api
-     public function bind(FormContext $context, Request $request){
+     public function context(FormContext $context, Request $request){
          $model_data = $context->model ? $context->model->get_data() : [];
 
          foreach($this->fields as $field){

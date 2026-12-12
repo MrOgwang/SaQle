@@ -2,12 +2,13 @@
 namespace SaQle\Lib\Components\ResourceCreate;
 
 use SaQle\Core\Components\Abstracts\AbstractDefinition;
-use SaQle\Core\Ui\Forms\{
-     FormMode, 
-     FormContext
-};
 use SaQle\Routing\Resources\ResourceRouteUtils;
-use RuntimeException;
+use SaQle\Auth\Context\ActorContext;
+use SaQle\Core\Registries\ModelRegistry;
+use SaQle\Admin\{
+     Platform,
+     Admin
+};
 
 final class Definition extends AbstractDefinition {
 
@@ -17,20 +18,17 @@ final class Definition extends AbstractDefinition {
 
          parent::initialize($props);
 
-         $model_parts = explode("@", request()->route->model_class);
-         $model_class = $model_parts[0] ?? "";
+         $model = request()->route->model_class;
+         $model_name = ModelRegistry::get_long_model_name($model);
 
-         $form = $this->create_auto_form(FormMode::CREATE, $this->props['name'] ?? null);
-         
-         $form->bind(FormContext::make(), request());
+         $resource = ActorContext::is_platform() ? Platform::resources()->get($model) : Admin::resources()->get($model);
+         $form_name = $resource->create()->get_attribute("form", "default_form");
+         $bind = $model_name.":".$form_name;
 
-         if(!$form){
-             throw new RuntimeException("Unknown resource form requested!");
-         }
+         $this->context()->props()->set('model', $model);
+         $this->context()->props()->set('resource', $this->resource($model));
+         $this->context()->props()->set('bind', $bind);
 
-         $this->context()->props()->set('form', $form);  
-         $this->context()->props()->set('resource', $this->resource($model_class));
-         $this->context()->props()->set('model', $model_class);
-     } 
+     }
 
 }

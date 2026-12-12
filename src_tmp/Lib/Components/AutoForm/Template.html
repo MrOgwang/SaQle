@@ -1,4 +1,6 @@
-<div class="flex h_center autoform">
+<form method='POST' class="flex h_center autoform">
+     <input type='hidden' name='_method' value='POST'/>
+     @csrf
      <div>
          @if($form->get_description())
          <div class="autoform-description">
@@ -14,9 +16,6 @@
              <button type="submit" class="btn-primary">
                  Save
              </button>
-             @if($resource)
-             <a class='flex center form-action-btn btn-cancel' href="{{ route($resource->list_route) }}">Cancel</a>
-             @endif
          </div>
      </div>
-</div>
+</form>

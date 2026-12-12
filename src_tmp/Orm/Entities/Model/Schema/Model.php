@@ -1161,25 +1161,15 @@ abstract class Model implements ITableSchema, IModel, JsonSerializable {
      }
 
      /**
-      * Form methods
+      * Forms
       * 
-      * These methods enable the framework to build
-      * automatic forms for create/update operations
-      * 
+      * Automated forms built from model.
       * */
-     #[NamedForm('default_create')]
-     public function create_form(Form $form) : Form {
-         $form->for_create();
-         $form->auto_wire();
+     #[NamedForm('default_form')]
+     public function default_form(Form $form) : Form {
+         
          $form->fill_all();
-         return $form;
-     } 
 
-     #[NamedForm('default_update')]
-     public function update_form(Form $form) : Form {
-         $form->for_update();
-         $form->auto_wire();
-         $form->fill_all();
          return $form;
      }
 }

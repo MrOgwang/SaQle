@@ -37,7 +37,7 @@ final class Definition extends AbstractDefinition {
 
          $form = $this->context()->props()->get_or_fail('form');
 
-         $form->bind(FormContext::make($object), request());
+         $form->context(FormContext::make($object), request());
 
      }
 

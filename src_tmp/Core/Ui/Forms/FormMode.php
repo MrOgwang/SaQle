@@ -9,4 +9,8 @@ enum FormMode : string {
      case VIEW   = "view";
      case FILTER = "filter";
      case SEARCH = "search";
+
+     public static function from_string(string $mode, ?self $default = null): ?self {
+         return self::tryFrom(strtolower(trim($mode))) ?? $default;
+     }
 }

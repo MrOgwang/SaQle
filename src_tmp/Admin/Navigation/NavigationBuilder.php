@@ -10,9 +10,15 @@ class NavigationBuilder {
 
      private ?NavigationLink $_primary_action = null;
 
-     public function __construct() {
+     public function __construct(
+         private string $group
+     ){
          $this->groups = new GroupCollection();
          $this->links  = new LinkCollection();
+     }
+
+     public function get_group() : string {
+         return $this->group;
      }
 
      public function primary_action(string $name, string $label, string $route, string $icon = ""){

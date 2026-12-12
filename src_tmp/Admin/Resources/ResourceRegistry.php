@@ -8,6 +8,14 @@ class ResourceRegistry {
      */
      protected array $resources = [];
 
+     public function __construct(
+         private string $group
+     ){}
+
+     public function get_group() : string {
+         return $this->group;
+     }
+
      public function add(ResourceDefinition $resource): static {
 
          $this->resources[$resource->name()] = $resource;

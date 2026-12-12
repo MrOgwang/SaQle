@@ -19,7 +19,7 @@ abstract class AdminModule extends Module {
 
 	 public function navigation(NavigationBuilder $nav) : void {
 
-	 	 $prefix = "saqle"; //trim(config('app.default_admin.routes.name_prefix', "admin"));
+	 	 $prefix = $nav->get_group() === "platform" ? "saqle" : trim(config('app.default_admin.routes.name_prefix', "admin"));
 
 	 	 $nav->groups->add(name: 'resources', label: 'Resources', icon: '');
 

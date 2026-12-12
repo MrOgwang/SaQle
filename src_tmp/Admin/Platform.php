@@ -11,11 +11,11 @@ class Platform {
      protected static ?ResourceRegistry $systemres = null;
 
      protected static function systemnav_builder() : NavigationBuilder {
-         return static::$systemnav ??= new NavigationBuilder();
+         return static::$systemnav ??= new NavigationBuilder('platform');
      }
 
      protected static function systemres_builder() : ResourceRegistry {
-         return static::$systemres ??= new ResourceRegistry();
+         return static::$systemres ??= new ResourceRegistry('platform');
      }
 
      public static function navigation(?callable $callback = null) : NavigationBuilder {

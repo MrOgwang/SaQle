@@ -12,6 +12,10 @@ use SaQle\Core\Ui\Forms\{
      FormModelResolver
 };
 use SaQle\Core\Ui\Utils\Label;
+use SaQle\Admin\{
+     Platform, 
+     Admin
+};
 
 trait ResourceRouteUtils {
 

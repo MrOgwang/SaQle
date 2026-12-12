@@ -72,9 +72,9 @@ class BaseUser extends Model implements UserInterface, ActorInterface {
 	 	 return $this->user_id;
 	 }
 
-	 #[NamedForm('default_create')]
-	 public function create_form(Form $form) : Form {
-	 	 $form = parent::create_form($form);
+	 #[NamedForm('default_form')]
+	 public function default_form(Form $form) : Form {
+	 	 $form = parent::default_form($form);
 
 	 	 $tenant_id_field = $form->field('tenant_id');
 	 	 if($tenant_id_field){

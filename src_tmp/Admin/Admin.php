@@ -11,11 +11,11 @@ class Admin {
      protected static ?ResourceRegistry $appres = null;
 
      protected static function appnav_builder() : NavigationBuilder {
-         return static::$appnav ??= new NavigationBuilder();
+         return static::$appnav ??= new NavigationBuilder('admin');
      }
 
      protected static function appres_builder() : ResourceRegistry {
-         return static::$appres ??= new ResourceRegistry();
+         return static::$appres ??= new ResourceRegistry('admin');
      }
 
      public static function navigation(?callable $callback = null) : NavigationBuilder {

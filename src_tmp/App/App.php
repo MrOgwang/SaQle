@@ -129,9 +129,14 @@ final class App {
 
              if($admin_enabled){
                  $framework_modules = $repo->get('framework_modules', []);
-                 $admin_module = $repo->get('app.default_admin.module') ?? Admin::class;
+                 $framework_modules[] = Admin::class;
 
-                 $framework_modules[] = $admin_module;
+                 $admin_module = $repo->get('app.default_admin.module');
+
+                 if($admin_module){
+                     $framework_modules[] = $admin_module;
+                 }
+                 
                  $repo->set('framework_modules', $framework_modules);
              }
          }
