@@ -18,9 +18,9 @@
                     SHOW
                  </button>
              </div>
-             @if($field->errors)
+             @if($field->get_errors())
              <div class="field-error">
-                 {{ implode(',', $field->errors) }}
+                 {{ implode(',', $field->get_errors()) }}
              </div>
              @endif
          </div>

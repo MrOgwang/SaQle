@@ -13,9 +13,9 @@
          <div>
          	 @let($error_class = $field->errors ? "input_error" : "")
          	 <textarea class='{{ $error_class }}' name='{{ $field->name }}' id='{{ $field->id }}' placeholder='{{ $field->placeholder }}'>{{ $field->value }}</textarea>
-             @if($field->errors)
+             @if($field->get_errors())
              <div class="field-error">
-                 {{ implode(',', $field->errors) }}
+                 {{ implode(',', $field->get_errors()) }}
              </div>
              @endif
          </div>

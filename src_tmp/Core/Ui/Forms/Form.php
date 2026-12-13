@@ -5,6 +5,8 @@ namespace SaQle\Core\Ui\Forms;
  
 use SaQle\Core\Registries\ModelRegistry;
 use SaQle\Http\Request\Request;
+use SaQle\Core\Support\FieldValidator;
+use RuntimeException;
 
 final class Form {
 
@@ -34,6 +36,12 @@ final class Form {
 
      //decorated field instances belonging to this form
      private array $fields_instances = [];
+
+     //custom save handler
+     private array $save_handler = [];
+
+     //form submission instance
+     private ?FormSubmission $submission = null;
 
      public function __construct(string $name, string $model_class, array $form_fields){
          $this->name = $name;
@@ -68,6 +76,7 @@ final class Form {
 
      //runtime context api
      public function context(FormContext $context, Request $request){
+
          $model_data = $context->model ? $context->model->get_data() : [];
 
          foreach($this->fields as $field){
@@ -253,5 +262,125 @@ final class Form {
          });
 
          return $this;
+     }
+
+     /**
+      * Set a custom save handler for this form.
+      * 
+      * @param string $class - the class name
+      * @param string $method - the save method on given class
+      * */
+     public function save_with(string $class, string $method) : static {
+
+         if(!class_exists($class)){
+             throw new RuntimeException("The save handler class [{$class}] does not exist!");
+         }
+
+         if(!method_exists($class, $method)){
+             throw new RuntimeException("The save handler method [{$method}] not found in class [{$class}]!");
+         }
+
+         $this->save_handler = [$class, $method];
+
+         return $this;
+     }
+
+     /**
+      * Handle form submission
+      * */
+      public function submit(Request $request) : FormSubmission {
+
+         $values = $request->data->get_all();
+
+         $field_values = [];
+
+         $errors = [];
+
+         $validated = [];
+
+         foreach($this->fields as $name => $field){
+
+             $value = $values[$name] ?? null;
+
+             $field_values[$name] = $value;
+
+             $rules = $field->get_rules();
+
+             $validator = new FieldValidator(
+                 rules: array_filter($rules, fn($r) => $r !== null),
+                 array: false //$this->multiple ?? false
+             );
+
+             $result = $validator->validate($name, $value);
+
+             if(!$result->isvalid){
+                 $field->errors($result->errors);
+                 $errors[$name] = $result->errors;
+             }else{
+                 $validated[$name] = $result->normalized;
+             }
+
+             $field->value($result->normalized);
+         }
+
+         $this->submission = new FormSubmission(
+             values:    $field_values,
+             validated: $validated,
+             errors:    $errors,
+             submitted: true
+         );
+
+         return $this->submission;
+     }
+
+     public function is_submitted(): bool {
+         return $this->submission?->is_submitted() ?? false;
+     }
+
+     public function is_valid(): bool {
+         return $this->submission?->is_valid() ?? false;
+     }
+
+     public function has_errors(): bool {
+         return $this->submission?->has_errors() ?? false;
+     }
+
+     public function errors(): array {
+         return $this->submission?->errors() ?? [];
+     }
+
+     public function value(string $name, mixed $default = null): mixed {
+         return $this->submission?->value($name, $default) ?? $this->fields[$name]?->get_value() ?? $default;
+     }
+
+     public function values(): array {
+         return $this->submission?->values() ?? [];
+     }
+
+     public function validated(): array {
+         if($this->submission === null){
+             throw new RuntimeException('The form has not been submitted.');
+         }
+
+         return $this->submission->validated();
+     }
+
+     public function save() : mixed {
+
+         $data = $this->validated();
+
+         if(!$this->save_handler){
+
+             $model = $this->model_class;
+
+             return $model::create($data)->now();
+         }
+
+         $class = $this->save_handler[0];
+         $method = $this->save_handler[1];
+
+         $handler = resolve($class);
+
+         return $handler->$method($data);
      }
 }

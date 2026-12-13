@@ -7,10 +7,6 @@ use SaQle\Core\Registries\{
      TableRegistry
 };
 use SaQle\Auth\Context\ActorContext;
-use SaQle\Core\Ui\Forms\{
-     FormMode,
-     FormModelResolver
-};
 use SaQle\Core\Ui\Utils\Label;
 use SaQle\Admin\{
      Platform, 
@@ -39,22 +35,5 @@ trait ResourceRouteUtils {
              'show_route'        => implode(".", [$prefix, $table, "show"]),
              'pk'                => $model::get_pk_name()
          ];
-     }
-
-     private function create_auto_form(FormMode $mode, ?string $name = null){
-
-         if($name){
-             [, $model_class, $form_name] = FormModelResolver::resolve($name);
-         }else{
-             $model_class = request()->route->model_class;
-             $form_name = match($mode){
-                 FormMode::CREATE => 'default_create',
-                 FormMode::UPDATE => 'default_update'
-             };
-         }
-
-         $form_def = $model_class::get_forms_definition();
-
-         return $form_def->forms[$form_name] ?? null;
      }
 }

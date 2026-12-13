@@ -15,10 +15,16 @@ final class RuleParser {
      public static function parse(array $rules): array {
          $parsed = [];
 
-         foreach($rules as $rule_string) {
+         foreach($rules as $key => $rule){
+
+             //associative rule: ['max' => 100]
+             if(is_string($key)){
+                 $parsed[$key] = $rule;
+                 continue;
+             }
 
              //split only on first colon
-             $parts = explode(':', $rule_string, 2);
+             $parts = explode(':', $rule, 2);
 
              $rule_name = trim($parts[0]);
 
@@ -40,9 +46,25 @@ final class RuleParser {
              }
 
              //Everything else → raw threshold
-             $parsed[$rule_name] = $threshold;
+             $parsed[$rule_name] = self::normalize_value($threshold);
          }
 
          return $parsed;
-    }
+     }
+
+     private static function normalize_value(mixed $value): mixed {
+
+         if(!is_string($value)){
+             return $value;
+         }
+
+         return match(strtolower($value)){
+             'true'  => true,
+             'false' => false,
+             'null'  => null,
+             default => is_numeric($value)
+                ? (str_contains($value, '.') ? (float)$value : (int)$value)
+                : $value
+         };
+     }
 }

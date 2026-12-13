@@ -13,9 +13,9 @@
          <div>
          	 @let($error_class = $field->errors ? "input_error" : "")
          	 <input class='{{ $error_class }}' type='tel' value='{{ $field->value }}' placeholder='{{ $field->placeholder }}' name='{{ $field->name }}' id='{{ $field->id }}'/>
-             @if($field->errors)
+             @if($field->get_errors())
              <div class="field-error">
-                 {{ implode(',', $field->errors) }}
+                 {{ implode(',', $field->get_errors()) }}
              </div>
              @endif
          </div>

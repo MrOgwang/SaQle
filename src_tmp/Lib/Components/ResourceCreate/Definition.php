@@ -28,7 +28,6 @@ final class Definition extends AbstractDefinition {
          $this->context()->props()->set('model', $model);
          $this->context()->props()->set('resource', $this->resource($model));
          $this->context()->props()->set('bind', $bind);
-
      }
 
 }

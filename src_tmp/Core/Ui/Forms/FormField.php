@@ -4,6 +4,7 @@ namespace SaQle\Core\Ui\Forms;
 use RuntimeException;
 use SaQle\Core\Ui\Forms\Form;
 use SaQle\Core\Ui\Utils\Label;
+use SaQle\Core\Support\RuleParser;
 
 class FormField {
 
@@ -12,6 +13,12 @@ class FormField {
      private ?array $source = null;
 
      private ?array $scope = null;
+
+     //field validation rules
+     private array $rules = [];
+
+     //field validation errors
+     private array $errors = [];
 
      public private(set) string $state = "default" {
          set(string $value){
@@ -239,5 +246,30 @@ class FormField {
          $this->attributes['value'] = $val;
          
          return $this;
+     }
+
+     public function get_value() : mixed {
+         return $this->attributes['value'] ?? null;
+     }
+
+     public function rules(array $rules) : static {
+        
+         $this->rules = array_merge($this->rules, RuleParser::parse($rules));
+
+         return $this;
+     }
+
+     public function get_rules() : array {
+         return $this->rules;
+     }
+
+     public function errors(array $errors) : static {
+         $this->errors = $errors;
+
+         return $this;
+     }
+
+     public function get_errors() : array {
+         return $this->errors;
      }
 }

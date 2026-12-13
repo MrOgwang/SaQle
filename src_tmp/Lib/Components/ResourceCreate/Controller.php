@@ -3,6 +3,8 @@ namespace SaQle\Lib\Components\ResourceCreate;
 
 use SaQle\Http\Message\Message;
 use SaQle\Core\Components\Abstracts\AbstractController;
+use SaQle\Core\Ui\Forms\FormUtils;
+use SaQle\Core\Exceptions\ValidationException;
 
 class Controller extends AbstractController {
 
@@ -12,18 +14,19 @@ class Controller extends AbstractController {
 
 	 public function post() : Message {
 
-	 	 $form = $this->context()->props()->get_or_fail('form');
-	 	 $model = $this->context()->props()->get_or_fail('model');
+	     $form = FormUtils::make_from_bind($this->context()->props()->get_or_fail('bind'), "create");
 
-	 	 $incoming = request()->data->get_all();
-	 	 
-	 	 $data = array_intersect_key(
-             $incoming,
-             array_flip(array_keys($form->get_fields()))
-         );
-	 	 
-	 	 $saved = $model::create($data)->now();
+	     $form->submit(request());
 
-		 return Message::reload()->notify('success', 'Created successfully!');
+	     if(!$form->is_valid()){
+	     	 throw new ValidationException(context: [
+                 'errors' => $form->errors(),
+                 'input' => $form->values()
+             ]);
+	     }
+
+	     $saved = $form->save();
+
+	     return Message::reload()->notify('success', 'Created successfully!');
 	 }
 }

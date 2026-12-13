@@ -17,8 +17,7 @@ class Controller extends AbstractController {
 
 	 public function patch(int | string $id) : Message {
 
-	 	 $form  = $this->context()->props()->get_or_fail('form');
-	 	 $model = $this->context()->props()->get_or_fail('model');
+	 	 $form = session()->get('auto_form', $form); 
 
 	 	 $incoming = request()->data->get_all();
 

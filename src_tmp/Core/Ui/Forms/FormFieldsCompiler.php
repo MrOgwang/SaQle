@@ -168,6 +168,7 @@ final class FormFieldsCompiler {
              $form_field->class(self::get_field_classes($field_attrs));
              $form_field->data(self::get_field_data($field_attrs));
              $form_field->source($source);
+             $form_field->rules($field->get_validation_rules());
 
              $fields[$name] = $form_field;
          }
