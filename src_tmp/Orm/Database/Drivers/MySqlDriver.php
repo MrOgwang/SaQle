@@ -56,12 +56,22 @@ class MySqlDriver extends DbDriver {
      }
 
 	 public function drop_table(string $table, bool $temporary = false){
-         
-         $sql = $temporary ? "DROP TEMPORARY TABLE IF EXISTS {$table}" : "DROP TABLE IF EXISTS {$table}";
-         [$statement, $response] = array_values($this->execute($sql));
-         $error_code = $statement->errorCode();
 
-         if($response === false || $error_code !== "00000"){
+         //turn off foreign key checks
+         $sql1 = "SET FOREIGN_KEY_CHECKS = 0";
+         [$statement1, $response1] = array_values($this->execute($sql1));
+
+         //drop the table
+         $sql2 = $temporary ? "DROP TEMPORARY TABLE IF EXISTS {$table}" : "DROP TABLE IF EXISTS {$table}";
+         [$statement2, $response2] = array_values($this->execute($sql2));
+
+         //turn on foreign key checks
+         $sql3 = "SET FOREIGN_KEY_CHECKS = 1";
+         [$statement3, $response3] = array_values($this->execute($sql3));
+
+         $error_code = $statement2->errorCode();
+
+         if($response2 === false || $error_code !== "00000"){
              throw new TableDropOperationFailedException([
                  'table' => $table,
                  'statement_error_code' => $error_code
@@ -316,6 +326,22 @@ class MySqlDriver extends DbDriver {
          return $row !== false ? true : false;
      }
 
+     public function foreign_constraint_exists(string $table, string $constraint): bool {
+         
+         $sql = "SELECT COUNT(*)
+                 FROM INFORMATION_SCHEMA.KEY_COLUMN_USAGE
+                 WHERE CONSTRAINT_SCHEMA = DATABASE()
+                     AND TABLE_NAME = ?
+                     AND CONSTRAINT_NAME = ?
+                     AND REFERENCED_TABLE_NAME IS NOT NULL
+         ";
+
+         $statement = $this->execute($sql, [$table, $constraint])['statement'];
+
+         $row = $statement->fetch(PDO::FETCH_ASSOC);
+
+         return $row !== false ? true : false;
+     }
 
      /**
       * Columns here comes in the form of associative array where column name is the key and column definition is the value.
@@ -372,31 +398,86 @@ class MySqlDriver extends DbDriver {
      }
 
      /**
-      * Add unique constrains to the table. Constraints is an associative array where the key is the constraint name
-      * and the value is an array of columns that are unique.
+      * Add unique constrains to the table
+      * @param string $table - the name of the table
+      * @param string $constraint - the name of the unique constraint
+      * @param array  $columns - the columns to apply this constraint on
       * */
-     public function add_unique_constraints(string $table, array $new_constraints, array $previous_constraints = []){
-     	 
-     	 //first remove previous constraints
-     	 $this->drop_unique_constraints($table, $previous_constraints);
+     public function add_unique_constraint(string $table, string $constraint, array $columns){
 
-     	 foreach($new_constraints as $name => $columns){
-     	 	 $sql = "ALTER TABLE $table ADD CONSTRAINT ".$name." UNIQUE (".implode(", ", $columns).")";
-     	 	 $this->execute($sql);
-     	 }
+         $sql = "ALTER TABLE $table ADD CONSTRAINT ".$constraint." UNIQUE (".implode(", ", $columns).")";
+
+         $this->execute($sql);
      }
 
      /**
-      * Drop unique constrains from the table. Constraints is an associative array where the key is the constraint name
-      * and the value is an array of columns that are unique.
+      * Drop unique constrains from the table.
+      * @param string $table - the name of the table
+      * @param string $constraint - the name of the unique constraint
       * */
-     public function drop_unique_constraints(string $table, array $constraints = []){
-     	 foreach($constraints as $name => $columns){
-             if($this->index_exists($table, $name)){
-                 $sql = "ALTER TABLE $table DROP INDEX ".$name;
-                 $this->execute($sql);
-             }
-     	 }
+     public function drop_unique_constraint(string $table, string $constraint){
+     	 if($this->index_exists($table, $constraint)){
+             $sql = "ALTER TABLE $table DROP INDEX ".$constraint;
+             $this->execute($sql);
+         }
+     }
+
+     private function get_fk_action(string $pointer) : string {
+         return match($pointer){
+             'cascade'     => 'CASCADE',
+             'set_null'    => 'SET NULL',
+             'set_default' => 'SET DEFAULT',
+             'restrict'    => 'RESTRICT',
+             'no_action'   => 'NO ACTION'
+         };
+     }
+
+     /**
+      * Add foreign key constraint to the table
+      * @param string $table - the name of the table
+      * @param string $column - the name of the foreign key column
+      * @param array  $attributes - the foreign relationship properties
+      * */
+     public function add_foreign_constraint(string $table, string $column, array $attributes){
+
+         $db_enforcement = (int)$attributes['db_enforcement'];
+
+         if($db_enforcement === 0){
+             return;
+         } 
+
+         $constraint = $attributes['constraint_name'];
+         $ref_table = $attributes['ref_table'];
+         $ref_col = $attributes['ref_col'];
+         $delete_action = $this->get_fk_action($attributes['delete_action']);
+         $update_action = $this->get_fk_action($attributes['update_action']);
+
+         $sql = "ALTER TABLE {$table} 
+                 ADD CONSTRAINT {$constraint} 
+                 FOREIGN KEY ({$column})
+                 REFERENCES {$ref_table}({$ref_col})
+                 ON DELETE {$delete_action}
+                 ON UPDATE {$update_action}";
+
+         $this->execute($sql);
+     }
+
+      /**
+      * Drop foreign key constraint from the table
+      * @param string $table - the name of the table
+      * @param string $column - the name of the foreign key column
+      * @param array  $attributes - the foreign relationship properties
+      * */
+     public function drop_foreign_constraint(string $table, string $column, array $attributes){
+         
+         $constraint = $attributes['constraint_name'];
+
+         if($this->foreign_constraint_exists($table, $constraint)){
+            
+             $sql = "ALTER TABLE `{$table}` DROP FOREIGN KEY `{$constraint}`";
+
+             $this->execute($sql);
+         }
      }
 
      /**
@@ -495,29 +576,11 @@ class MySqlDriver extends DbDriver {
  	 	 return implode(" ", $sql);
      }
 
-     private function create_table(
-         string $table, 
-         string $fields, 
-         bool $temporary = false, 
-         string $unique_constraints = "",
-         string $fk_constraints = ""
-     ){
+     private function create_table(string $table, string $fields, bool $temporary = false){
          try{
              $sql = $temporary ? 
-             "CREATE TEMPORARY TABLE IF NOT EXISTS {$table} ({$fields}" : 
-             "CREATE TABLE IF NOT EXISTS {$table} ({$fields}";
-
-             if($unique_constraints){
-                 $unique_constraints = ", ".$unique_constraints;
-                 $sql = $sql.$unique_constraints;
-             }
-
-             if($fk_constraints){
-                 $fk_constraints = ", ".$fk_constraints;
-                 $sql = $sql.$fk_constraints;
-             }
-
-             $sql = $sql.")";
+             "CREATE TEMPORARY TABLE IF NOT EXISTS {$table} ({$fields})" : 
+             "CREATE TABLE IF NOT EXISTS {$table} ({$fields})";
 
              [$statement, $response] = array_values($this->execute($sql));
              $error_code = $statement->errorCode();
@@ -536,20 +599,8 @@ class MySqlDriver extends DbDriver {
      }
 
      //Create a database table from migration
-     public function create_table_from_migration(
-         string $table, 
-         array $column_sqls, 
-         array $unique_sqls = [], 
-         array $fk_sqls = [], 
-         bool $temporary = false
-     ){
-         return $this->create_table(
-             $table,
-             implode(", ", $column_sqls),
-             $temporary, 
-             implode(", ", $unique_sqls),
-             implode(", ", $fk_sqls)
-         );
+     public function create_table_from_migration(string $table, array $column_sqls, bool $temporary = false){
+         return $this->create_table($table, implode(", ", $column_sqls), $temporary);
      }
 
      //create table from model class
@@ -561,11 +612,7 @@ class MySqlDriver extends DbDriver {
      	 	 $defs[] = $this->translate_field_definition($f->get_definition());
      	 }
 
-         return $this->create_table(
-             $table,
-             implode(", ", $defs),
-             $temporary
-         );
+         return $this->create_table($table, implode(", ", $defs), $temporary);
      }
  
 }

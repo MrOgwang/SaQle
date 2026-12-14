@@ -135,7 +135,6 @@ abstract class DbDriver {
     // ------------------------------------------------------------------
     // SQL execution
     // ------------------------------------------------------------------
-
     public function execute($sql, $data = null){
          if(ActorContext::is_system()){
              Cli::print("Now executing:\n");
@@ -149,82 +148,28 @@ abstract class DbDriver {
     }
 
     // ------------------------------------------------------------------
-    // Schema helpers
-    // ------------------------------------------------------------------
-
-    public function get_unique_constraint_sqls(array $unique_snapshot){
-        $unique_sqls = [];
-        foreach($unique_snapshot as $constraint_name => $constraint_columns){
-            $unique_sqls[] =
-                "CONSTRAINT ".$constraint_name." UNIQUE (".implode(', ', $constraint_columns).")";
-        }
-        return $unique_sqls;
-    }
-
-     private function get_fk_action(string $pointer) : string {
-         return match($pointer){
-             'cascade'     => 'CASCADE',
-             'set_null'    => 'SET NULL',
-             'set_default' => 'SET DEFAULT',
-             'restrict'    => 'RESTRICT',
-             'no_action'   => 'NO ACTION'
-         };
-     }
-
-     public function get_fk_constraint_sqls(array $fk_snapshot){
-
-         $fk_sqls = [];
-         
-         foreach($fk_snapshot as $col_name => $fk_settings){
-
-             $db_enforcement = (int)$fk_settings['db_enforcement'];
-
-             if($db_enforcement === 0){
-                continue;
-             }
-
-             $delete_action = $this->get_fk_action($fk_settings['delete_action']);
-             $update_action = $this->get_fk_action($fk_settings['update_action']);
-
-             $fk_sqls[] = "CONSTRAINT ".$fk_settings['constraint_name']."
-                         FOREIGN KEY (".$col_name.")
-                         REFERENCES ".$fk_settings['ref_table']."(".$fk_settings['ref_col'].")
-                         ON DELETE ".$delete_action."
-                         ON UPDATE ".$update_action;
-         }
-
-         return $fk_sqls;
-     }
-
-    // ------------------------------------------------------------------
     // Abstract schema + DDL operations
     // ------------------------------------------------------------------
 
     abstract public function check_database_exists() : bool;
     abstract public function create_database();
+    
     abstract public function drop_table(string $table);
     abstract public function rename_table(string $old_name, string $new_name);
+    
     abstract protected function check_column_exists(string $table, string $column) : bool;
     abstract public function add_columns(string $table, array $columns);
     abstract public function drop_columns(string $table, array $columns);
-    abstract public function add_unique_constraints(
-        string $table,
-        array $new_constraints,
-        array $previous_constraints = []
-    );
-    abstract public function drop_unique_constraints(string $table, array $constraints = []);
+    
+    abstract public function add_unique_constraint(string $table, string $constraint, array $columns);
+    abstract public function drop_unique_constraint(string $table, string $constraint);
+
+    abstract public function add_foreign_constraint(string $table, string $column, array $attributes);
+    abstract public function drop_foreign_constraint(string $table, string $column, array $attributes);
+
     abstract protected function resolve_db_column_type(ColumnType $type, object $context) : string;
     abstract public function translate_field_definition(?object $def = null) : string;
-    abstract public function create_table_from_migration(
-        string $table,
-        array $column_sqls,
-        array $unique_sqls = [],
-        array $fk_sqls = [],
-        bool $temporary = false
-    );
-    abstract public function create_table_from_model(
-        string $table,
-        string $model_class,
-        bool $temporary = false
-    );
+    
+    abstract public function create_table_from_migration(string $table, array $column_sqls, bool $temporary = false);
+    abstract public function create_table_from_model(string $table, string $model_class, bool $temporary = false);
 }

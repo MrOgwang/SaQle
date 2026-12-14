@@ -270,6 +270,7 @@ class MakeMigrations extends Command {
      }
 
      private function get_model_operations($snapshot, $snapshot_records){
+
          $up = "";
          $down = "";
          foreach($snapshot as $sk => $sv){
@@ -286,6 +287,9 @@ class MakeMigrations extends Command {
              $unique_constraints = $sv['unique'][0];
              $last_unique_constraints = $sv['unique'][1];
 
+             $foreign_keys = $sv['fk'][0];
+             $last_foreign_keys = $sv['fk'][1];
+
              $up .= "\t\t\t'".$sk."' => [\n";
              $down .= "\t\t\t'".$sk."' => [\n";
 
@@ -297,6 +301,31 @@ class MakeMigrations extends Command {
              foreach($added_models as $an => $am){
                  $up .= "\t\t\t\t['action' => 'create_table', 'params' => ['name' => '".$an."', 'model' => '".$am."']],\n";
                  $down .= "\t\t\t\t['action' => 'drop_table', 'params' => ['name' => '".$an."', 'model' => '".$am."']],\n";
+             }
+
+             
+             foreach($added_models as $an => $am){
+
+                 $unique = $unique_constraints[$an] ?? [];
+
+                 foreach($unique as $unique_key => $unique_columns){
+                     $columns = var_export($unique_columns, true);
+
+                     $up .= "\t\t\t\t['action' => 'add_unique', 'params' => ['table' => '".$an."', 'name' => '".$unique_key."', 'columns' => ".$columns."]],\n";
+                     $down .= "\t\t\t\t['action' => 'drop_unique', 'params' => ['table' => '".$an."', 'name' => '".$unique_key."', 'columns' => ".$columns."]],\n";
+                 }
+             }
+
+             foreach($added_models as $an => $am){
+
+                 $fks = $foreign_keys[$an] ?? [];
+
+                 foreach($fks as $fk_column => $fk_props){
+                     $props = var_export($fk_props, true);
+
+                     $up .= "\t\t\t\t['action' => 'add_fk', 'params' => ['table' => '".$an."', 'column' => '".$fk_column."', 'props' => ".$props."]],\n";
+                     $down .= "\t\t\t\t['action' => 'drop_fk', 'params' => ['table' => '".$an."', 'column' => '".$fk_column."', 'props' => ".$props."]],\n";
+                 }
              }
 
              foreach($added_columns as $ac => $acv){
@@ -327,49 +356,49 @@ class MakeMigrations extends Command {
                  $table_unique_constraints = $unique_constraints[$an] ?? [];
                  $table_last_unique_constraints = $last_unique_constraints[$an] ?? [];
 
-                 //something changed
-                 if(!$this->constraints_are_equal($table_unique_constraints, $table_last_unique_constraints)){
+                 [$added_unique, $removed_unique] = $this->compare_unique_constraints(
+                     $table_last_unique_constraints, 
+                     $table_unique_constraints
+                 );
 
-                     $up .= "\t\t\t\t['action' => 'update_unique', 'params' => ['name' => '".$an."', 'model' => '".$am."'], ";
-                     $up .= "'unique' => [\n";
-                     foreach($table_unique_constraints as $ccn => $ccfs){
-                         $up .= "\t\t\t\t\t'".$ccn."' => [\n";
-                         foreach($ccfs as $cuf){
-                             $up .= "\t\t\t\t\t\t'".$cuf."',\n"; 
-                         }
-                         $up .= "\t\t\t\t\t],\n";
-                     }
-                     $up .= "\t\t\t\t],\n";
-                     $up .= "\t\t\t\t'prev_unique' => [\n";
-                     foreach($table_last_unique_constraints as $pcn => $pcfs){
-                         $up .= "\t\t\t\t\t'".$pcn."' => [\n";
-                         foreach($pcfs as $puf){
-                             $up .= "\t\t\t\t\t\t'".$puf."',\n"; 
-                         }
-                         $up .= "\t\t\t\t\t],\n";
-                     }
-                     $up .= "\t\t\t\t]],\n";
+                 foreach($removed_unique as $unique_key => $unique_columns){
+                     $columns = var_export($unique_columns, true);
 
-                     $down .= "\t\t\t\t['action' => 'update_unique', 'params' => ['name' => '".$an."', 'model' => '".$am."'], ";
-                     $down .= "'prev_unique' => [\n";
-                     foreach($table_unique_constraints as $ccn => $ccfs){
-                         $down .= "\t\t\t\t\t'".$ccn."' => [\n";
-                         foreach($ccfs as $cuf){
-                             $down .= "\t\t\t\t\t\t'".$cuf."',\n"; 
-                         }
-                         $down .= "\t\t\t\t\t],\n";
-                     }
-                     $down .= "\t\t\t\t],\n";
-                     $down .= "\t\t\t\t'unique' => [\n";
-                     foreach($table_last_unique_constraints as $pcn => $pcfs){
-                         $down .= "\t\t\t\t\t'".$pcn."' => [\n";
-                         foreach($pcfs as $puf){
-                             $down .= "\t\t\t\t\t\t'".$puf."',\n"; 
-                         }
-                         $down .= "\t\t\t\t\t],\n";
-                     }
-                     $down .= "\t\t\t\t]],\n";
-                 }  
+                     $up .= "\t\t\t\t['action' => 'drop_unique', 'params' => ['table' => '".$an."', 'name' => '".$unique_key."', 'columns' => ".$columns."]],\n";
+                     $down .= "\t\t\t\t['action' => 'add_unique', 'params' => ['table' => '".$an."', 'name' => '".$unique_key."', 'columns' => ".$columns."]],\n";
+                 }
+
+                 foreach($added_unique as $unique_key => $unique_columns){
+                     $columns = var_export($unique_columns, true);
+
+                     $up .= "\t\t\t\t['action' => 'add_unique', 'params' => ['table' => '".$an."', 'name' => '".$unique_key."', 'columns' => ".$columns."]],\n";
+                     $down .= "\t\t\t\t['action' => 'drop_unique', 'params' => ['table' => '".$an."', 'name' => '".$unique_key."', 'columns' => ".$columns."]],\n";
+                 }
+             }
+
+             foreach($maintained_models as $an => $am){
+                
+                 $table_foreign_keys = $foreign_keys[$an] ?? [];
+                 $table_last_foreign_keys = $last_foreign_keys[$an] ?? [];
+
+                 [$added_unique, $removed_unique] = $this->compare_unique_constraints(
+                     $table_last_unique_constraints, 
+                     $table_unique_constraints
+                 );
+
+                 foreach($removed_unique as $unique_key => $unique_columns){
+                     $columns = var_export($unique_columns, true);
+
+                     $up .= "\t\t\t\t['action' => 'drop_unique', 'params' => ['table' => '".$an."', 'name' => '".$unique_key."', 'columns' => ".$columns."]],\n";
+                     $down .= "\t\t\t\t['action' => 'add_unique', 'params' => ['table' => '".$an."', 'name' => '".$unique_key."', 'columns' => ".$columns."]],\n";
+                 }
+
+                 foreach($added_unique as $unique_key => $unique_columns){
+                     $columns = var_export($unique_columns, true);
+
+                     $up .= "\t\t\t\t['action' => 'add_unique', 'params' => ['table' => '".$an."', 'name' => '".$unique_key."', 'columns' => ".$columns."]],\n";
+                     $down .= "\t\t\t\t['action' => 'drop_unique', 'params' => ['table' => '".$an."', 'name' => '".$unique_key."', 'columns' => ".$columns."]],\n";
+                 }
              }
 
              $up .= "\t\t\t],\n";
@@ -387,29 +416,39 @@ class MakeMigrations extends Command {
          return [$up, $down, $touched];
      }
 
-     private function constraints_are_equal(array $a, array $b) : bool {
-         if(count($a) !== count($b)){
-             return false;
+     private function compare_unique_constraints(array $previous, array $current) : array {
+
+         $added = [];
+         $removed = [];
+
+         //find new or modified constraints.
+         foreach($current as $name => $columns){
+
+             if(!isset($previous[$name])){
+                 $added[$name] = $columns;
+                 continue;
+             }
+
+             //compare columns without depending on their order.
+             $old_columns = $previous[$name];
+
+             sort($old_columns);
+             sort($columns);
+
+             if($old_columns !== $columns) {
+                 $removed[$name] = $previous[$name];
+                 $added[$name] = $current[$name];
+             }
          }
- 
-         ksort($a);
-         ksort($b);
 
-         foreach($a as $key => $values){
-             if(!array_key_exists($key, $b)){
-                 return false;
+         //find constraints that no longer exist.
+         foreach($previous as $name => $columns) {
+             if(!isset($current[$name])) {
+                 $removed[$name] = $columns;
              }
+         }
 
-             sort($values);
-             $otherValues = $b[$key];
-             sort($otherValues);
-
-             if($values !== $otherValues){
-                 return false;
-             }
-         } 
-
-         return true;
+         return [$added, $removed];
      }
 
      private function extract_model_fields($models, $dbdriver){

@@ -26,12 +26,8 @@ class CreateTable implements MigrationOperation {
          $this->cli->info("Attempting to create table: {$name}!\n");
 
          $field_defs = $this->extract_field_defs($snapshot->get_model_fields(), $name);
-
-         $unique_defs = $dbdriver->get_unique_constraint_sqls($snapshot->get_unique_constraints()[$name] ?? []);
          
-         $fk_defs = $dbdriver->get_fk_constraint_sqls($snapshot->get_fk_constraints()[$name] ?? []);
-         
-         if(!$dbdriver->create_table_from_migration($name, $field_defs, $unique_defs, $fk_defs)){
+         if(!$dbdriver->create_table_from_migration($name, $field_defs)){
 
              $this->cli->error("Table {$name} creation failed!\n");
 
