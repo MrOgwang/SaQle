@@ -17,8 +17,6 @@ class ConnectionTarget {
 
 		 $physical_db_name = $db_config['name'];
 
-		 echo "Db Name:  $physical_db_name\n";
-
 		 if(config('tenancy.enabled') && $logical_db_name !== "system"){
 
 		 	 $tenant = request()->tenant ?? command()->attributes->get('tenant', null);
