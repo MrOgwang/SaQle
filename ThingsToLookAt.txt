@@ -28,8 +28,8 @@ Migrations
 
          * The temporary solution I am going to provide is this: Have a SchemaIndex attribute defined on the
            model. When the Module::get_models is called, this will be used to order the resulting list of models.
-         * Later on the Migration code must be refactored to allow constraints be added after all tables are created instead of adding constraints on table creation.
+ DONE    * Later on the Migration code must be refactored to allow constraints be added after all tables are created instead of adding constraints on table creation.
 
 Databases
 
-       1. At the moment, a database schema maps one to one to a physical database in db.configuration. In the future a physicall database should probably be allowed to map to one or more schemas.
+DONE   1. At the moment, a database schema maps one to one to a physical database in db.configuration. In the future a physicall database should probably be allowed to map to one or more schemas.

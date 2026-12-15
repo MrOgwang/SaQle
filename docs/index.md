@@ -6,13 +6,6 @@ hero:
   name: SaQle
   text: A PHP Framework
   tagline: Build modern web applications and APIs with simplicity and flexibility.
-  actions:
-    - theme: brand
-      text: Markdown Examples
-      link: /markdown-examples
-    - theme: alt
-      text: API Examples
-      link: /api-examples
 
 features:
   - title: Batteries Included

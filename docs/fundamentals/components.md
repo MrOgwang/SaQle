@@ -261,7 +261,7 @@ We will discuss further how to nest components to construct complete UIs, and th
 ::: tip
 A component's `Template.html` file should only contain the html fragment relevant to that particular component. Notice there are no `<html><body></body></html>` tags. These will be provided for by the frameworks `saqle.lib.page` component.
 
-Learn more about how this works in [Layouts](layouts.md).
+Learn more about how this works in [Layouts](/fundamentals/layouts).
 :::
 
 ### Definition

@@ -58,7 +58,20 @@ abstract class Module {
 
      //util methods
      static public function get_models(bool $with_seeders = false) : array {
-         return ModelRegistry::get_module_models(get_called_class());
+
+         $models = ModelRegistry::get_module_models(get_called_class());
+
+         if(!$with_seeders){
+             return $models;
+         }
+
+         $models_and_seeders = [];
+
+         foreach($models as $model){
+             
+         }
+
+         return ;
      }
 
      static public function get_models_except(array $exclude = [], bool $with_seeders = false) : array {

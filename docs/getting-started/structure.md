@@ -33,15 +33,15 @@ For example: An e-commerce application may have an `Auth`, `Inventory` and `Stor
 
 Here are some conventional directories found in a module.
 
-- **Components**    - Contains application components. See [Components](components.md) for more information.
-- **Contracts**     - Contains request contracts. See [Contracts](contracts.md) for more information.
-- **Commands**      - Contains console commands. See [Commands](commands.md) for more information.
-- **Data**          - Contains database seeders. See [Seeding](seeders.md) for more information.
-- **Listeners**     - Contains event listeners. See [Listners](listeners.md) for more information.
-- **Events**        - Contains event definitions. See [Events](events.md) for more information.
-- **Middleware**    - Contains middleware definitions. See [Middleware](middleware.md) for more information.
-- **Models**        - Contains ORM model definitions. See [Models](models.md) for more information.
-- **Notifications** - Contains mail and other forms of notifications. See [Emails](emails.md) for more information.
-- **Routes**        - Contains application routes. See [Routes](routes.md) for more information.
-- **Services**      - Contains business logic services. See [Services](services.md) for more information.
-- **Validators**    - Contains input validation definitions. See [Validator](validators.md) for more information.
+- **Components**    - Contains application components. See [Components](/fundamentals/components) for more information.
+- **Contracts**     - Contains request contracts. See [Contracts](/fundamentals/contracts) for more information.
+- **Commands**      - Contains console commands. See [Commands](/fundamentals/commands) for more information.
+- **Data**          - Contains database seeders. See [Seeding](/orm/seeding) for more information.
+- **Listeners**     - Contains event listeners. See [Listners](/fundamentals/listeners) for more information.
+- **Events**        - Contains event definitions. See [Events](/fundamentals/events) for more information.
+- **Middleware**    - Contains middleware definitions. See [Middleware](/fundamentals/middleware) for more information.
+- **Models**        - Contains ORM model definitions. See [Models](/orm/models) for more information.
+- **Notifications** - Contains mail and other forms of notifications. See [Emails](/application/emails) for more information.
+- **Routes**        - Contains application routes. See [Routing](/fundamentals/routing) for more information.
+- **Services**      - Contains business logic services. See [Services](/fundamentals/services) for more information.
+- **Validators**    - Contains input validation definitions. See [Validator](/application/validation) for more information.

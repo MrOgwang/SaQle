@@ -5,6 +5,8 @@
      title: 'SaQle',
      description: 'A PHP framework for building modern web applications and APIs.',
 
+     base: '/',
+
      cleanUrls: true,
 
      themeConfig: {
@@ -100,33 +102,16 @@
                          link: '/fundamentals/routing' 
                      },
                      {
-                         text: 'ORM',
-                         items: [
-                             {
-                                 text: 'Overview',
-                                 link: ''
-                             },
-                             {
-                                 text: 'Databases',
-                                 link: ''
-                             },
-                             {
-                                 text: 'Models',
-                                 link: ''
-                             },
-                             {
-                                 text: 'Fields',
-                                 link: ''
-                             },
-                             {
-                                 text: 'Query Manager',
-                                 link: ''
-                             },
-                             {
-                                 text: 'Migrations',
-                                 link: ''
-                             }
-                         ]
+                         text: 'Contracts',
+                         link: '/fundamentals/contracts'
+                     },
+                     {
+                         text: 'Services',
+                         link: '/fundamentals/services'
+                     },
+                     {
+                         text: 'Console',
+                         link: '/fundamentals/commands'
                      },
                      { 
                          text: 'Requests', 
@@ -150,7 +135,48 @@
                      },
                      { 
                          text: 'Layouts', 
-                         link: '' 
+                         link: '/fundamentals/layouts' 
+                     },
+                     { 
+                         text: 'Listeners', 
+                         link: '/fundamentals/listeners' 
+                     },
+                     { 
+                         text: 'Events', 
+                         link: '/fundamentals/events' 
+                     }
+                 ]
+             },
+             {
+                 text: 'Object Relational Mapper',
+                 items: [
+                     {
+                         text: 'Overview',
+                         link: ''
+                     },
+                     {
+                         text: 'Databases',
+                         link: ''
+                     },
+                     {
+                         text: 'Models',
+                         link: '/orm/models'
+                     },
+                     {
+                         text: 'Fields',
+                         link: ''
+                     },
+                     {
+                         text: 'Query Manager',
+                         link: ''
+                     },
+                     {
+                         text: 'Migrations',
+                         link: ''
+                     },
+                     {
+                         text: 'Seeding',
+                         link: '/orm/seeding'
                      }
                  ]
              },
@@ -170,8 +196,8 @@
                          link: ''
                      },
                      {
-                         text: 'Contracts',
-                         link: ''
+                         text: 'Validation',
+                         link: '/application/validation'
                      },
                      {
                          text: 'Authentication',
@@ -192,6 +218,10 @@
                      {
                          text: 'Modules',
                          link: ''
+                     },
+                     {
+                         text: 'Emails',
+                         link: '/application/emails'
                      }
                  ]
              },

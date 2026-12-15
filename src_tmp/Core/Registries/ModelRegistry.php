@@ -3,10 +3,6 @@
 namespace SaQle\Core\Registries;
 
 use InvalidArgumentException;
-use SaQle\Core\Support\{
-     AttributeResolver,
-     SchemaIndex
-};
 
 final class ModelRegistry {
 
@@ -33,31 +29,11 @@ final class ModelRegistry {
 
          foreach($all_models as $name => $class){
              if(str_starts_with($name, $namespace)){
-
-                 /**
-                  * The number 10000 means nothing more than to make sure models
-                  * without explicit indexes appear last in the list.
-                  * */
-                 $index = count($module_models) + 10000;
-
-                 $index_attributes = (new AttributeResolver())->get_class_attributes($class, SchemaIndex::class, true);
-
-                 if($index_attributes){
-                     $index = $index_attributes[0]->index;
-                 }
-
-                 $module_models[] = (Object)[
-                     'class' => $class,
-                     'index' => $index
-                 ];
+                 $module_models[] = $class;
              }
          }
 
-         usort($module_models, function ($a, $b){
-             return $a->index <=> $b->index;
-         });
-
-         return array_map(fn($model) => $model->class, $module_models);
+         return $module_models;
      }
 
      public static function get_long_model_name(string $model_class) : ?string {

@@ -15,12 +15,14 @@ use SaQle\Build\Middleware\SuperUserContextMiddleware;
 
 class FrameworkCommandsProvider extends ServiceProvider {
      public function register(): void {
+
+         $this->app->middleware->console('superusercontext', SuperUserContextMiddleware::class);
          
          $superuser = new CommandDefinition(
              name: 'make:superuser',
              class: MakeSuperuser::class,
              middleware: [
-                 SuperUserContextMiddleware::class
+                 'superusercontext'
              ]
          );
 

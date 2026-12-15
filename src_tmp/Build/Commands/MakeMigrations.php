@@ -302,7 +302,6 @@ class MakeMigrations extends Command {
                  $up .= "\t\t\t\t['action' => 'create_table', 'params' => ['name' => '".$an."', 'model' => '".$am."']],\n";
                  $down .= "\t\t\t\t['action' => 'drop_table', 'params' => ['name' => '".$an."', 'model' => '".$am."']],\n";
              }
-
              
              foreach($added_models as $an => $am){
 
@@ -377,27 +376,28 @@ class MakeMigrations extends Command {
              }
 
              foreach($maintained_models as $an => $am){
-                
+
                  $table_foreign_keys = $foreign_keys[$an] ?? [];
                  $table_last_foreign_keys = $last_foreign_keys[$an] ?? [];
 
-                 [$added_unique, $removed_unique] = $this->compare_unique_constraints(
-                     $table_last_unique_constraints, 
-                     $table_unique_constraints
+                 [$added_foreign, $removed_foreign] = $this->compare_foreign_constraints(
+                     $table_last_foreign_keys, 
+                     $table_foreign_keys
                  );
 
-                 foreach($removed_unique as $unique_key => $unique_columns){
-                     $columns = var_export($unique_columns, true);
+                 foreach($removed_foreign as $column => $props){
 
-                     $up .= "\t\t\t\t['action' => 'drop_unique', 'params' => ['table' => '".$an."', 'name' => '".$unique_key."', 'columns' => ".$columns."]],\n";
-                     $down .= "\t\t\t\t['action' => 'add_unique', 'params' => ['table' => '".$an."', 'name' => '".$unique_key."', 'columns' => ".$columns."]],\n";
+                     $props = var_export($props, true);
+
+                     $up .= "\t\t\t\t['action' => 'drop_fk', 'params' => ['table' => '".$an."', 'column' => '".$column."', 'props' => ".$props."]],\n";
+                     $down .= "\t\t\t\t['action' => 'add_fk', 'params' => ['table' => '".$an."', 'column' => '".$column."', 'props' => ".$props."]],\n";
                  }
 
-                 foreach($added_unique as $unique_key => $unique_columns){
-                     $columns = var_export($unique_columns, true);
+                 foreach($added_foreign as $column => $props){
+                     $props = var_export($props, true);
 
-                     $up .= "\t\t\t\t['action' => 'add_unique', 'params' => ['table' => '".$an."', 'name' => '".$unique_key."', 'columns' => ".$columns."]],\n";
-                     $down .= "\t\t\t\t['action' => 'drop_unique', 'params' => ['table' => '".$an."', 'name' => '".$unique_key."', 'columns' => ".$columns."]],\n";
+                     $up .= "\t\t\t\t['action' => 'add_fk', 'params' => ['table' => '".$an."', 'column' => '".$column."', 'props' => ".$props."]],\n";
+                     $down .= "\t\t\t\t['action' => 'drop_fk', 'params' => ['table' => '".$an."', 'column' => '".$column."', 'props' => ".$props."]],\n";
                  }
              }
 
@@ -445,6 +445,41 @@ class MakeMigrations extends Command {
          foreach($previous as $name => $columns) {
              if(!isset($current[$name])) {
                  $removed[$name] = $columns;
+             }
+         }
+
+         return [$added, $removed];
+     }
+
+     private function compare_foreign_constraints(array $previous, array $current): array {
+
+         $added = [];
+         $removed = [];
+
+         //find new or modified foreign keys.
+         foreach($current as $column => $props){
+
+             if(!isset($previous[$column])){
+                 $added[$column] = $props;
+                 continue;
+             }
+
+             $old_props = $previous[$column];
+
+             //compare all foreign key properties.
+             $old_props = array_map('strval', $old_props);
+             $props = array_map('strval', $props);
+
+             if($old_props !== $props){
+                 $removed[$column] = $previous[$column];
+                 $added[$column] = $current[$column];
+             }
+         }
+
+         //find removed foreign keys.
+         foreach($previous as $column => $props){
+             if(!isset($current[$column])){
+                 $removed[$column] = $props;
              }
          }
 
