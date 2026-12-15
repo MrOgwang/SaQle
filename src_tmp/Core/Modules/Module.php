@@ -9,6 +9,18 @@ use SaQle\Core\Modules\Config\ModuleConfig;
 use ReflectionClass;
 
 abstract class Module {
+
+     final static public function static_path(?string $append = null): string {
+
+         $dir = dirname((new ReflectionClass(static::class))->getFileName());
+
+         if(!$append){
+             return $dir;
+         }
+
+         return path_join([$dir, $append]);
+     }
+
      final public function path(?string $append = null): string {
 
          $dir = dirname((new ReflectionClass($this))->getFileName());
@@ -67,14 +79,34 @@ abstract class Module {
 
          $models_and_seeders = [];
 
-         foreach($models as $model){
-             
+         foreach($models as $qualified_class){
+
+             $class = basename(str_replace('\\', '/', $qualified_class));
+
+             $seeder_file = self::static_path("/Data/Seeders/".$class.".php");
+
+             $models_and_seeders[$qualified_class] = $seeder_file;
          }
 
-         return ;
+         return $models_and_seeders;
      }
 
      static public function get_models_except(array $exclude = [], bool $with_seeders = false) : array {
-         return array_diff(self::get_models(), $exclude);
+
+         $models = self::get_models($with_seeders);
+
+         if(!$with_seeders){
+             return array_diff($models, $exclude);
+         }
+
+         $models_and_seeders = [];
+
+         foreach($models as $qualified_class => $seeder_file){
+             if(!in_array($qualified_class, $exclude)){
+                 $models_and_seeders[$qualified_class] = $seeder_file;
+             }
+         }
+         
+         return $models_and_seeders;
      }
 }

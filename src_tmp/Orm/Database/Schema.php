@@ -15,10 +15,28 @@ abstract class Schema {
 	 //all the models registered in schema
 	 private array $_models = [];
 
+	 //all the seeder files for the models.
+	 private array $_seeders = [];
+
 	 abstract protected function models() : array;
 
 	 public function __construct(){
-	 	 $this->_models = $this->models();
+
+	 	 $incoming = $this->models();
+
+	 	 foreach($incoming as $key => $value){
+	 	 	 if(is_int($key)){
+	 	 	 	 $this->_models[] = $value;
+	 	 	 	 continue;
+	 	 	 }
+
+             $this->_models[] = $key;
+	 	 	 $this->_seeders[$key] = $value;
+	 	 }
+	 }
+
+	 public function get_seeders() : array {
+	 	 return $this->_seeders;
 	 }
 
 	 public function get_defined_models() : array {
