@@ -1172,4 +1172,41 @@ abstract class Model implements ITableSchema, IModel, JsonSerializable {
 
          return $form;
      }
+
+     //if a model was defined in a module, return the module class
+     public static function get_module_class(): ?string {
+
+         $parts = explode('\\', static::class);
+
+         //Ensure this is a module model
+         if(count($parts) < 4 || $parts[0] !== 'App' || $parts[1] !== 'Modules' || $parts[3] !== 'Models'){
+             return null;
+         }
+
+         $module = $parts[2];
+
+         $module_class = "App\\Modules\\{$module}\\{$module}";
+
+         return class_exists($module_class) ? $module_class : null;
+     }
+
+     //return the models seeder file if present.
+     public static function get_seeder() : ?string {
+
+         $module = self::get_module_class();
+
+         if(!$module){
+             return null;
+         }
+
+         $model = basename(str_replace('\\', '/', static::class));
+
+         $file = $module::static_path("/Data/Seeders/".$model.".php");
+
+         if(!file_exists($file)){
+             return null;
+         }
+
+         return $file;
+     }
 }

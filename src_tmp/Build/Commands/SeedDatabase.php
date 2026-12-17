@@ -8,14 +8,11 @@ use SaQle\Console\{
 };
 use SaQle\Console\Signature\Signature;
 use SaQle\Core\Support\Cli;
+use SaQle\Core\Support\Db;
+
+
 
 class SeedDatabase extends Command {
-     private string $seeders_folder;
-
-     public function __construct(){
-         $base_path = config('base_path');
-         $this->seeders_folder = $base_path."/databases/seeders";
-     }
 
      public function signature(): Signature {
          return Signature::make();
@@ -23,18 +20,29 @@ class SeedDatabase extends Command {
 
      public function handle(CommandContext $context) : int {
 
-         $db_seeder = config('db.seeder');
+         $schema_class = Db::get_system_schema();
 
-         if($db_seeder !== ''){
-             $seeds = $db_seeder::get_seeds();
-             foreach($seeds as $c => $seed){
-                 $model = $seed['model'];
-                 $file  = $this->seeders_folder."/".$seed['file'];
+         if($schema_class){
 
-                 Cli::print("Now seeding for model: {$model}\n");
-                 $data = require_once $file;
-                 $seeded_data = $model::create($data)->now();
-                 Cli::print("Model: {$model} seeded!\n\n");
+             $system_schema = new $schema_class();
+
+             $seeders = $system_schema->get_seeders();
+
+             foreach($seeders as $model => $file){
+
+                 if(!file_exists($file)){
+                     continue;
+                 }
+
+                 $data = include_once $file;
+
+                 if(!$data){
+                     continue;
+                 }
+
+                 foreach($data as $d){
+                     $model::using(system_connection())->create($d)->now();
+                 }
              }
          }
 

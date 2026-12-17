@@ -80,12 +80,7 @@ abstract class Module {
          $models_and_seeders = [];
 
          foreach($models as $qualified_class){
-
-             $class = basename(str_replace('\\', '/', $qualified_class));
-
-             $seeder_file = self::static_path("/Data/Seeders/".$class.".php");
-
-             $models_and_seeders[$qualified_class] = $seeder_file;
+             $models_and_seeders[$qualified_class] = $qualified_class::get_seeder();
          }
 
          return $models_and_seeders;
@@ -105,7 +100,7 @@ abstract class Module {
              if(!in_array($qualified_class, $exclude)){
                  $models_and_seeders[$qualified_class] = $seeder_file;
              }
-         }
+         } 
          
          return $models_and_seeders;
      }

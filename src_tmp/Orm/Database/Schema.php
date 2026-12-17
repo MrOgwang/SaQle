@@ -31,7 +31,10 @@ abstract class Schema {
 	 	 	 }
 
              $this->_models[] = $key;
-	 	 	 $this->_seeders[$key] = $value;
+
+             if($value){
+             	 $this->_seeders[$key] = $value;
+             }
 	 	 }
 	 }
 

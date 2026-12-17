@@ -19,9 +19,13 @@ class Renderer {
          private Request $request
      ){}
 
-     public function csrf(){
+     public function csrf(bool $inform = true){
 
          $token = CsrfToken::get();
+
+         if(!$inform){
+             return $token;
+         }
 
          return "<input type='hidden' id='".CsrfToken::get_key()."' name='".CsrfToken::get_key()."' value='".$token."'>";
 
