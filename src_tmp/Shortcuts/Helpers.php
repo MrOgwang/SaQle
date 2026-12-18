@@ -9,6 +9,8 @@ use SaQle\Core\Support\{Directory, AppContext};
 use SaQle\Core\Events\{EventBus, Event};
 use SaQle\Core\Registries\ComponentRegistry;
 use SaQle\Console\CommandContext;
+use SaQle\Auth\Otp\{Otp, OtpChallenge, OtpResult};
+
 use SaQle\App\App;
 
 if(!function_exists('app')){
@@ -383,5 +385,25 @@ if(!function_exists('asset')){
          $signature = hash_hmac('sha256', $payload, config('app.key'));
 
          return url_join([config('app.domain.root'), '__asset', $payload.'.'.$signature]);
+     }
+}
+
+if(!function_exists('send_otp')){
+     function send_otp(string $recipient, string $purpose, string $delivery, array $params = []) : OtpChallenge {
+         return Otp::send(
+             recipient:  $recipient,
+             purpose:    $purpose,
+             delivery:   $delivery,
+             params:     $params
+         );
+     }
+}
+
+if(!function_exists('verify_otp')){
+     function verify_otp(string $challenge_id, string $code) : OtpResult {
+         return Otp::verify(
+             id:   $challenge_id,
+             code: $code
+         );
      }
 }

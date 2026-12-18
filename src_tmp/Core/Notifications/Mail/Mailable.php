@@ -1,6 +1,6 @@
 <?php
 
-namespace SaQle\Core\Support;
+namespace SaQle\Core\Notifications\Mail;
 
 use Exception;
 use SaQle\Core\Notifications\Mail\Events\{
@@ -8,9 +8,13 @@ use SaQle\Core\Notifications\Mail\Events\{
      MailSent, 
      MailFailed
 };
-use SaQle\Core\Notifications\Mail\MailManager;
+use SaQle\Core\Support\{
+     QueueJob,
+     Queueable
+};
+use SaQle\Core\Notifications\Interfaces\Notifier;
 
-abstract class Mailable implements Queueable {
+abstract class Mailable implements Notifier, Queueable {
 
      use QueueJob;
 
@@ -46,41 +50,49 @@ abstract class Mailable implements Queueable {
          return $success;
      }
 
-     public function to(string $email, string $name = '') : self {
+     public function to(string $email, string $name = '') : static {
+         
          $this->to[] = [$email, $name];
+
          return $this;
      }
 
-     public function cc(string $email, string $name = '') : self {
+     public function cc(string $email, string $name = '') : static {
+         
          $this->cc[] = [$email, $name];
+
          return $this;
      }
 
-     public function bcc(string $email, string $name = '') : self {
+     public function bcc(string $email, string $name = '') : static {
+         
          $this->bcc[] = [$email, $name];
+
          return $this;
      }
 
-     public function subject(string $subject) : self {
+     public function subject(string $subject) : static {
+         
          $this->subject = $subject;
+
          return $this;
      }
 
-     public function view(string $path, array $data = []) : self {
+     public function view(string $path, array $data = []) : static {
+         
          $this->body = $this->render_view($path, $data);
+
          return $this;
      }
 
      protected function render_view(string $path, array $data) : string {
-         $full_path = path_join([config('base_path'), $path]);
-
-         if(!file_exists($full_path)){
-             throw new Exception("Mail template not found: {$full_path}");
+         if(!file_exists($path)){
+             throw new Exception("Mail template not found: {$path}");
          }
 
-         $html = file_get_contents($full_path);
+         $html = file_get_contents($path);
 
-         foreach ($data as $key => $value) {
+         foreach ($data as $key => $value){
              $html = str_replace('{{ '.$key.' }}', $value, $html);
              $html = str_replace('{{'.$key.'}}', $value, $html);
          }
@@ -88,8 +100,10 @@ abstract class Mailable implements Queueable {
          return $html;
      }
 
-     public function attach(string $path, string $name = '') : self {
+     public function attach(string $path, string $name = '') : static {
+         
          $this->attachments[] = [$path, $name];
+
          return $this;
      }
 

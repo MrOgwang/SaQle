@@ -4,7 +4,7 @@ namespace SaQle\Core\Notifications\Mail\Transport;
 
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
-use SaQle\Core\Support\Mailable;
+use SaQle\Core\Notifications\Mail\Mailable;
 
 class SmtpTransport implements TransportInterface {
 

@@ -7,8 +7,7 @@ use SaQle\Core\Notifications\Mail\Transport\{
      SmtpTransport, 
      MailgunTransport, 
      SendmailTransport
- };
- use SaQle\Core\Support\Mailable;
+};
 
 class MailManager {
 

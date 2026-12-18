@@ -3,8 +3,8 @@
 namespace SaQle\Core\Notifications\Mail\Jobs;
 
 use SaQle\Core\Queue\Jobs\Job;
-use SaQle\Core\Support\Mailable;
 use SaQle\Core\Support\Mail;
+use SaQle\Core\Notifications\Mail\Mailable;
 
 class SendMailJob extends Job {
 

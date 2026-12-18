@@ -2,7 +2,7 @@
 
 namespace SaQle\Core\Support;
 
-use SaQle\Core\Support\Mailable;
+use SaQle\Core\Notifications\Mail\Mailable;
 use SaQle\Core\Notifications\Mail\Jobs\SendMailJob;
 use SaQle\Core\Queue\Manager\QueueManager;
 

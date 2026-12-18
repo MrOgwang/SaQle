@@ -5,7 +5,7 @@ use SaQle\Communication\Notifications\INotification;
 use ExpoSDK\Expo;
 use ExpoSDK\ExpoMessage;
 
-class Push implements INotification{
+class Push implements INotification {
 	 /**
 	 * Push notification title
 	 * @var string
@@ -61,6 +61,7 @@ class Push implements INotification{
 		 $this->play_sound = $configurations['play_sound'];
 		 $this->recipients = $configurations['recipients'];
 	 }
+
 	 public function notify(){
 	     if(count($this->recipients) > 0){
 	         $expo = Expo::driver('file');
