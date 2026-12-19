@@ -158,12 +158,32 @@ use SaQle\Http\Request\Request;
 
 class Definition extends AbstractDefinition {
 
+     //initialize this component
+     protected function initialize(array \$props = []) : void {
+
+         parent::initialize(\$props);
+
+         //do your initialization here.
+     }
+
+     //template selection
      public function template(Request \$request): ?string {
          return null;
      }
 
+     //declare dependencies
      public function dependencies() : array {
          return [];
+     }
+
+     //configure component routes
+     public function routes() : array {
+         return [];
+     }
+
+     //theme selection
+     public function theme(Request \$request) : string {
+         return "Default";
      }
 
 }
