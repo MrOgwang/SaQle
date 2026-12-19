@@ -407,3 +407,9 @@ if(!function_exists('verify_otp')){
          );
      }
 }
+
+if(!function_exists('resend_otp')){
+     function resend_otp(string $challenge_id) : OtpResult {
+         return Otp::resend(id: $challenge_id);
+     }
+}

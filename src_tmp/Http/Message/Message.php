@@ -81,6 +81,14 @@ class Message {
          return new static(HttpStatus::SERVICE_UNAVAILABLE, $message);
      }
 
+     public static function gone(string $message = ""): static {
+         return new static(HttpStatus::GONE, $message);
+     }
+
+     public static function conflict(string $message = ""): static {
+         return new static(HttpStatus::CONFLICT, $message);
+     }
+
      public static function redirect(string $url): RedirectMessage {
          return new RedirectMessage($url);
      } 

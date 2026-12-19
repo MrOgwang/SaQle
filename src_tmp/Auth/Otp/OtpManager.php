@@ -23,6 +23,8 @@ class OtpManager {
      //Generate and send an OTP.
      public function send(string $recipient, string $purpose, string $delivery, array $params = []) : OtpChallenge {
 
+         $id = bin2hex(random_bytes(32));
+         
          try{ 
 
              $this->assert_enabled();
@@ -30,14 +32,14 @@ class OtpManager {
              $this->validate_input($recipient, $purpose);
 
              $rate_key = 'otp:send:'.hash('sha256', strtolower(trim($recipient)).':'.$purpose);
+             $limit = config('auth.otp.rate_limits.send.limit', 5);
+             $window = config('auth.otp.rate_limits.send.window', 3600);
 
-             if(!$this->limiter->consume($rate_key, 5, 3600)){
+             if(!$this->limiter->consume($rate_key, $limit, $window)){
                  throw new OtpException('Too many OTP requests. Please try again later.');
              }
 
              $code = $this->generator->generate($this->config->length);
-
-             $id = bin2hex(random_bytes(32));
 
              $now = time();
 
@@ -138,7 +140,8 @@ class OtpManager {
          return $this->send(
              recipient: $challenge['recipient'],
              purpose:   $challenge['purpose'],
-             delivery:  $challenge['delivery']
+             delivery:  $challenge['delivery'],
+             params:    json_decode($challenge['params'])
          );
      }
 
@@ -151,9 +154,11 @@ class OtpManager {
              return new OtpResult('invalid');
          }
 
-         $rate_key = 'otp:verify:'.hash('sha256', $challenge_id);
+         $rate_key = 'otp:verify:'.hash('sha256', $id);
+         $limit = config('auth.otp.rate_limits.verify.limit', 10);
+         $window = config('auth.otp.rate_limits.verify.window', 300);
 
-         if(!$this->limiter->consume($rate_key, 10, 300)){
+         if(!$this->limiter->consume($rate_key, $limit, $window)){
              return new OtpResult('locked');
          }
 
@@ -174,7 +179,7 @@ class OtpManager {
                      return new OtpResult('not_found');
                  }
 
-                 if(strtotime($record['expires_at']) <= time()){
+                 if($record['expires_at'] <= time()){
                      return new OtpResult('expired');
                  }
 

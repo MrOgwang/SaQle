@@ -17,7 +17,8 @@ use SaQle\Core\Queue\Models\{
 use SaQle\Auth\Models\{
 	 PlatformUser,
 	 OtpScope,
-	 OtpChallenge
+	 OtpChallenge,
+	 OtpRateLimit
 };
 
 
@@ -40,7 +41,8 @@ class SystemSchema extends Schema {
 	 	 	 Job::class,
 	 	 	 JobBatch::class,
 	 	 	 OtpScope::class,
-	 	 	 OtpChallenge::class
+	 	 	 OtpChallenge::class,
+	 	 	 OtpRateLimit::class
 	 	 ];
 
 	 	 if(config('tenancy.enabled')){
