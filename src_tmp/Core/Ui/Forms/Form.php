@@ -2,8 +2,7 @@
 declare(strict_types=1);
 
 namespace SaQle\Core\Ui\Forms;
- 
-use SaQle\Core\Registries\ModelRegistry;
+
 use SaQle\Http\Request\Request;
 use SaQle\Core\Support\FieldValidator;
 use RuntimeException;
@@ -140,10 +139,6 @@ final class Form {
          return $this->model_class;
      }
 
-     public function get_model_name() : string {
-         return ModelRegistry::get_model_name($this->model_class);
-     }
-
      //form auto wiring
      public function auto_wire(){
          $this->wire = true;
@@ -178,13 +173,8 @@ final class Form {
      private function decorate_field(FormField $field) : FormField {
          $new_field = unserialize(serialize($field));
 
-         $new_field->data('fname', $this->name);
          $new_field->data('mode', $this->mode);
-         $new_field->data('model', ModelRegistry::get_long_model_name($this->model_class));
-         
-         if($new_field->is_relation()){
-             $new_field->class('opts_deferred');
-         }  
+         $new_field->data('fname', $this->name);
 
          return $new_field;
      }

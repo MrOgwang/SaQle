@@ -9,10 +9,15 @@ final class Definition extends AbstractDefinition {
 
          parent::initialize($props);
 
-         $notification = session()->get('__notification', null);
+         $message = $this->context()->props()->get('message');
+         $type = $this->context()->props()->get('type');
 
-         $message = $notification ? $notification['message'] : null;
-         $type = $notification ? $notification['type'] : null;
+         if(!$message && !$type){
+             $notification = session()->get('__notification', null);
+
+             $message = $notification ? $notification['message'] : null;
+             $type = $notification ? $notification['type'] : null;
+         }
 
          $this->context()->props()->set('type', $type);
          $this->context()->props()->set('message', $message);

@@ -1,5 +1,6 @@
 textarea{
-     min-height:140px;
-     padding:14px 16px;
-     resize:vertical;
+     resize: none;
+     field-sizing: content;
+     min-height: 80px; /* Optional starting height */
+     max-height: 300px; /* Optional cap before scrolling kicks in */
 }

@@ -48,6 +48,7 @@ trait SelectManager{
              $fn = $this->callback;
              return $fn($selected);
          }
+
          return implode(", ", $selected);
      }
 

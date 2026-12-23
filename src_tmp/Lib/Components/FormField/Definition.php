@@ -9,6 +9,7 @@ use SaQle\Core\Ui\Forms\{
      FormField as FormFieldContainer,
      FormFieldsCompiler
 };
+use RuntimeException;
 
 final class Definition extends AbstractDefinition {
 
@@ -16,16 +17,33 @@ final class Definition extends AbstractDefinition {
 
          $field_key_parts = explode(":", $field_key);
 
-         $model_key = $field_key_parts[0];
+         if(count($field_key_parts) < 2 || count($field_key_parts) > 3){
+             throw new RuntimeException("Invalid bind attribute value!");
+         }
 
-         $field_name = $field_key_parts[1];
+         [$model_key, $field_name, $form_name] = array_pad($field_key_parts, 3, 'default_form');
 
          $model_class = ModelRegistry::get_model_class($model_key);
 
-         $form_fields = FormFieldsCompiler::compile($model_class, true);
+         if(!$model_class){
+             throw new RuntimeException("Invalid bind attribute value. The model: [{$model_key}] does not exist!");
+         }
 
-         return $form_fields[$field_name] ?? null;
-        
+         $form_def = $model_class::get_forms_definition();
+
+         $form = $form_def->forms[$form_name] ?? null;
+
+         if(!$form){
+             throw new RuntimeException("Invalid bind attribute value. The form: [{$form_name}] does not exist!");
+         }
+
+         $field = $form->field($field_name);
+
+         if(!$field){
+             throw new RuntimeException("Invalid bind attribute value. The field: [{$field_name}] does not exist!");
+         }
+
+         return $field;
      }
 
      protected function initialize(array $props = []) : void { 

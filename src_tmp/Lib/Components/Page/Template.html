@@ -10,6 +10,7 @@
          </ui:meta>
 
 	     <ui:styles>
+	     	 <link rel="stylesheet" href="/{{ config('app.assets.directories.css') }}/saqle/saqle-request.css">
 	     	 <!--css links collected from all the rendered components will be appended here-->
 	     </ui:styles>
 
@@ -21,6 +22,7 @@
 		 <ui:slot/>
 		 <ui:component:saqle.lib.toast />
 		 <ui:scripts>
+		 	 <script src="/{{ config('app.assets.directories.js') }}/saqle/saqle-request.js" defer></script>
 		 	 <!--js files collected from all the rendered components will be appended here-->
 		 </ui:scripts>
 	 </body>

@@ -1,0 +1,28 @@
+@keyframes saqle-request-spin {
+    to { transform: rotate(360deg); }
+}
+
+.is-loading {
+    cursor: wait !important;
+    pointer-events: none;
+    opacity: .75;
+}
+
+.is-loading::after {
+    content: "";
+    display: inline-block;
+    width:  .85em;
+    height: .85em;
+    margin-left: .5em;
+    vertical-align: -.1em;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: saqle-request-spin .65s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .is-loading::after {
+        animation-duration: 1.5s;
+    }
+}

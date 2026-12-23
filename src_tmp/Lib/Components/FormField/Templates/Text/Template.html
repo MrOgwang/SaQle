@@ -12,7 +12,7 @@
          @endif
          <div>
          	 @let($error_class = $field->errors ? "input_error" : "")
-         	 <input class="{{ $error_class }}" type='text' value='{{ $field->value }}' placeholder='{{ $field->placeholder }}' name='{{ $field->name }}' id='{{ $field->id }}'/>
+         	 <input class="{{ $error_class }}" type='text' value='{{ $field->value }}' placeholder='{{ $field->placeholder }}' name='{{ $field->name }}' id='{{ $field->id }}' {!! $field->data !!}/>
              @if($field->get_errors())
              <div class="field-error">
                  {{ implode(',', $field->get_errors()) }}

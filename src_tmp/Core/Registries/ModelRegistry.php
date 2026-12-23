@@ -50,6 +50,7 @@ final class ModelRegistry {
 
      public static function get_model_name(string $model_class) : ?string {
          $long_model_name = self::get_long_model_name($model_class);
+         
          if(!$long_model_name){
              return null;
          }

@@ -164,7 +164,6 @@ class CreateManager extends QueryManager {
      	     return $result;
 
      	 }catch(Exception $ex){
-     	 	 $file_commiter->rollback();
      	 	 throw $ex;
      	 }
 	 }

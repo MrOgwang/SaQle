@@ -16,6 +16,7 @@ use SaQle\Orm\Entities\Field\Types\{
 };
 use SaQle\Orm\Entities\Field\Types\Base\RelationField;
 use SaQle\Core\Support\RequestContract;
+use SaQle\Core\Registries\ModelRegistry;
 use RuntimeException;
 
 final class FormFieldsCompiler {
@@ -30,20 +31,33 @@ final class FormFieldsCompiler {
      }
 
      private static function get_field_classes(array $attrs) : string {
-         return match($attrs['type']){
-             'select' => 'auto_form_select',
-             default  => ''
+
+         $classes = [];
+
+         switch($attrs['type']){
+             case "select":
+
+                 $classes[] = 'auto_form_select';
+
+                 if(array_key_exists("is_relation", $attrs)){
+                     $classes[] = 'opts_deferred';
+                 }
+             break;
+             default:
+             break;
          };
+
+         return implode(" ", $classes);
      }
 
      private static function get_field_data(array $attrs) : array {
 
-         $data = ['field' => $attrs['name']];
+         $data = [
+             'field' => $attrs['name'],
+             'model' => $attrs['model']
+         ];
 
-         return match($attrs['type']){
-             'select' => array_merge($data, []),
-             default  => []
-         };
+         return $data;
      }
 
      public static function compile(string $model_class, bool $include_audit = false) : array {
@@ -56,7 +70,7 @@ final class FormFieldsCompiler {
 
      }
 
-     public static function compile_contract(string $contract_class) : array {
+     private static function compile_contract(string $contract_class) : array {
 
          $contract = new $contract_class();
 
@@ -104,7 +118,7 @@ final class FormFieldsCompiler {
          return $fields;
      }
 
-     public static function compile_model(string $model_class, bool $include_audit = false) : array {
+     private static function compile_model(string $model_class, bool $include_audit = false) : array {
 
          $model = $model_class::make();
 
@@ -138,6 +152,7 @@ final class FormFieldsCompiler {
                  continue;
              }
              
+             $field_attrs['model'] = ModelRegistry::get_long_model_name($model_class);
              $field_attrs['id'] = $field_attrs['name'];
              $field_attrs['label'] = Label::make($field_attrs['name']);
              $field_attrs['helper_text'] = $field_attrs['description'] ?? '';
@@ -157,13 +172,14 @@ final class FormFieldsCompiler {
                      $field_attrs['choices'] = [];
                      $field_attrs['type'] = "select";
                      $field_attrs['uigroup'] = in_array($name, $audit_field_names) ? 'meta' : 'general';
+                     $field_attrs['is_relation'] = true;
                  }elseif($field instanceof OneToMany || $field instanceof ManyToMany){
                      $field_attrs['uigroup'] = 'relation';
                  }
              }else{
                  $field_attrs['uigroup'] = in_array($name, $audit_field_names) ? 'meta' : 'general';
              }
-                 
+
              $form_field = new FormField($field_attrs, $ui_type);
              $form_field->class(self::get_field_classes($field_attrs));
              $form_field->data(self::get_field_data($field_attrs));

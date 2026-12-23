@@ -1140,10 +1140,12 @@ abstract class Model implements ITableSchema, IModel, JsonSerializable {
 	 }
 
 	 public function get_update_columns(){
-	 	 $exclude_fields = array_merge(
+	 	 
+         $exclude_fields = array_merge(
 	 	 	 $this->table->get_unique_field_names(),
 	 	 	 [$this->table->get_pk_name()],
-	 	 	 $this->table->get_audit_field_names()
+	 	 	 $this->table->get_audit_field_names(),
+             $this->table->get_nav_field_names()
 	 	 );
 
 	 	 $update_fields = array_diff(array_keys($this->table->get_clean_fields()), $exclude_fields);
