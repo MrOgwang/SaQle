@@ -10,6 +10,7 @@ use SaQle\Core\Events\{EventBus, Event};
 use SaQle\Core\Registries\ComponentRegistry;
 use SaQle\Console\CommandContext;
 use SaQle\Auth\Otp\{Otp, OtpChallenge, OtpResult};
+use SaQle\Html\Attributes\AjaxAttributes;
 
 use SaQle\App\App;
 
@@ -411,5 +412,11 @@ if(!function_exists('verify_otp')){
 if(!function_exists('resend_otp')){
      function resend_otp(string $challenge_id) : OtpResult {
          return Otp::resend(id: $challenge_id);
+     }
+}
+
+if(!function_exists('ajax')){
+     function ajax(): AjaxAttributes{
+         return new AjaxAttributes();
      }
 }
