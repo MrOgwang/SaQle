@@ -238,8 +238,8 @@ class TemplateCompiler {
 
         $blocks = [];
 
-        if ($body) {
-            $blocks = self::extract_blocks($body);
+        if($body) {
+             $blocks = self::extract_blocks($body);
         }
 
         $compiled_blocks = self::compile_override_blocks($blocks);

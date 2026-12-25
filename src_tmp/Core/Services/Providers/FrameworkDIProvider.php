@@ -17,6 +17,7 @@ use SaQle\Routing\Canonical\TrailingSlashPolicy;
 use SaQle\Auth\Interfaces\StrategyRegistryInterface;
 use SaQle\Auth\Identity\User\Interfaces\UserIDResolverInterface;
 use SaQle\Auth\Identity\User\Factories\UserIDResolverFactory;
+use SaQle\Core\Components\Renderer;
 
 class FrameworkDIProvider extends ServiceProvider {
      public function register(): void {
@@ -31,6 +32,10 @@ class FrameworkDIProvider extends ServiceProvider {
 
          $this->app->container->singleton('request', function($c){
              return Request::init();
+         });
+
+         $this->app->container->singleton('__renderer', function($c){
+             return new Renderer($c->resolve('request'));
          });
 
          $this->app->container->bind(ConnectionConfig::class, function($c, ...$connection_params){

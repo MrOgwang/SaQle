@@ -62,7 +62,6 @@ class Renderer {
          array  $blocks = [],
          array  $context = []
      ) : string {
-
          $component = ComponentRegistry::get($name, true);
          
          if(!$component){

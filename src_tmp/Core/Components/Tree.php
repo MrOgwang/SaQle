@@ -16,7 +16,6 @@ class Tree {
          }
 
          return ComponentRegistry::get_or_fail($name, true);
-
      }
 
      /**
