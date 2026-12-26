@@ -177,7 +177,7 @@ class Component {
      }
 
      public function get_override_path() : string {
-         return path_join([config('base_path'), "src", "Components", $this->override_dir ?? ""]);
+         return path_join([config('base_path'), "Src", "Components", "Published", $this->override_dir ?? ""]);
      }
 
      public function has_override() : bool {

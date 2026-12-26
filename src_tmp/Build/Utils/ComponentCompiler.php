@@ -59,6 +59,12 @@ class ComponentCompiler {
 
          self::$components_dirs = [];
 
+         //Layout components
+         self::add_components_dir(
+             path_join([config('base_path'), 'src', 'Components', 'Shared']),
+             'app'
+         );
+
          //Framework module components.
          foreach (config('framework_modules') as $fm){
              $module = new $fm();
@@ -103,7 +109,8 @@ class ComponentCompiler {
              foreach(self::component_directories($path) as $component_path){
 
                  /**
-                  * Component names are constructed this way: namespace.module.component
+                  * Component names are constructed this way: namespace.module.component except
+                  * for shared layout components which are constructed as: app.component
                   * 
                   * Namespace is app or saqle, depending on whether a component is project defined
                   * or framework defined
@@ -164,13 +171,13 @@ class ComponentCompiler {
             return null;
          }
 
-         $namespace = "App\\Components\\".$c->get_override_dir();
+         $namespace = "App\\Components\\Published\\".$c->get_override_dir();
 
          $content = preg_replace(
              '/^(\s*namespace\s+)[^;]+;/m',
              '$1'.$namespace.';',
              $content,
-             1
+             1 
          );
 
          file_put_contents($path, $content);

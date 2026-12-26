@@ -51,7 +51,7 @@ class TemplateCompiler {
              //return $compiled_path;
          }
 
-         $content = $content ? $content : $content = file_get_contents($template_path);
+         $content = $content ? $content : file_get_contents($template_path);
 
          //raw echo
          $content = preg_replace('/{!!\s*(.*?)\s*!!}/s', '<?php echo $1; ?>', $content);
@@ -66,13 +66,11 @@ class TemplateCompiler {
          //directives
          $content = self::compile_directives($content);
 
-         if(!$type){
-             //component tags
-             $content = self::compile_component_tags($content);
+         //component tags
+         $content = self::compile_component_tags($content);
 
-             //component blocks
-             $content = self::compile_component_blocks($content);
-         }
+         //component blocks
+         $content = self::compile_component_blocks($content);
 
          file_put_contents($compiled_absolute_path, $content);
 
@@ -252,66 +250,6 @@ class TemplateCompiler {
             . $compiled_blocks
             . "); ?>";
      }
-
-     /*private static function compile_component_tags(string $template) : string {
-
-         $pattern = '/
-            <ui:(component|form)
-            \s*
-            (
-                (?:
-                    [^<"\'>]
-                    |
-                    "(?:\\\\.|[^"\\\\])*"
-                    |
-                    \'(?:\\\\.|[^\'\\\\])*\'
-                )*
-            )
-            (?:
-                \/>
-
-                |
-
-                >
-                (.*?)
-                <\/ui:\1>
-            )
-         /isx';
-
-         return preg_replace_callback(
-             $pattern,
-             [static::class, 'compile_component'],
-             $template
-         );
-     }
-
-     private static function compile_component(array $matches) : string {
-
-         $type = strtolower(trim($matches[1]));
-         
-         $attribute_string = trim($matches[2]);
-
-         $body = trim($matches[3] ?? '');
-
-         $attributes = self::parse_attributes($attribute_string);
-
-         $name = isset($attributes['name']) ? self::strip_quotes($attributes['name']) : null;
-
-         if(!$name){
-             return '<!-- component missing name -->';
-         }
-
-         $compiled_props = self::compile_props($attributes);
-
-         $blocks = [];
-         if($body){
-             $blocks = self::extract_blocks($body);
-         }
-
-         $compiled_blocks = self::compile_override_blocks($blocks);
-
-         return "<?php echo __renderer()->component('".$name."', ".$compiled_props.", ".$compiled_blocks."); ?>";
-     }*/
 
      private static function extract_blocks(string &$content) : array {
          $blocks = [];

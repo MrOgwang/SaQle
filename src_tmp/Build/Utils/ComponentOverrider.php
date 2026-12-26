@@ -30,7 +30,7 @@ final class ComponentOverrider {
 
          $name = str_replace(" ", "_", ucwords(str_replace(".", " ", $name)));
 
-         return path_join([config('base_path'), "src", "Components", $name]);
+         return path_join([config('base_path'), "Src", "Components", "Published", $name]);
      }
 
      private static function copy_directory(string $source, string $destination): void {

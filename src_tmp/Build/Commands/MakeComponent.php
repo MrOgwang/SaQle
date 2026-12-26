@@ -21,7 +21,7 @@ final class MakeComponent extends Command {
          ->argument(
              name: 'module',
              default: "",
-             required: true,
+             required: false,
              description: 'The module to which the component belongs'
          )
          ->flag(
@@ -34,18 +34,18 @@ final class MakeComponent extends Command {
      public function handle(CommandContext $context) : int {
 
          $name = $context->argument('name');
-         $module = $context->argument('module');
+         $module = $context->argument('module', null);
          $proxy  = $context->option('proxy', false);
 
          $name_slug = self::slug($name);
          $module_slug = $module ? self::slug($module, "Module") : "";
 
          if($module){
-             $base_path = base_path("src", "Modules", $module_slug, "Components");
+             $base_path = base_path("Src", "Modules", $module_slug, "Components");
              $namespace = "App\\Modules\\".ucwords($module_slug)."\\Components\\".ucwords($name_slug);
          }else{
-             $base_path = base_path("src", "Components");
-             $namespace = "App\\Components\\".ucwords($name_slug);
+             $base_path = base_path("Src", "Components", "Shared");
+             $namespace = "App\\Components\\Shared\\".ucwords($name_slug);
          }
 
          $component_path = path_join([$base_path, $name_slug]);
@@ -57,15 +57,22 @@ final class MakeComponent extends Command {
 
          mkdir($component_path, 0777, true);
 
-         self::create_php($component_path, $name_slug, $namespace, $proxy);
-
-         if(!$proxy){
+         if(!$module){
              self::create_html($component_path, $name_slug);
              self::create_css($component_path, $name_slug);
              self::create_js($component_path, $name_slug);
              self::create_definition($component_path, $namespace);
-         }
+         }else{
+             self::create_php($component_path, $name_slug, $namespace, $proxy);
 
+             if(!$proxy){
+                 self::create_html($component_path, $name_slug);
+                 self::create_css($component_path, $name_slug);
+                 self::create_js($component_path, $name_slug);
+                 self::create_definition($component_path, $namespace);
+             }
+         }
+         
          Cli::print("Component {$name} created successfully.\n");
 
          return 0;
