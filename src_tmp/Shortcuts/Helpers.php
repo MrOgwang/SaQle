@@ -11,6 +11,7 @@ use SaQle\Core\Registries\ComponentRegistry;
 use SaQle\Console\CommandContext;
 use SaQle\Auth\Otp\{Otp, OtpChallenge, OtpResult};
 use SaQle\Html\Attributes\AjaxAttributes;
+use SaQle\Core\Support\Environment;
 
 use SaQle\App\App;
 
@@ -418,5 +419,11 @@ if(!function_exists('resend_otp')){
 if(!function_exists('ajax')){
      function ajax(): AjaxAttributes{
          return new AjaxAttributes();
+     }
+}
+
+if(!function_exists('environment')){
+     function environment(): Environment{
+         return Environment::current();
      }
 }

@@ -22,6 +22,9 @@
 		 <ui:slot/>
 		 <ui:component:saqle.lib.toast />
 		 <ui:scripts>
+		 	 @if(environment()->is_development())
+		 	 <script src="/__saqle/live-reload.js"></script>
+		 	 @endif
 		 	 <script src="/{{ config('app.assets.directories.js') }}/saqle/saqle-request.js" defer></script>
 		 	 <!--js files collected from all the rendered components will be appended here-->
 		 </ui:scripts>

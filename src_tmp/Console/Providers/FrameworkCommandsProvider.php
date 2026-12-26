@@ -9,7 +9,7 @@ use SaQle\Build\Commands\{MakeMigrations, Migrate, MakeCollections, MakeModels,
     StartApps, MakeResources, BuildProject, TestModel, RunCron, QueueCron,
     MakeComponent, MakeUser, Install, MakeEnv, MigrateStructure, RouteList,
     MigrateProject, OverrideComponent, ComponentList, ComponentInfo, MakeModule,
-    MakeConfig, MakeAdmin, PublishAssets
+    MakeConfig, MakeAdmin, PublishAssets, Dev
 };
 use SaQle\Build\Middleware\SuperUserContextMiddleware;
 
@@ -158,6 +158,12 @@ class FrameworkCommandsProvider extends ServiceProvider {
              middleware: []  
          );
 
+         $dev = new CommandDefinition(
+             name: 'dev',
+             class: Dev::class,
+             middleware: []  
+         );
+
          $this->app->commands->add($superuser);
          $this->app->commands->add($component);
          $this->app->commands->add($migration);
@@ -181,6 +187,7 @@ class FrameworkCommandsProvider extends ServiceProvider {
          $this->app->commands->add($makeconfig);
          $this->app->commands->add($makeadmin);
          $this->app->commands->add($publishassets);
+         $this->app->commands->add($dev);
          
      }
 }
