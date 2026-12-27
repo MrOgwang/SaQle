@@ -1,18 +1,27 @@
 /* Toast container */
 #toast-container {
-    position: fixed;
-    top: 20px;
-    right: 20px;
-    z-index: 99999;
+     /* Reset browser popover defaults */
+     margin: 0;
+     border: none;
+     padding: 0;
+     background: transparent;
 
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+     /* Position top-right corner */
+     position: fixed;
+     top:20px;
+     right: 20px;
+     left: auto;
+     bottom: auto;
+     z-index: 99999;
 
-    width: 350px;
-    max-width: calc(100vw - 40px);
+     display: flex;
+     flex-direction: column;
+     gap: 12px;
 
-    pointer-events: none;
+     width: 350px;
+     max-width: calc(100vw - 40px);
+
+     pointer-events: none;
 }
 
 /* Base toast */

@@ -8,6 +8,7 @@ use SaQle\Orm\Entities\Model\Interfaces\IModel;
 use SaQle\Orm\Entities\Model\Schema\Model;
 
 class GenericModelCollection extends ModelCollection {
+     
      private string $type;
 
      public function __construct(string $type, array $elements = []){

@@ -114,6 +114,8 @@ abstract class Model implements ITableSchema, IModel, JsonSerializable {
           * convert the file values into StoredFile objects
           * */
          if(self::$from_database){
+             $kwargs = $this->format_data($kwargs);
+
              $kwargs = $this->convert_file_fields($kwargs);
          }
 
@@ -123,7 +125,8 @@ abstract class Model implements ITableSchema, IModel, JsonSerializable {
      }
 
      public function initialize_model_data(array $data, bool $return = true){
-     	 Assert::isNonEmptyMap($data, "The data provided is not properly defined!");
+     	 
+         Assert::isNonEmptyMap($data, "The data provided is not properly defined!");
 
          //convert columns to fields
      	 $data = $this->format_data($data);
@@ -638,7 +641,9 @@ abstract class Model implements ITableSchema, IModel, JsonSerializable {
       * 
       * */
      private function format_data(array $data, string $keytype = 'fields'){
-     	 $formatted_values = [];
+     	 
+         $formatted_values = [];
+
  	     $db_columns = $this->table->get_field_column_refs();
  	     $db_columns_flip = array_flip($db_columns);
 	 	 foreach($data as $k => $v){
@@ -1109,6 +1114,31 @@ abstract class Model implements ITableSchema, IModel, JsonSerializable {
 
      public static function get_fk_field_names(){
          return self::get_model_setup()->get_fk_field_names();
+     }
+
+     public static function get_field_column_name(string $field) : string {
+
+         $model = get_called_class();
+
+         $columns = self::get_model_setup()->get_field_column_refs();
+
+         if(!isset($columns[$field])){
+             throw new InvalidArgumentException("The field name provided [{$field}] doesn't exist on the model [{$model}]");
+         }
+
+         return $columns[$field];
+     }
+
+     public static function get_column_field_name(string $column) : string {
+         $model = get_called_class();
+
+         $fields = array_flip(self::get_model_setup()->get_field_column_refs());
+
+         if(!isset($fields[$column])){
+             throw new InvalidArgumentException("The column name provided [{$column}] doesn't exist on the model [{$model}]");
+         }
+
+         return $fields[$column];
      }
 
      public static function get_presenters(?string $name = null) : ? array {

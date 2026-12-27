@@ -29,6 +29,9 @@ class EagerLoader {
         array $includes_tuning, SelectBuilder $sbuilder, RelationStack $relation_stack){
         
          $loader = new RelationLoader($sbuilder);
+
+         $parents_type = $parents->get_type();
+
          foreach($relations as $index => $relation){
              $model_class = $relation->get_related_model();
              $model_collection_class = $model_class::collection_class();
@@ -57,10 +60,11 @@ class EagerLoader {
              //atach to parents
              if($include_data && $include_data['mapped']){
                  foreach($parents as $p){
-
+                    
                      $assign_to = $include_data['assign_to'];
                      $local_key = $include_data['local_key'];
-                     $local_key_value = $p->$local_key;
+                     $local_field = $parents_type::get_column_field_name($local_key);
+                     $local_key_value = $p->$local_field;
 
                      if($local_key_value){
                          if($include_data['multiple']){

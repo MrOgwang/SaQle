@@ -37,8 +37,13 @@ const toast = {
 
          container.appendChild(element);
 
+         container.showPopover();
+
          if(duration > 0){
-             setTimeout(() => element.remove(), duration);
+             setTimeout(() => {
+                 element.remove();
+                 container.hidePopover();
+             }, duration);
          }
 
          return element;

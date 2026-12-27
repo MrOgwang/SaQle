@@ -26,7 +26,8 @@ final class WatchConfig {
              'storage',
              'Logs',
              'logs',
-             'vendor'
+             'vendor',
+             'Public'
          ],
          public readonly array $ignored_paths = [
              'Src/Components/Published'

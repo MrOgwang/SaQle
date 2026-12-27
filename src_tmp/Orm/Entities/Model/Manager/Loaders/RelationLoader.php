@@ -46,16 +46,12 @@ final class RelationLoader {
      }
 
      private function extract_ids(iterable $items, string $key): array {
-         $ids = [];
 
-         foreach($items as $item){
-             $item_value = $item->$key ?? null;
-             if($item_value){
-                 $ids[] = $item_value;
-             }
-         }
+         $model_class = $items->get_type();
 
-         return array_values(array_unique($ids));
+         $field_name = $model_class::get_column_field_name($key);
+
+         return $items->pluck_unique($field_name);
      }
 
      public function load(string $connection, array | ModelCollection $parents, RelationField $relation, mixed $nested, mixed $tuning, RelationStack $relation_stack){

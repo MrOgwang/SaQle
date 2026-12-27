@@ -18,4 +18,8 @@ abstract class TypedCollection extends ICollection{
         Assert::isInstanceOf($element, $this->type());
         parent::add($element);
     }
+
+    public function get_type() : string {
+         return $this->type();
+    }
 }

@@ -1,499 +1,1213 @@
 <?php
 
+declare(strict_types=1);
+
 namespace SaQle\Commons;
+
+use DateTimeImmutable;
+use DateTimeInterface;
+use DateTimeZone;
+use DateInterval;
+use DatePeriod;
+use InvalidArgumentException;
+use Throwable;
 
 final class Date {
 
-	 public static function current_date(){
-		 date_default_timezone_set(config('app.timezone'));
-         $current_date_time = new \DateTime();
-         $current_date = date(config('app.system.date_format'), $current_date_time->getTimestamp());
-         return $current_date;
-	 }
+     private const DEFAULT_FORMAT = 'Y-m-d';
+     private const DEFAULT_TIME_FORMAT = 'h:i:s a';
+     private const DATETIME_FORMAT = 'Y-m-d H:i:s';
 
-	 public static function current_time(){
-         date_default_timezone_set(config('app.timezone'));
-         $current_date_time =  new \DateTime();
-         $current_time = date('h:i:s a', $current_date_time->getTimestamp());
-         return $current_time;
-	 }
+     private function __construct() {}
 
-	 private static function get_separator(){
-	 	return match(config('app.system.date_format')){
-	 		'Y-m-d', 'Y-d-m', 'd-Y-m', 'd-m-Y', 'm-d-Y', 'm-Y-d' => '-',
-	 		'Y/m/d', 'Y/d/m', 'd/Y/m', 'd/m/Y', 'm/d/Y', 'm/Y/d' => '/'
-	 	};
-	 }
+    /**
+     * Get the application's timezone.
+     */
+    public static function timezone(): DateTimeZone {
 
-	 private static function get_d_value($name, $current_date = null){
-	 	$current_date      = $current_date ?? self::current_date();
-	 	$date_parts        = explode(self::get_separator(), $current_date);
-	 	$date_format_parts = explode(self::get_separator(), config('app.system.date_format'));
-	 	$index             = array_search($name, $date_format_parts);
-	 	return $date_parts[$index];
-	 }
+        $timezone = config('app.timezone') ?: 'UTC';
 
-	 public static function current_day($date = null){
-	 	return self::get_d_value(name: 'd', current_date: $date);
-	 }
+        try {
+            return new DateTimeZone($timezone);
+        } catch (Throwable $e) {
+            throw new InvalidArgumentException(
+                "Invalid application timezone: {$timezone}",
+                previous: $e
+            );
+        }
+    }
 
-	 public static function current_month($date = null){
-		 return self::get_d_value(name: 'm', current_date: $date);
-	 }
+    /**
+     * Get the application's configured date format.
+     */
+    public static function date_format(): string {
+        return config('app.system.date_format') ?: self::DEFAULT_FORMAT;
+    }
 
-	 public static function current_year($date = null){
-	 	 return self::get_d_value(name: 'Y', current_date: $date);
-	 }
+    /**
+     * Get the current date/time as an immutable object.
+     *
+     * Accepts:
+     * - null: current date/time
+     * - string: date string
+     * - integer: Unix timestamp
+     * - DateTimeInterface: existing date object
+     */
+    public static function parse(
+        DateTimeInterface|string|int|null $date = null,
+        ?string $format = null,
+        ?string $timezone = null
+    ): DateTimeImmutable {
 
-	 public static function current_hour($time = null){
-		 $current_time = $time ?? self::current_time();
-		 return explode(":", $current_time)[0];
-	 }
+        $tz = $timezone
+            ? new DateTimeZone($timezone)
+            : self::timezone();
 
-	 public static function current_mins($time = null){
-		 $current_time = $time ?? self::current_time();
-		 return explode(":", $current_time)[1];
-	 }
+        if ($date instanceof DateTimeInterface) {
+            return DateTimeImmutable::createFromInterface($date)
+                ->setTimezone($tz);
+        }
 
-	 public static function current_secends($time = null){
-		 $current_time = $time ?? self::current_time();
-		 return explode(":", $current_time)[2];
-	 }
+        if (is_int($date)) {
+            return (new DateTimeImmutable('@' . $date))
+                ->setTimezone($tz);
+        }
 
-	 public static function convert_date_2_format(string $date, string $format, string $nformat = ""){
-	 	 $nformat = $nformat ? $nformat : config('app.system.date_format');
-         $res = date_create_from_format($format, $date);
-         return date_format($res, $nformat);
-     }
+        if ($date === null || $date === '') {
+            return new DateTimeImmutable('now', $tz);
+        }
 
-	 public static function format_date($date = null, $format = null){
-	     date_default_timezone_set(config('app.timezone'));
-		 $format = $format ?? config('app.date_added_format');
-		 if(is_null($date))
-			 return date($format, time());
-		 $timestamp = is_string($date) ? mktime(0, 0 , 0, self::current_month($date), self::current_day($date), self::current_year($date)) : $date;
-		 return date($format, $timestamp);
-	 }
+        if ($format !== null) {
 
-     public static function time_diff($time_one, $time_two){
-         date_default_timezone_set(config('app.timezone'));
-		 $first = new \DateTime("@".$time_one);
-		 $first->setTimezone(new \DateTimeZone(config('app.timezone')));
-		 $second = new \DateTime("@".$time_two);
-		 $second->setTimezone(new \DateTimeZone(config('app.timezone')));
-		 
-		 $diff = $second->diff($first);
-		 $weeks = floor($diff->format('%a') / 7);
-		 $days = floor($diff->format('%a') % 7);
-		 $hours = floor($diff->format('%h'));
-		 $minutes = floor($diff->format('%i'));
-		 $seconds = floor($diff->format('%s'));
+            $result = DateTimeImmutable::createFromFormat(
+                '!' . $format,
+                $date,
+                $tz
+            );
 
-		 $week = new \stdClass();
-		 $week->label = "week";
-		 if($weeks > 1) $week->label = "weeks";
-		 $week->count = $weeks;
+            $errors = DateTimeImmutable::getLastErrors();
 
-		 $day = new \stdClass();
-		 $day->label = "day";
-		 if($days > 1) $day->label = "days";
-		 $day->count = $days;
+            if (
+                $result === false ||
+                ($errors !== false && (
+                    $errors['warning_count'] > 0 ||
+                    $errors['error_count'] > 0
+                ))
+            ) {
+                throw new InvalidArgumentException(
+                    "Invalid date '{$date}' for format '{$format}'."
+                );
+            }
 
-		 $hour = new \stdClass();
-		 $hour->label = "hour";
-		 if($hours > 1) $hour->label = "hours";
-		 $hour->count = $hours;
+            return $result;
+        }
 
-		 $min = new \stdClass();
-		 $min->label = "minute";
-		 if($minutes > 1) $min->label = "minutes";
-		 $min->count = $minutes;
+        try {
+            return new DateTimeImmutable($date, $tz);
+        } catch (Throwable $e) {
+            throw new InvalidArgumentException(
+                "Unable to parse date: {$date}",
+                previous: $e
+            );
+        }
+    }
 
-		 $sec = new \stdClass();
-		 $sec->label = "second";
-		 if($seconds > 1) $sec->label = "seconds";
-		 $sec->count = $seconds;
+    /**
+     * Get the current date/time.
+     */
+    public static function now(): DateTimeImmutable {
+        return new DateTimeImmutable('now', self::timezone());
+    }
 
-		 $time_parts = array($week, $day, $hour, $min, $sec);
-		 $clean_parts = array();
-		 foreach($time_parts as $part){
-			 if($part->count > 0) array_push($clean_parts, $part);
-		 }
-		 return $clean_parts;
-     }
+    /**
+     * Get today's date at midnight.
+     */
+    public static function today(): DateTimeImmutable {
+        return self::now()->setTime(0, 0, 0);
+    }
 
-	 static public function get_yesterday($ctime){
-		 $current_date = self::current_date($ctime);
-         $current_date_array = explode("-", $current_date);
-         $current_year = $current_date_array[0];
-         $current_month = $current_date_array[1];
-         $current_day = $current_date_array[2];	
-         $yesterday_day = $current_day - 1;
-         if($yesterday_day != 0){
-			$yesterday_date = $current_year ."-" .$current_month ."-" .$yesterday_day;
-		 }else{
-		     //if the difference between today and yesterday is zero, then yesterday must have been the prevoius month:
-		     $yesterday_month = $current_month - 1;
-		     if($yesterday_month != 0){
-			     //get the number of days for that previous month:
-		         $ts = mktime(0, 0, 0, $yesterday_month, 1, $current_year);
-	             $number_of_days = date("t", $ts);
-		         //assign yesterdayDay to the last day of this month:
-		         $yesterday_day = $number_of_days;  
-			     $yesterday_date = $current_year ."-" .$yesterday_month ."-" .$yesterday_day;
-		     }else{
-			     //if yesterday_month is zero, then yesterday must have been the prevoius year:
-			     $yesterday_year = $current_year - 1;
-			     $yesterday_month = 12;
-			     $yesterday_day = 31;
-			     $yesterday_date = $yesterday_year ."-" .$yesterday_month ."-" .$yesterday_day;
-		     }
-		 }	
-         return $yesterdayDate;		
-	 }
+    /**
+     * Get tomorrow.
+     */
+    public static function tomorrow(): DateTimeImmutable {
+        return self::today()->modify('+1 day');
+    }
 
-	 static public function time_diff_string($time_parts){
-		 $diff_string = "";
-		 if(count($time_parts) > 0){
-			 for($i = 0; $i < count($time_parts); $i++){
-				 $diff_string .= $time_parts[$i]->count ." ".$time_parts[$i]->label;
-				 if($i == count($time_parts) - 2) $diff_string .= " and ";
-				 if($i != count($time_parts) - 2 && $i != count($time_parts) - 1) $diff_string .= ", ";
-			 }
-		 }else{
-			$diff_string = "Just now.";
-		 }
-		 return  $diff_string;
-	 }
+    /**
+     * Get yesterday.
+     */
+    public static function yesterday(): DateTimeImmutable {
+        return self::today()->modify('-1 day');
+    }
 
-	 static public function time_to_24($time){ //time here is in the format hh:mm:ss am/pm
-		 return date("H:i:s", strtotime($time));
-	 }
+    /**
+     * Current date as a formatted string.
+     */
+    public static function current_date(
+        ?string $format = null
+    ): string {
+        return self::now()->format($format ?? self::date_format());
+    }
 
-	 static public function to_timestamp($string_date = "", $string_time = ""){
-		 if(!$string_date && !$string_time) return time();
-		 if($string_date && !$string_time) $string_time = self::current_time();
-		 if(!$string_date && $string_time) $string_date = self::current_date();
-		 $string_time = self::time_to_24($string_time);
-		 return mktime(
-			 (int)self::current_hour($string_time),
-			 (int)self::current_mins($string_time),
-			 (int)self::current_secends($string_time),
-			 (int)self::current_month($string_date),
-			 (int)self::current_day($string_date),
-			 (int)self::current_year($string_date)
-		 );
-	 }
+    /**
+     * Current time as a formatted string.
+     */
+    public static function current_time(
+        ?string $format = null
+    ): string {
+        return self::now()->format($format ?? self::DEFAULT_TIME_FORMAT);
+    }
 
-	 /*
-	     - this function constructs a date picker calendar widget.
-		 @param string $current_date: the current date, either as set by the user or server current date.
-		     the current date must in the format dd-mm-yyyy.
-		 
-	 */
-	 static public function calendar_widget($current_date = null){
-		 $current_date = (!is_null($current_date)) ? $current_date : self::current_date();
-		 $current_date_parts = explode("-", $current_date);
-		 $year = $current_date_parts[2];
-		 $month = $current_date_parts[1];
-		 $day = $current_date_parts[0];
-	     $timestamp = mktime(0, 0, 0, $month, $day, $year);
-	     $number_of_days = date("t", $timestamp);
-	     $month_name = date("F", $timestamp);
-	     $year_name = date("o", $timestamp);
-	     $days_array = ["", "", "", "", "", "", "",
-	                         "", "", "", "", "", "", "",
-				             "", "", "", "", "", "", "",
-				             "", "", "", "", "", "", "",
-				             "", "", "", "", "", "", ""];
-	  
-	     $first_day_of_month_code = 0;
-	     for($day_index = 1; $day_index <= $number_of_days; $day_index++){
-		     $day_timestamp = mktime(0, 0, 0, $month, $day_index, $year);
-		     if($day_index === 1){
-			     $first_day_of_month_code = date("w", $day_timestamp);
-		         $diff = 6 - $first_day_of_month_code; 
-		     }
-		     $current_week = 0;
-		     $accumilated_days = 0;
-		     $day_of_week_code = 0;
-		     if(($day_index >= 1) && ($day_index <= $diff + 1)){
-			     $v= $diff + 1;
-		         $current_week = 0;
-			     $accumilated_days = 0;
-			     $day_of_week_code = date("w", $day_timestamp);
-		     }
-		     if(($day_index > $diff + 1) && ($day_index <= $diff + 1 + 7)){
-		         $current_week = 1;
-			     $accumilated_days = 6;
-			     $day_of_week_code = date("w", $day_timestamp);
-		     }
-		     if(($day_index > $diff + 1 + 7) && ($day_index <= $diff + 1 + 7 + 7)){
-		         $current_week = 2;
-			     $accumilated_days = 12;
-			     $day_of_week_code = date("w", $day_timestamp);
-		     }
-		     if(($day_index > $diff + 1 + 7 + 7) && ($day_index <= $diff + 1 + 7 + 7 + 7)){
-		         $current_week = 3;
-			     $accumilated_days = 18;
-			     $day_of_week_code = date("w", $day_timestamp);
-		     }
-		     if($day_index > $diff + 1 + 7 + 7 + 7){
-		         $current_week = 4;
-			     $accumilated_days = 24;
-			     $day_of_week_code = date("w", $day_timestamp);
-		     }
-		     //get appropriate index for day of the month.
-		     $month_day_index = $current_week + $accumilated_days + $day_of_week_code;
-		     if($days_array[$month_day_index] == ""){
-			     $days_array[$month_day_index] = $day_index; 
-		     }else{
-			     $days_array[$day_of_week_code] = $day_index;
-		     }
-	     }
-		 $previous_month = ((int)$month > 1) ? (int)$month - 1 : 1;
-		 $next_month = ((int)$month < 12) ? (int)$month + 1 : 12;
-		 $years_to_cover = self::get_years();
-		 $date_picker = "
-	     <div class='calendar'>
-			 <div class='calendarmonths'>
-			     <div class='monthsnav'>
-				     <a href='#' data-premonth='$previous_month' class='premonth'><span class='fa fa-chevron-left'></span></a>
-				     <div class='currentmonth'>
-					     $month_name $year_name
-				     </div>
-					 <a href='#' data-nextmonth='$next_month' class='nextmonth'><span class='fa fa-chevron-right'></span></a>
-				 </div>
-				 <div class='years'>
-				     <select class='calendar_widget_years'>
-					     $years_to_cover
-					 </select>
-				 </div>
-			 </div>
-			 <div class='calendarweeks'>
-				 <div>Su</div>
-				 <div>Mo</div>
-				 <div>Tu</div>
-				 <div>We</div>
-				 <div>Th</div>
-				 <div>Fr</div>
-				 <div>Sa</div>
-			 </div>
-			 <div class='celendardays'>
-	             <div class='calendardayrow'>
-		 ";
-	     $d = (int)self::current_day($current_date);
-		 $week_days_count = 0;
-	     for($y = 0; $y < count($days_array); $y++){
-			 $today_highlight = ($days_array[$y] === $d) ? "calendardaycoltoday" : "";
-			 $calendarday_column_value = ($days_array[$y] != "") ? $days_array[$y] : "";
-			 $calendar_day_class = ($days_array[$y] != "") ? "calendardaycol" : "calendardaycolempty";
-		     $current_date = ($days_array[$y] != "") ? self::pre_pend_leading_zeros($days_array[$y], 2) ."-".$month."-".$year: "";
-			 if(($week_days_count >= 0) && ($week_days_count <= 6)){
-			     $date_picker .= "<div class='$calendar_day_class $today_highlight' data-date='$current_date'>$calendarday_column_value</div>";
-				 $date_picker .= ($y == count($days_array) - 1) ? "</div>" : ""; //if this is the last day, close the previous row of days.
-		     }else{
-				 $week_days_count = 0; //re-initialise the week_days_count, because we are starting another week.
-				 $date_picker .= "</div><div class='calendardayrow'><div class='$calendar_day_class $today_highlight' data-date='$current_date'>$calendarday_column_value</div>"; //close the previous row of days, start a new row and add this day.
-				 $date_picker .= ($y == count($days_array) - 1) ? "</div>" : "";
-		     }
-		     $week_days_count += 1;
-	     }
-	     $date_picker .= "
-		     </div>
-		 </div>";
-	     return $date_picker;
-     }
+    /**
+     * Current date and time as a formatted string.
+     */
+    public static function current_datetime(
+        ?string $format = null
+    ): string {
+        return self::now()->format($format ?? self::DATETIME_FORMAT);
+    }
 
-	 /*the following functions gets the number of years to be included after or before the current year
-	  depending on the current date set by the user or system.
-	  - @param string $current_date: the current date in the format dd-mm-yyyy.
-	  - @param integer $range: the number of years into the future or past from the current year. range defaults to 100 years if not provided.
-	  - @param boolean $include_future: whether to include years in the future. not advisable for constructing a date picker.
-	 */
-     static public function get_years($current_date = null, $range = 100, $include_future = false){
-		 $current_date = (!is_null($current_date)) ? $current_date : self::current_date();
-		 $current_date_parts = explode("-", $current_date);
-		 $current_year = (int)$current_date_parts[2];
-		 $years = array($current_year);
-		 //get ten years before this year:
-		 for($y = 1; $y <= $range; $y++){
-		     $last_year = $current_year - $y;
-		     array_push($years, $last_year);
-		 }
-		 if($include_future == true){
-			 for($y = 1; $y <= $range; $y++){
-		         $next_year = $current_year + $y;
-		         array_push($years, $next_year);
-		     }
-		 }
-		 rsort($years, SORT_NUMERIC);
-		 $years_options = "";
-		 for($x = 0; $x < count($years); $x++){
-			 $selected = ($years[$x] == $current_year) ? "selected" : "";
-		     $years_options .= "<option value='$years[$x]' $selected>$years[$x]</option>";
-	     }
-		 return $years_options;
-	 }
+    /**
+     * Format any supported date input.
+     */
+    public static function format(
+        DateTimeInterface|string|int|null $date = null,
+        ?string $format = null
+    ): string {
 
-	 //this function gets the date for today depending on the current time set by the user:
-	 static function get_today($ctime){
-		 $today = "";
-		 if($ctime != null){
-			 $ctime_array = explode("-", $ctime);
-		     $cyear = $ctime_array[0];
-			 if(count($ctime_array) == 2){
-				 $cmonth = $ctime_array[1];
-				 $cday = 1;
-			 }elseif(count($ctime_array) == 3){
-				 $cmonth = $ctime_array[1];
-				 $cday = $ctime_array[2];
-			 }else{
-				 $cmonth = 1;
-				 $cday = 1;
-			 }
-			 $today = $cyear ."-" .$cmonth  ."-" .$cday;
-		 }else{
-	         $time_array = getdate(time());
-	         $year = $time_array['year'];
-	         $m = $time_array['mon'];
-	         $d = $time_array['mday'];
-		     $today = $year ."-" .$m  ."-" .$d;
-		 }
-		 return $today;
-	 }
+        return self::parse($date)->format(
+            $format ?? self::date_format()
+        );
+    }
 
-	 static public function current_date_details(){
-	     date_default_timezone_set(config('app.timezone'));
-		 $date_details = new \stdClass();
-		 $current_date = new \DateTime(); //get the current date and time.
-		 $date_details->day_of_month = date('d', $current_date->getTimestamp());
-		 $date_details->day_of_year = date('z', $current_date->getTimestamp());
-		 $date_details->day_of_week = date('w', $current_date->getTimestamp());
-		 $date_details->ordinal_suffix = date('S', $current_date->getTimestamp());
-		 $date_details->abbr_weekday_name = date('D', $current_date->getTimestamp());
-		 $date_details->full_weekday_name = date('l', $current_date->getTimestamp());
-		 $date_details->week_number = date('W', $current_date->getTimestamp());
-		 return $date_details;
-	 }
+    /**
+     * Compatibility wrapper for the old format_date().
+     */
+    public static function format_date(
+        DateTimeInterface|string|int|null $date = null,
+        ?string $format = null
+    ): string {
+        return self::format(
+            $date,
+            $format ?? config('app.date_added_format') ?? self::date_format()
+        );
+    }
 
-	 static public function express_datetime_relativetonow($string_date, $string_time){
-	     date_default_timezone_set(config('app.timezone'));
-		 $expressed_time = self::format_date($string_date) ." ".$string_time;
-		 $current_datetimestamp = time();
-		 $entered_datetimestamp = $this->to_timestamp($string_date, $string_time);
-		 if(date("Y", $current_datetimestamp) == date("Y", $entered_datetimestamp)){
-			 if(date("n", $current_datetimestamp) == date("n", $entered_datetimestamp)){
-				 if(date("W", $current_datetimestamp) == date("W", $entered_datetimestamp)){
-					 if(date("d", $current_datetimestamp) == date("d", $entered_datetimestamp)){
-						 if(date("h", $current_datetimestamp) == date("h", $entered_datetimestamp)){
-							 $expressed_time = "Now";
-						 }else{
-							 $current_hour = (int)date("n", $current_datetimestamp);
-							 $entered_hour = (int)date("n", $entered_datetimestamp);
-							 if( $current_hour > $entered_hour && $current_hour - $entered_hour == 1) $expressed_time = "An hour ago";
-							 if( $entered_hour > $current_hour && $entered_hour - $current_hour == 1) $expressed_time = "An hour from now";
-							 if( $entered_hour != $current_hour && abs($entered_hour - $current_hour) > 1) $expressed_time = "Today " .date("h:m:s a", $entered_datetimestamp);
-						 }
-					 }else{
-						 $current_day = (int)date("n", $current_datetimestamp);
-						 $entered_day = (int)date("n", $entered_datetimestamp);
-						 if( $current_day > $entered_day && $current_day - $entered_day == 1) $expressed_time = "Yesterday ".date("h:m:s a", $entered_datetimestamp);
-						 if( $entered_day > $current_day && $entered_day - $current_day == 1) $expressed_time = "Tomorrow ".date("h:m:s a", $entered_datetimestamp);
-						 if( $entered_day != $current_day && abs($entered_day - $current_day) > 1) $expressed_time = "This week " .date("l h:m:s a", $entered_datetimestamp);
-					 }
-				 }else{
-					 $current_week = (int)date("n", $current_datetimestamp);
-					 $entered_week = (int)date("n", $entered_datetimestamp);
-					 if( $current_week > $entered_week && $current_week - $entered_week == 1) $expressed_time = "Last week ".date("l h:m:s a", $entered_datetimestamp);
-					 if( $entered_week > $current_week && $entered_week - $current_week == 1) $expressed_time = "Next week ".date("l h:m:s a", $entered_datetimestamp);
-					 if( $entered_week != $current_week && abs($entered_week - $current_week) > 1) $expressed_time = date("l jS h:m:s a", $entered_datetimestamp);
-				 }
-			 }else{
-				 $current_month = (int)date("n", $current_datetimestamp);
-				 $entered_month = (int)date("n", $entered_datetimestamp);
-				 if( $current_month > $entered_month && $current_month - $entered_month == 1) $expressed_time = "Last month ".date("jS h:m:s a", $entered_datetimestamp);
-				 if( $entered_month > $current_month && $entered_month - $current_month == 1) $expressed_time = "Next month ".date("jS h:m:s a", $entered_datetimestamp);
-				 if( $entered_month != $current_month && abs($entered_month - $current_month) > 1) $expressed_time = date("F jS h:m:s a", $entered_datetimestamp);
-			 }
-		 }else{
-			 $current_year = (int)date("Y", $current_datetimestamp);
-			 $entered_year = (int)date("Y", $entered_datetimestamp);
-			 if( $current_year > $entered_year && $current_year - $entered_year == 1) $expressed_time = "Last year ".date("F jS h:m:s a", $entered_datetimestamp);
-			 if( $entered_year > $current_year && $entered_year - $current_year == 1) $expressed_time = "Next year ".date("F jS h:m:s a", $entered_datetimestamp);
-			 if( $entered_year != $current_year && abs($entered_year - $current_year) > 1) $expressed_time = $this->format_date($string_date) ." ".$string_time;
-		 }
-         return $expressed_time;
-	 }
+    /**
+     * Convert a date from one format to another.
+     */
+    public static function convert_date_2_format(
+        string $date,
+        string $format,
+        string $new_format = ''
+    ): string {
 
-	 public function get_date_for_today($day_number, $year){
-		 $jan_stops = 31;
-		 $feb_stops = ( $this->is_leap($year) ) ? 60 : 59;
-		 $mar_stops = ( $this->is_leap($year) ) ? 91 : 90;
-		 $apr_stops = ( $this->is_leap($year) ) ? 121 : 120;
-		 $may_stops = ( $this->is_leap($year) ) ? 152 : 151;
-		 $jun_stops = ( $this->is_leap($year) ) ? 182 : 181;
-		 $jul_stops = ( $this->is_leap($year) ) ? 213 : 212;
-		 $aug_stops = ( $this->is_leap($year) ) ? 244 : 243;
-		 $sep_stops = ( $this->is_leap($year) ) ? 274 : 273;
-		 $oct_stops = ( $this->is_leap($year) ) ? 305 : 304;
-		 $nov_stops = ( $this->is_leap($year) ) ? 335 : 334;
-		 $dec_stops = ( $this->is_leap($year) ) ? 366 : 365;
-		 $feb_days = ( $this->is_leap($year) ) ? 29 : 28;
-		 $day_stops = array($jan_stops, $feb_stops, $mar_stops, $apr_stops, $may_stops, $jun_stops, $jul_stops, $aug_stops, $sep_stops, $oct_stops, $nov_stops, $dec_stops);
-		 $month_days = [31, $feb_days, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-		 $ds_index = 0;
-		 $month = 0;
-		 for($ds_index = 0; $ds_index < count($day_stops); $ds_index++){
-			 if($day_stops[$ds_index] > $day_number){
-				 if($ds_index != 0){
-					 if($day_number > $day_stops[$ds_index - 1]){
-					     $month = $ds_index;
-				     }
-				     if($day_number == $day_stops[$ds_index - 1]){
-					     $month = $ds_index - 1;
-				     }
-					 break;
-				 }
-			 }else if($day_stops[$ds_index] == $day_number){
-				 $month = $ds_index;
-				 break;
-			 }
-		 }
-		 $day = $month_days[$month] - ($day_stops[$month] - $day_number);
-		 $return_val = new \stdClass();
-		 $return_val->year = $year;
-		 $return_val->month = $month;
-		 $return_val->day = $day;
-		 return $return_val;
-     }
+        return self::parse($date, $format)->format(
+            $new_format ?: self::date_format()
+        );
+    }
 
-	 public function is_leap($year){
-		 return ( $year % 4 == 0 ) ? true : false;
-	 }
+    /**
+     * Format date and time together.
+     */
+    public static function format_datetime(
+        DateTimeInterface|string|int|null $date = null,
+        ?string $format = null
+    ): string {
 
-     public function get_weeks_in_year($year){
-		 $days_in_year = ($this->is_leap($year)) ? 366 : 365;
-		 $weeks = array();
-		 $week_counter = 0;
-		 for($day_of_year = 1; $day_of_year <= $days_in_year; $day_of_year++){
-			 $current_date_parts = $this->get_date_for_today($day_of_year, $year);
-			 $current_datestamp = mktime(0, 0, 0, $current_date_parts->month + 1, $current_date_parts->day, $current_date_parts->year);
-			 $clean_date = $current_date_parts->day ."-" .($current_date_parts->month + 1)."-".$current_date_parts->year;
-			 $current_week_day = date("N", $current_datestamp);
-			 if($day_of_year == 1 || $current_week_day == 1){
-				 $week_counter += 1;
-				 $w = new \stdClass();
-				 $w->week_number = $week_counter;
-				 $w->week_name = "Week ".$week_counter;
-				 $w->week_start_date = $clean_date;
-				 $w->week_end_date = "";
-				 array_push($weeks, $w);
-			 }elseif($current_week_day == 7){
-				 $weeks[ count($weeks) - 1]->week_end_date = $clean_date;
-			 }
-		 }
-	     return $weeks;
-	 }
-	 
+        return self::format($date, $format ?? self::DATETIME_FORMAT);
+    }
+
+    /**
+     * Get a Unix timestamp.
+     */
+    public static function timestamp(
+        DateTimeInterface|string|int|null $date = null
+    ): int {
+        return self::parse($date)->getTimestamp();
+    }
+
+    /**
+     * Convert a date/time to a Unix timestamp.
+     *
+     * Date and time are interpreted in the application timezone.
+     */
+    public static function to_timestamp(
+        ?string $string_date = null,
+        ?string $string_time = null
+    ): int {
+
+        if (!$string_date && !$string_time) {
+            return self::timestamp();
+        }
+
+        $date = $string_date ?: self::current_date('Y-m-d');
+        $time = $string_time ?: '00:00:00';
+
+        return self::parse(
+            $date . ' ' . $time
+        )->getTimestamp();
+    }
+
+    /**
+     * Convert Unix timestamp to a formatted date.
+     */
+    public static function from_timestamp(
+        int $timestamp,
+        ?string $format = null
+    ): string {
+        return self::format($timestamp, $format);
+    }
+
+    /**
+     * Convert a time from 12-hour to 24-hour format.
+     */
+    public static function time_to_24(
+        string $time,
+        string $input_format = 'h:i:s a'
+    ): string {
+
+        return self::parse($time, $input_format)->format('H:i:s');
+    }
+
+    /**
+     * Convert a time from 24-hour to 12-hour format.
+     */
+    public static function time_to_12(
+        string $time,
+        string $input_format = 'H:i:s'
+    ): string {
+
+        return self::parse($time, $input_format)->format('h:i:s a');
+    }
+
+    /**
+     * Extract date components.
+     */
+    public static function components(
+        DateTimeInterface|string|int|null $date = null
+    ): array {
+
+        $date = self::parse($date);
+
+        return [
+            'year'         => (int) $date->format('Y'),
+            'month'        => (int) $date->format('m'),
+            'day'          => (int) $date->format('d'),
+            'hour'         => (int) $date->format('H'),
+            'minute'       => (int) $date->format('i'),
+            'second'       => (int) $date->format('s'),
+            'day_of_week'  => (int) $date->format('w'),
+            'iso_weekday'  => (int) $date->format('N'),
+            'day_of_year'  => (int) $date->format('z') + 1,
+            'week_of_year' => (int) $date->format('W'),
+            'days_in_month'=> (int) $date->format('t'),
+            'quarter'      => (int) ceil((int) $date->format('n') / 3),
+            'timezone'     => $date->getTimezone()->getName(),
+            'timestamp'    => $date->getTimestamp(),
+        ];
+    }
+
+    /**
+     * Individual date components.
+     */
+    public static function current_day(
+        DateTimeInterface|string|int|null $date = null
+    ): string {
+        return self::format($date, 'd');
+    }
+
+    public static function current_month(
+        DateTimeInterface|string|int|null $date = null
+    ): string {
+        return self::format($date, 'm');
+    }
+
+    public static function current_year(
+        DateTimeInterface|string|int|null $date = null
+    ): string {
+        return self::format($date, 'Y');
+    }
+
+    public static function current_hour(
+        DateTimeInterface|string|int|null $date = null
+    ): string {
+        return self::format($date, 'h');
+    }
+
+    public static function current_mins(
+        DateTimeInterface|string|int|null $date = null
+    ): string {
+        return self::format($date, 'i');
+    }
+
+    public static function current_seconds(
+        DateTimeInterface|string|int|null $date = null
+    ): string {
+        return self::format($date, 's');
+    }
+
+    public static function day_name(
+        DateTimeInterface|string|int|null $date = null,
+        bool $short = false
+    ): string {
+        return self::format($date, $short ? 'D' : 'l');
+    }
+
+    public static function month_name(
+        DateTimeInterface|string|int|null $date = null,
+        bool $short = false
+    ): string {
+        return self::format($date, $short ? 'M' : 'F');
+    }
+
+    public static function ordinal_suffix(
+        DateTimeInterface|string|int|null $date = null
+    ): string {
+        return self::format($date, 'S');
+    }
+
+    /**
+     * Date arithmetic.
+     */
+    public static function add_days(
+        DateTimeInterface|string|int $date,
+        int $days
+    ): DateTimeImmutable {
+        return self::parse($date)->modify(
+            ($days >= 0 ? '+' : '') . $days . ' days'
+        );
+    }
+
+    public static function subtract_days(
+        DateTimeInterface|string|int $date,
+        int $days
+    ): DateTimeImmutable {
+        return self::add_days($date, -$days);
+    }
+
+    public static function add_weeks(
+        DateTimeInterface|string|int $date,
+        int $weeks
+    ): DateTimeImmutable {
+        return self::parse($date)->modify(
+            ($weeks >= 0 ? '+' : '') . $weeks . ' weeks'
+        );
+    }
+
+    public static function add_months(
+        DateTimeInterface|string|int $date,
+        int $months
+    ): DateTimeImmutable {
+        return self::parse($date)->modify(
+            ($months >= 0 ? '+' : '') . $months . ' months'
+        );
+    }
+
+    public static function add_years(
+        DateTimeInterface|string|int $date,
+        int $years
+    ): DateTimeImmutable {
+        return self::parse($date)->modify(
+            ($years >= 0 ? '+' : '') . $years . ' years'
+        );
+    }
+
+    public static function add_hours(
+        DateTimeInterface|string|int $date,
+        int $hours
+    ): DateTimeImmutable {
+        return self::parse($date)->modify(
+            ($hours >= 0 ? '+' : '') . $hours . ' hours'
+        );
+    }
+
+    public static function add_minutes(
+        DateTimeInterface|string|int $date,
+        int $minutes
+    ): DateTimeImmutable {
+        return self::parse($date)->modify(
+            ($minutes >= 0 ? '+' : '') . $minutes . ' minutes'
+        );
+    }
+
+    public static function add_seconds(
+        DateTimeInterface|string|int $date,
+        int $seconds
+    ): DateTimeImmutable {
+        return self::parse($date)->modify(
+            ($seconds >= 0 ? '+' : '') . $seconds . ' seconds'
+        );
+    }
+
+    public static function add_interval(
+        DateTimeInterface|string|int $date,
+        DateInterval $interval
+    ): DateTimeImmutable {
+        return self::parse($date)->add($interval);
+    }
+
+    public static function subtract_interval(
+        DateTimeInterface|string|int $date,
+        DateInterval $interval
+    ): DateTimeImmutable {
+        return self::parse($date)->sub($interval);
+    }
+
+    /**
+     * Date boundaries.
+     */
+    public static function start_of_day(
+        DateTimeInterface|string|int $date
+    ): DateTimeImmutable {
+        return self::parse($date)->setTime(0, 0, 0);
+    }
+
+    public static function end_of_day(
+        DateTimeInterface|string|int $date
+    ): DateTimeImmutable {
+        return self::parse($date)->setTime(23, 59, 59, 999999);
+    }
+
+    public static function start_of_week(
+        DateTimeInterface|string|int $date,
+        int $week_starts_on = 1
+    ): DateTimeImmutable {
+
+        if ($week_starts_on < 0 || $week_starts_on > 6) {
+            throw new InvalidArgumentException(
+                'Week start must be between 0 (Sunday) and 6 (Saturday).'
+            );
+        }
+
+        $date = self::start_of_day($date);
+        $current = (int) $date->format('w');
+        $days_back = ($current - $week_starts_on + 7) % 7;
+
+        return $date->modify("-{$days_back} days");
+    }
+
+    public static function end_of_week(
+        DateTimeInterface|string|int $date,
+        int $week_starts_on = 1
+    ): DateTimeImmutable {
+
+        return self::start_of_week($date, $week_starts_on)
+            ->modify('+6 days')
+            ->setTime(23, 59, 59, 999999);
+    }
+
+    public static function start_of_month(
+        DateTimeInterface|string|int $date
+    ): DateTimeImmutable {
+        return self::parse($date)->modify('first day of this month')
+            ->setTime(0, 0, 0);
+    }
+
+    public static function end_of_month(
+        DateTimeInterface|string|int $date
+    ): DateTimeImmutable {
+        return self::parse($date)->modify('last day of this month')
+            ->setTime(23, 59, 59, 999999);
+    }
+
+    public static function start_of_year(
+        DateTimeInterface|string|int $date
+    ): DateTimeImmutable {
+        return self::parse($date)->setDate(
+            (int) self::format($date, 'Y'), 1, 1
+        )->setTime(0, 0, 0);
+    }
+
+    public static function end_of_year(
+        DateTimeInterface|string|int $date
+    ): DateTimeImmutable {
+        return self::parse($date)->setDate(
+            (int) self::format($date, 'Y'), 12, 31
+        )->setTime(23, 59, 59, 999999);
+    }
+
+    public static function start_of_quarter(
+        DateTimeInterface|string|int $date
+    ): DateTimeImmutable {
+
+        $date = self::parse($date);
+        $month = (int) $date->format('n');
+        $first_month = (int) (floor(($month - 1) / 3) * 3) + 1;
+
+        return $date->setDate(
+            (int) $date->format('Y'),
+            $first_month,
+            1
+        )->setTime(0, 0, 0);
+    }
+
+    public static function end_of_quarter(
+        DateTimeInterface|string|int $date
+    ): DateTimeImmutable {
+        return self::start_of_quarter($date)
+            ->modify('+3 months')
+            ->modify('-1 second')
+            ->setMicrosecond(999999);
+    }
+
+    /**
+     * Date comparisons.
+     */
+    public static function is_before(
+        DateTimeInterface|string|int $first,
+        DateTimeInterface|string|int $second
+    ): bool {
+        return self::timestamp($first) < self::timestamp($second);
+    }
+
+    public static function is_after(
+        DateTimeInterface|string|int $first,
+        DateTimeInterface|string|int $second
+    ): bool {
+        return self::timestamp($first) > self::timestamp($second);
+    }
+
+    public static function is_same(
+        DateTimeInterface|string|int $first,
+        DateTimeInterface|string|int $second
+    ): bool {
+        return self::timestamp($first) === self::timestamp($second);
+    }
+
+    public static function is_same_day(
+        DateTimeInterface|string|int $first,
+        DateTimeInterface|string|int $second
+    ): bool {
+        return self::format($first, 'Y-m-d') ===
+            self::format($second, 'Y-m-d');
+    }
+
+    public static function is_same_month(
+        DateTimeInterface|string|int $first,
+        DateTimeInterface|string|int $second
+    ): bool {
+        return self::format($first, 'Y-m') ===
+            self::format($second, 'Y-m');
+    }
+
+    public static function is_same_year(
+        DateTimeInterface|string|int $first,
+        DateTimeInterface|string|int $second
+    ): bool {
+        return self::format($first, 'Y') ===
+            self::format($second, 'Y');
+    }
+
+    public static function is_between(
+        DateTimeInterface|string|int $date,
+        DateTimeInterface|string|int $start,
+        DateTimeInterface|string|int $end,
+        bool $inclusive = true
+    ): bool {
+
+        $value = self::timestamp($date);
+        $from = self::timestamp($start);
+        $to = self::timestamp($end);
+
+        if ($from > $to) {
+            [$from, $to] = [$to, $from];
+        }
+
+        return $inclusive
+            ? $value >= $from && $value <= $to
+            : $value > $from && $value < $to;
+    }
+
+    public static function is_today(
+        DateTimeInterface|string|int $date
+    ): bool {
+        return self::is_same_day($date, self::now());
+    }
+
+    public static function is_yesterday(
+        DateTimeInterface|string|int $date
+    ): bool {
+        return self::is_same_day($date, self::yesterday());
+    }
+
+    public static function is_tomorrow(
+        DateTimeInterface|string|int $date
+    ): bool {
+        return self::is_same_day($date, self::tomorrow());
+    }
+
+    public static function is_weekend(
+        DateTimeInterface|string|int $date
+    ): bool {
+        return in_array(
+            (int) self::format($date, 'w'),
+            [0, 6],
+            true
+        );
+    }
+
+    public static function is_weekday(
+        DateTimeInterface|string|int $date
+    ): bool {
+        return !self::is_weekend($date);
+    }
+
+    public static function is_past(
+        DateTimeInterface|string|int $date
+    ): bool {
+        return self::is_before($date, self::now());
+    }
+
+    public static function is_future(
+        DateTimeInterface|string|int $date
+    ): bool {
+        return self::is_after($date, self::now());
+    }
+
+    public static function is_leap(int $year): bool {
+        return ((int) (new DateTimeImmutable(
+            "{$year}-01-01",
+            self::timezone()
+        ))->format('L')) === 1;
+    }
+
+    /**
+     * Date validation.
+     */
+    public static function is_valid(
+        string $date,
+        ?string $format = null
+    ): bool {
+        try {
+            self::parse(
+                $date,
+                $format ?? 'Y-m-d'
+            );
+            return true;
+        } catch (Throwable) {
+            return false;
+        }
+    }
+
+    public static function is_valid_time(
+        string $time,
+        string $format = 'H:i:s'
+    ): bool {
+        return self::is_valid($time, $format);
+    }
+
+    public static function days_in_month(
+        DateTimeInterface|string|int $date
+    ): int {
+        return (int) self::format($date, 't');
+    }
+
+    public static function days_in_year(
+        DateTimeInterface|string|int $date
+    ): int {
+        return (int) self::format($date, 'L') ? 366 : 365;
+    }
+
+    public static function weeks_in_year(int $year): int {
+        return (int) (new DateTimeImmutable(
+            "{$year}-12-28",
+            self::timezone()
+        ))->format('W');
+    }
+
+    /**
+     * Date differences.
+     */
+    public static function diff(
+        DateTimeInterface|string|int $first,
+        DateTimeInterface|string|int $second,
+        bool $absolute = false
+    ): DateInterval {
+
+        return self::parse($first)->diff(
+            self::parse($second),
+            $absolute
+        );
+    }
+
+    /**
+     * Absolute difference in seconds.
+     */
+    public static function diff_seconds(
+        DateTimeInterface|string|int $first,
+        DateTimeInterface|string|int $second
+    ): int {
+        return abs(
+            self::timestamp($first) - self::timestamp($second)
+        );
+    }
+
+    public static function diff_minutes(
+        DateTimeInterface|string|int $first,
+        DateTimeInterface|string|int $second
+    ): int {
+        return intdiv(self::diff_seconds($first, $second), 60);
+    }
+
+    public static function diff_hours(
+        DateTimeInterface|string|int $first,
+        DateTimeInterface|string|int $second
+    ): int {
+        return intdiv(self::diff_seconds($first, $second), 3600);
+    }
+
+    public static function diff_days(
+        DateTimeInterface|string|int $first,
+        DateTimeInterface|string|int $second
+    ): int {
+        return intdiv(self::diff_seconds($first, $second), 86400);
+    }
+
+    /**
+     * Human-readable difference.
+     *
+     * Returns non-zero units as an array.
+     */
+    public static function time_diff(
+        DateTimeInterface|string|int $first,
+        DateTimeInterface|string|int $second
+    ): array {
+
+        $seconds = self::diff_seconds($first, $second);
+
+        $units = [
+            'week'   => 604800,
+            'day'    => 86400,
+            'hour'   => 3600,
+            'minute' => 60,
+            'second' => 1,
+        ];
+
+        $parts = [];
+
+        foreach ($units as $unit => $value) {
+
+            $count = intdiv($seconds, $value);
+            $seconds %= $value;
+
+            if ($count > 0) {
+                $parts[] = [
+                    'label' => $unit . ($count === 1 ? '' : 's'),
+                    'count' => $count,
+                ];
+            }
+        }
+
+        return $parts;
+    }
+
+    public static function time_diff_string(
+        array $time_parts
+    ): string {
+
+        if (!$time_parts) {
+            return 'Just now.';
+        }
+
+        $parts = array_map(
+            fn($part) => $part['count'] . ' ' . $part['label'],
+            $time_parts
+        );
+
+        if (count($parts) === 1) {
+            return $parts[0];
+        }
+
+        $last = array_pop($parts);
+
+        return implode(', ', $parts) . ' and ' . $last;
+    }
+
+    /**
+     * Relative date expressions.
+     */
+    public static function relative(
+        DateTimeInterface|string|int $date,
+        ?DateTimeInterface $reference = null
+    ): string {
+
+        $date = self::parse($date);
+        $reference = $reference
+            ? self::parse($reference)
+            : self::now();
+
+        $seconds = $date->getTimestamp() -
+            $reference->getTimestamp();
+
+        $absolute = abs($seconds);
+
+        if ($absolute < 10) {
+            return 'Just now';
+        }
+
+        $units = [
+            31536000 => 'year',
+            2592000  => 'month',
+            604800   => 'week',
+            86400    => 'day',
+            3600     => 'hour',
+            60       => 'minute',
+        ];
+
+        foreach ($units as $size => $unit) {
+
+            if ($absolute >= $size) {
+
+                $count = (int) floor($absolute / $size);
+
+                $label = $count . ' ' . $unit .
+                    ($count === 1 ? '' : 's');
+
+                return $seconds < 0
+                    ? $label . ' ago'
+                    : 'In ' . $label;
+            }
+        }
+
+        return $seconds < 0 ? 'Just now' : 'In a moment';
+    }
+
+    /**
+     * Contextual date expression.
+     *
+     * Today 10:30 AM
+     * Yesterday 08:00 AM
+     * Tomorrow 02:00 PM
+     * Monday 10:30 AM
+     * December 27, 2026
+     */
+    public static function contextual(
+        DateTimeInterface|string|int $date,
+        ?DateTimeInterface $reference = null
+    ): string {
+
+        $date = self::parse($date);
+        $reference = $reference
+            ? self::parse($reference)
+            : self::now();
+
+        $time = $date->format('h:i A');
+
+        if (self::is_same_day($date, $reference)) {
+            return 'Today ' . $time;
+        }
+
+        if (self::is_same_day($date, $reference->modify('-1 day'))) {
+            return 'Yesterday ' . $time;
+        }
+
+        if (self::is_same_day($date, $reference->modify('+1 day'))) {
+            return 'Tomorrow ' . $time;
+        }
+
+        return $date->format('F j, Y');
+    }
+
+    /**
+     * Calculate age in years.
+     */
+    public static function age(
+        DateTimeInterface|string|int $birth_date,
+        DateTimeInterface|string|int|null $reference = null
+    ): int {
+
+        $birth = self::parse($birth_date);
+        $reference = self::parse($reference);
+
+        if ($birth > $reference) {
+            throw new InvalidArgumentException(
+                'Birth date cannot be in the future.'
+            );
+        }
+
+        return $birth->diff($reference)->y;
+    }
+
+    /**
+     * Timezone conversion.
+     */
+    public static function convert_timezone(
+        DateTimeInterface|string|int $date,
+        string $timezone,
+        ?string $format = null
+    ): string {
+
+        return self::parse($date)
+            ->setTimezone(new DateTimeZone($timezone))
+            ->format($format ?? self::DATETIME_FORMAT);
+    }
+
+    /**
+     * Generate dates between two dates.
+     */
+    public static function range(
+        DateTimeInterface|string|int $start,
+        DateTimeInterface|string|int $end,
+        string $interval = 'P1D',
+        bool $include_end = true
+    ): array {
+
+        $start = self::parse($start);
+        $end = self::parse($end);
+
+        if ($start > $end) {
+            throw new InvalidArgumentException(
+                'Start date must not be after end date.'
+            );
+        }
+
+        $period = new DatePeriod(
+            $start,
+            new DateInterval($interval),
+            $end,
+            DatePeriod::INCLUDE_END_DATE
+        );
+
+        $dates = [];
+
+        foreach ($period as $date) {
+            if (!$include_end && $date == $end) {
+                continue;
+            }
+
+            $dates[] = $date;
+        }
+
+        return $dates;
+    }
+
+    /**
+     * Get dates in a month.
+     */
+    public static function days_in_calendar_month(
+        int $year,
+        int $month
+    ): array {
+
+        if (!checkdate($month, 1, $year)) {
+            throw new InvalidArgumentException('Invalid year or month.');
+        }
+
+        $start = self::parse(
+            sprintf('%04d-%02d-01', $year, $month)
+        );
+
+        $end = $start->modify('last day of this month');
+
+        return self::range(
+            $start,
+            $end
+        );
+    }
+
+    /**
+     * Return a calendar grid for a month.
+     *
+     * Includes leading and trailing days from adjacent months.
+     * Week starts on Sunday by default.
+     *
+     * Returns arrays rather than HTML.
+     */
+    public static function calendar_widget(
+        DateTimeInterface|string|int|null $date = null,
+        int $week_starts_on = 0
+    ): array {
+
+        $date = self::parse($date);
+        $start = self::start_of_week(
+            self::start_of_month($date),
+            $week_starts_on
+        );
+
+        $end = self::end_of_week(
+            self::end_of_month($date),
+            $week_starts_on
+        );
+
+        $days = [];
+        $cursor = $start;
+
+        while ($cursor <= $end) {
+
+            $days[] = [
+                'date' => $cursor->format('Y-m-d'),
+                'day' => (int) $cursor->format('j'),
+                'month' => (int) $cursor->format('n'),
+                'year' => (int) $cursor->format('Y'),
+                'is_current_month' =>
+                    $cursor->format('Y-m') === $date->format('Y-m'),
+                'is_today' => self::is_today($cursor),
+                'is_weekend' => self::is_weekend($cursor),
+            ];
+
+            $cursor = $cursor->modify('+1 day');
+        }
+
+        return [
+            'year' => (int) $date->format('Y'),
+            'month' => (int) $date->format('n'),
+            'month_name' => $date->format('F'),
+            'previous_month' => $date->modify('first day of this month')
+                ->modify('-1 month'),
+            'next_month' => $date->modify('first day of this month')
+                ->modify('+1 month'),
+            'days' => $days,
+        ];
+    }
+
+    /**
+     * Get available years for a date picker.
+     */
+    public static function get_years(
+        DateTimeInterface|string|int|null $date = null,
+        int $range = 100,
+        bool $include_future = false
+    ): array {
+
+        if ($range < 0) {
+            throw new InvalidArgumentException(
+                'Year range cannot be negative.'
+            );
+        }
+
+        $year = (int) self::format($date, 'Y');
+
+        $years = range($year - $range, $year);
+
+        if ($include_future) {
+            $years = range($year - $range, $year + $range);
+        }
+
+        return array_reverse($years);
+    }
+
+    /**
+     * Get the ISO weeks of a year.
+     */
+    public static function get_weeks_in_year(
+        int $year
+    ): array {
+
+        $weeks = [];
+        $total_weeks = self::weeks_in_year($year);
+
+        for ($week = 1; $week <= $total_weeks; $week++) {
+
+            $start = (new DateTimeImmutable(
+                'now',
+                self::timezone()
+            ))->setISODate($year, $week, 1)->setTime(0, 0, 0);
+
+            $end = $start->modify('+6 days')->setTime(23, 59, 59);
+
+            $weeks[] = [
+                'week_number' => $week,
+                'week_name' => 'Week ' . $week,
+                'week_start_date' => $start->format('Y-m-d'),
+                'week_end_date' => $end->format('Y-m-d'),
+            ];
+        }
+
+        return $weeks;
+    }
+
+    /**
+     * Get the date corresponding to an ISO week.
+     */
+    public static function date_from_week(
+        int $year,
+        int $week,
+        int $weekday = 1
+    ): DateTimeImmutable {
+
+        if (
+            $week < 1 ||
+            $week > self::weeks_in_year($year) ||
+            $weekday < 1 ||
+            $weekday > 7
+        ) {
+            throw new InvalidArgumentException('Invalid ISO week or weekday.');
+        }
+
+        return (new DateTimeImmutable('now', self::timezone()))
+            ->setISODate($year, $week, $weekday)
+            ->setTime(0, 0, 0);
+    }
+
+    /**
+     * Count working days between two dates.
+     *
+     * Weekends are Saturday and Sunday.
+     * Optional holidays are Y-m-d strings.
+     */
+    public static function working_days(
+        DateTimeInterface|string|int $start,
+        DateTimeInterface|string|int $end,
+        array $holidays = []
+    ): int {
+
+        $start = self::start_of_day($start);
+        $end = self::start_of_day($end);
+
+        if ($start > $end) {
+            throw new InvalidArgumentException(
+                'Start date must not be after end date.'
+            );
+        }
+
+        $holiday_set = array_fill_keys($holidays, true);
+        $count = 0;
+
+        while ($start <= $end) {
+
+            if (
+                self::is_weekday($start) &&
+                !isset($holiday_set[$start->format('Y-m-d')])
+            ) {
+                $count++;
+            }
+
+            $start = $start->modify('+1 day');
+        }
+
+        return $count;
+    }
+
+    /**
+     * Add working days to a date.
+     */
+    public static function add_working_days(
+        DateTimeInterface|string|int $date,
+        int $days,
+        array $holidays = []
+    ): DateTimeImmutable {
+
+        $date = self::parse($date);
+        $direction = $days < 0 ? -1 : 1;
+        $remaining = abs($days);
+        $holiday_set = array_fill_keys($holidays, true);
+
+        while ($remaining > 0) {
+
+            $date = $date->modify(
+                ($direction > 0 ? '+' : '-') . '1 day'
+            );
+
+            if (
+                self::is_weekday($date) &&
+                !isset($holiday_set[$date->format('Y-m-d')])
+            ) {
+                $remaining--;
+            }
+        }
+
+        return $date;
+    }
+
 }

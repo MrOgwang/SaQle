@@ -60,6 +60,9 @@ class BuildProject extends Command {
                  //compile events
                  EventCompiler::compile();
 
+                 //publish assets
+                 (new PublishAssets)->handle($context);
+
                  Cli::print("Build complete...\n");
              break;
              case "resources":
