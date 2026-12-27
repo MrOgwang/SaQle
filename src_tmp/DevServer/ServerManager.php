@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace SaQle\DevServer;
 
+use InvalidArgumentException;
 use RuntimeException;
 
 final class ServerManager {
+
      private mixed $process = null;
 
      private string $stdout;
@@ -15,13 +17,30 @@ final class ServerManager {
      public function __construct(
          private readonly string $project_root,
          private readonly string $host = '127.0.0.1',
-         private readonly int $port = 8000
+         private readonly int $port = 8000,
+         private readonly ?string $public_host = null
      ){
-         $this->stdout = sys_get_temp_dir().DIRECTORY_SEPARATOR.'saqle-dev-server.log';
-         $this->stderr = sys_get_temp_dir().DIRECTORY_SEPARATOR.'saqle-dev-server-error.log';
+         if($port < 1 || $port > 65535){
+             throw new InvalidArgumentException('Invalid development server port.');
+         }
+
+         if(trim($host) === ''){
+             throw new InvalidArgumentException('Development server bind host cannot be empty.');
+         }
+
+         $log_id = substr(hash('sha256', $project_root . ':' . $port), 0, 16);
+
+         $this->stdout = sys_get_temp_dir().DIRECTORY_SEPARATOR."saqle-dev-server-{$log_id}.log";
+
+         $this->stderr = sys_get_temp_dir().DIRECTORY_SEPARATOR."saqle-dev-server-error-{$log_id}.log";
      }
 
      public function start(): void {
+
+         if(is_resource($this->process)){
+             throw new RuntimeException('Development server is already started.');
+         }
+
          $public_dir = $this->project_root.DIRECTORY_SEPARATOR.'Public';
 
          $entrypoint = $public_dir.DIRECTORY_SEPARATOR.'index.php';
@@ -47,10 +66,12 @@ final class ServerManager {
 
          $null_device = PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null';
 
+         $address = $this->format_bind_address();
+
          $command = [
              PHP_BINARY,
              '-S',
-             "{$this->host}:{$this->port}",
+             $address,
              '-t',
              $public_dir,
              $router
@@ -85,14 +106,37 @@ final class ServerManager {
          register_shutdown_function([$this, 'stop']);
      }
 
+     private function format_bind_address(): string {
+
+         $host = $this->host;
+
+         // PHP expects IPv6 addresses to be enclosed in brackets.
+         if(str_contains($host, ':') && !str_starts_with($host, '[')){
+             $host = "[{$host}]";
+         }
+
+         return "{$host}:{$this->port}";
+     }
+
+     private function get_probe_host(): string {
+
+         return match($this->host){
+             '0.0.0.0' => '127.0.0.1',
+             '::' => '::1',
+             default => trim($this->host, '[]')
+         };
+     }
+
      private function wait_until_ready(): bool {
 
          $deadline = microtime(true) + 5;
 
+         $probe_host = $this->get_probe_host();
+
          while(microtime(true) < $deadline){
 
              $connection = @fsockopen(
-                 '127.0.0.1',
+                 $probe_host,
                  $this->port,
                  $errno,
                  $errstr,
@@ -102,6 +146,10 @@ final class ServerManager {
              if(is_resource($connection)){
                  fclose($connection);
                  return true;
+             }
+
+             if(!is_resource($this->process)){
+                 return false;
              }
 
              $status = proc_get_status($this->process);
@@ -117,6 +165,7 @@ final class ServerManager {
      }
 
      public function wait(): void {
+
          while(is_resource($this->process)){
 
              $status = proc_get_status($this->process);
@@ -130,7 +179,7 @@ final class ServerManager {
      }
 
      public function stop(): void {
-         
+
          if(!is_resource($this->process)){
              return;
          }
@@ -147,14 +196,24 @@ final class ServerManager {
      }
 
      public function get_errors(): string {
-        
-         return is_file($this->stderr) ? (string) file_get_contents($this->stderr) : '';
+
+         return is_file($this->stderr)
+             ? (string) file_get_contents($this->stderr)
+             : '';
      }
 
      public function url(): string {
-         $host = $this->host === '0.0.0.0' ? 'localhost' : $this->host;
 
-         return "http://{$host}:{$this->port}";
+         $host = $this->public_host ?? ($this->host === '0.0.0.0' || $this->host === '::' ? 'localhost' : trim($this->host, '[]'));
+
+         // Bracket IPv6 addresses in URLs.
+         if(str_contains($host, ':') && !str_starts_with($host, '[')){
+             $host = "[{$host}]";
+         }
+
+         $port = $this->port === 80 ? '' : ":{$this->port}";
+
+         return "http://{$host}{$port}";
      }
 
      public function __destruct(){

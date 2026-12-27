@@ -9,6 +9,7 @@ use RuntimeException;
 use Throwable;
 
 final class DevServer {
+
      private BuildRunner $builder;
      private ServerManager $server;
      private Cli $cli;
@@ -17,11 +18,12 @@ final class DevServer {
      public function __construct(
          private readonly string $project_root,
          string $host = '127.0.0.1',
-         int $port = 8000
+         int $port = 8000,
+         ?string $public_host = null
      ){
          $this->builder = new BuildRunner($project_root);
 
-         $this->server = new ServerManager($project_root, $host, $port);
+         $this->server = new ServerManager($project_root, $host, $port, $public_host);
 
          $this->cli = new Cli();
 
