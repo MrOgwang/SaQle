@@ -9,8 +9,8 @@ use Stringable;
 
 final class AjaxAttributes implements Stringable {
 
-    private const PREFIX = 'data-saqle-request-';
-    private const MARKER = 'data-saqle-request';
+    private const PREFIX = 'saqle-request-';
+    private const MARKER = 'saqle-request';
 
     private const TRIGGERS = ['click', 'change', 'input', 'blur'];
 
@@ -62,35 +62,35 @@ final class AjaxAttributes implements Stringable {
     /**
      * Set the request URL and method.
      */
-    private function set_method_and_url(string $method, ?string $url = null): static {
+    private function set_method_and_url(string $method, ?string $route = null, array $params = []): static {
         
         $this->method($method);
 
-        if($url !== null){
-            $this->url($url);
-        }
+        $url = $route !== null ? route($route, $params) : request()->uri();
+
+        $this->url($url);
 
         return $this;
     }
 
-    public function get(?string $url = null): static {
-        return $this->set_method_and_url('GET', $url);
+    public function get(?string $route = null, array $params = []): static {
+        return $this->set_method_and_url('GET', $route, $params);
     }
 
-    public function post(?string $url = null): static {
-        return $this->set_method_and_url('POST', $url);
+    public function post(?string $route = null, array $params = []): static {
+        return $this->set_method_and_url('POST', $route, $params);
     }
 
-    public function put(?string $url = null): static {
-        return $this->set_method_and_url('PUT', $url);
+    public function put(?string $route = null, array $params = []): static {
+        return $this->set_method_and_url('PUT', $route, $params);
     }
 
-    public function patch(?string $url = null): static {
-        return $this->set_method_and_url('PATCH', $url);
+    public function patch(?string $route = null, array $params = []): static {
+        return $this->set_method_and_url('PATCH', $route, $params);
     }
 
-    public function delete(?string $url = null): static {
-        return $this->set_method_and_url('DELETE', $url);
+    public function delete(?string $route = null, array $params = []): static {
+        return $this->set_method_and_url('DELETE', $route, $params);
     }
 
     /**
@@ -118,14 +118,45 @@ final class AjaxAttributes implements Stringable {
     /**
      * Send the request payload as JSON.
      */
-    public function json(bool $enabled = true): static {
+    public function send_json(bool $enabled = true): static {
         return $this->set_toggle_attribute('json', $enabled);
     }
 
-    /**
+     /**
+     * Specify the preferred response content type.
+     */
+     public function accept(string $media_type): static {
+         $media_type = strtolower(trim($media_type));
+
+         $allowed = [
+             'application/json',
+             'text/html',
+             'text/plain'
+         ];
+
+         if(!in_array($media_type, $allowed, true)){
+             throw new InvalidArgumentException("Unsupported response content type: {$media_type}");
+         }
+
+         return $this->set_attribute('accept', $media_type);
+     }
+
+     public function return_html() : static {
+         return $this->accept("text/html");
+     }
+
+     public function return_text() : static {
+         return $this->accept("text/plain");
+     }
+
+     public function return_json() : static {
+         return $this->accept("application/json");
+     }
+
+     /**
      * Specify the event that triggers the request.
      */
-    public function trigger(string $event): static {
+     public function trigger(string $event): static {
         $event = strtolower(trim($event));
 
         if(!in_array($event, self::TRIGGERS, true)){
@@ -135,7 +166,7 @@ final class AjaxAttributes implements Stringable {
         }
 
         return $this->set_attribute('trigger', $event);
-    }
+     }
 
     /**
      * Set the debounce delay in milliseconds.
@@ -281,7 +312,7 @@ final class AjaxAttributes implements Stringable {
      * Set an attribute.
      */
     private function set_attribute(string $name, ?string $value): static {
-        $this->attributes[self::PREFIX . $name] = $value;
+        $this->attributes[self::PREFIX.$name] = $value;
 
         return $this;
     }
@@ -309,6 +340,8 @@ final class AjaxAttributes implements Stringable {
 
         foreach($this->attributes as $name => $value){
 
+            $name = "data-".$name;
+
             if($value === null){
                 $rendered[] = $name;
                 continue;
@@ -333,5 +366,9 @@ final class AjaxAttributes implements Stringable {
      */
     public function __toString(): string {
         return $this->render();
+    }
+
+    public function get_attributes() : array {
+         return $this->attributes;
     }
 }

@@ -283,4 +283,33 @@ class Request implements Pipeable {
      public function middleware() : array {
          return $this->route->middleware;
      }
+
+     public function is_navigation_request(): bool {
+
+         $mode = strtolower((string)$this->header('Sec-Fetch-Mode'));
+
+         $dest = strtolower((string)$this->header('Sec-Fetch-Dest'));
+
+         return $mode === 'navigate' && $dest === 'document';
+     }
+
+     public function is_async_request(): bool {
+
+         //A browser navigation is never an async request.
+         if($this->is_navigation_request()){
+             return false;
+         }
+
+         //XMLHttpRequest convention.
+         if(strtolower((string)$this->header('X-Requested-With')) === 'xmlhttprequest'){
+             return true;
+         }
+
+         //Modern fetch requests.
+         $mode = strtolower((string)$this->header('Sec-Fetch-Mode'));
+
+         $dest = strtolower((string)$this->header('Sec-Fetch-Dest'));
+
+         return in_array($mode, ['cors', 'same-origin'], true) && $dest !== 'document';
+     }
 }

@@ -17,8 +17,9 @@ final class ResponseTypeResolver {
         'text/plain'            => ResponseType::TEXT,
      ];
 
-     public static function resolve(Request $request){
+     public static function resolve(Request $request): void {
 
+         //API routes always return JSON.
          if($request->is_api_request()){
              $request->responsetype = ResponseType::JSON;
              return;
@@ -27,64 +28,56 @@ final class ResponseTypeResolver {
          $accept = $request->header('Accept');
          $accept = $accept ? strtolower(trim((string)$accept)) : '*/*';
 
-         /**
-             * Explicit fetch/api heuristics FIRST.
-             *
-             * Browsers often send:
-             * Accept: *\/*
-             *
-             * for fetch/ajax requests, which should not suddenly
-             * become HTML
-         */
-         if(self::expects_json($request)){
-             $request->responsetype = ResponseType::JSON;
-             return;
-         }
-
-         //Proper Accept negotiation.
+         //First, respect explicit content negotiation.
          $accepted = self::parse_accept_header($accept);
 
          foreach($accepted as $mime => $q){
 
-             //exact match
+             // A q-value of zero means the representation is unacceptable.
+             if($q <= 0){
+                 continue;
+             }
+
+             // Exact match.
              if(isset(self::SUPPORTED[$mime])){
                  $request->responsetype = self::SUPPORTED[$mime];
+
                  return;
              }
 
-             //subtype wildcard: application/*
-             if(str_contains($mime, '/*')){
-                 [$type] = explode('/', $mime, 2);
+             // Global wildcard.
+             if($mime === '*/*'){
+                 $request->responsetype = self::expects_json($request) ? ResponseType::JSON : ResponseType::HTML;
+
+                 return;
+             }
+
+             // Subtype wildcard, e.g. application/* or text/*.
+             if(str_ends_with($mime, '/*')){
+
+                 $type = substr($mime, 0, -2);
 
                  foreach(self::SUPPORTED as $supported => $response_type){
-                     if(str_starts_with($supported, $type.'/')) {
+
+                     if(str_starts_with($supported, $type.'/')){
                          $request->responsetype = $response_type;
+
                          return;
                      }
                  }
              }
-
-             //global wildcard
-             if($mime === '*/*'){
-                 if(self::expects_json($request)){
-                     $request->responsetype = ResponseType::JSON;
-                     return;
-                 }
-
-                 $request->responsetype = ResponseType::HTML;
-                 return;
-             }
          }
 
-         //Final fallback heuristics.
+         //Fallback heuristics only when Accept didn't resolve the response.
          if(self::expects_json($request)){
              $request->responsetype = ResponseType::JSON;
+
              return;
          }
 
          $request->responsetype = ResponseType::HTML;
-         return;
      }
+     
 
      /**
          * Parse Accept header into ordered mime => q array.
@@ -153,7 +146,7 @@ final class ResponseTypeResolver {
          return false;
      }
 
-     private static function expects_html(): bool {
+     private static function expects_html($request): bool {
          $fetch_mode = strtolower((string)$request->header('Sec-Fetch-Mode'));
          $fetch_dest = strtolower((string)$request->header('Sec-Fetch-Dest'));
 

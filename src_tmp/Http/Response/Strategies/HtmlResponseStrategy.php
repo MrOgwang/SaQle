@@ -63,6 +63,22 @@ final class HtmlResponseStrategy implements ResponseStrategy {
          );
      }
 
+     private function get_fragment_layout(Request $request, Message $result) : array {
+        
+         /**
+          * The happy path:
+          * 
+          * 1. We have a route
+          * 2. The app stage is AppStage::REQUEST_RESOLUTION
+          * 2. The result is a SuccessMessage
+          * */
+         if(app()->has_reached(AppStage::RESPONSE_BOOTSTRAP) && $result->is_success() && $request->route){
+             return [$request->route->target];
+         }  
+
+         return [config('error_component')."@get"];
+     }
+
      private function inject_page_header(string $html): string {
 
          $assets = PageManager::init()->output();
@@ -95,9 +111,8 @@ final class HtmlResponseStrategy implements ResponseStrategy {
              $html
          );
      }
- 
-     public function build(Request $request, Message $result) : Response {
 
+     private function build_full_page(Request $request, Message $result){
          $layout = $this->get_layout($request, $result);
 
          $tree = new Tree()->build($request, $layout, $result);
@@ -107,5 +122,25 @@ final class HtmlResponseStrategy implements ResponseStrategy {
          $html = $this->inject_page_header($html);
  
          return new HtmlResponse($html);
+     }
+
+     private function build_fragment(Request $request, Message $result) {
+
+         $layout = $this->get_fragment_layout($request, $result);
+
+         $tree = new Tree()->build($request, $layout, $result);
+
+         $html = (new Renderer($request))->render($tree);
+
+         return new HtmlResponse($html);
+     }
+ 
+     public function build(Request $request, Message $result) : Response {
+
+         if($request->is_async_request()){
+             return $this->build_fragment($request, $result);
+         }
+
+         return $this->build_full_page($request, $result);
      }
 }

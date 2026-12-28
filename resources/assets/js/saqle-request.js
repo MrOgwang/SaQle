@@ -1,5 +1,5 @@
 /*!
- * SaQle Request v2.0.0
+ * SaQle Request v2.1.0
  * Declarative AJAX for HTML forms and elements.
  * Dependency-free. Same-origin requests only.
  */
@@ -102,8 +102,14 @@
             ? detail.data.message.trim()
             : '';
 
+        const plainText = detail.responseType === 'text' &&
+            typeof detail.data === 'string' &&
+            detail.data.trim().length <= 300
+                ? detail.data.trim()
+                : '';
+
         notify(type, custom || (type === 'success'
-            ? server || 'Request completed successfully'
+            ? server || plainText || 'Request completed successfully'
             : detail.error?.message || 'Something went wrong'));
     }
 
@@ -140,7 +146,11 @@
     }
 
     function validateNative(detail) {
-        const { form, submitter, element } = detail;
+        const { form, submitter, element, trigger } = detail;
+
+        // Remote field validation/search must not trigger validation of
+        // every required control in the containing form.
+        if (['input', 'change', 'blur'].includes(trigger)) return true;
 
         if (form) {
             if (form.noValidate || submitter?.formNoValidate) return true;
@@ -292,7 +302,7 @@
             json: enabled(attr(detail, 'json')),
             headers: {
                 'X-Requested-With': 'XMLHttpRequest',
-                'Accept': 'application/json, text/html;q=0.9, */*;q=0.8'
+                'Accept': attr(detail, 'accept') ?? 'application/json, text/html;q=0.9, */*;q=0.8'
             }
         };
     }
@@ -503,46 +513,340 @@
         };
     }
 
-    async function parseResponse(response, method) {
-        if ([204, 205].includes(response.status) || method === 'HEAD') {
-            return { data: null, type: 'empty' };
+    function normalizedContentType(header) {
+        return String(header || '')
+            .split(';', 1)[0]
+            .trim()
+            .toLowerCase();
+    }
+
+    function isJSONType(type) {
+        return type === 'application/json' || type.endsWith('+json');
+    }
+
+    function isXMLType(type) {
+        return type === 'application/xml' ||
+            type === 'text/xml' ||
+            type.endsWith('+xml');
+    }
+
+    function looksLikeJSON(text) {
+        const value = text.trim();
+
+        // Object/array sniffing avoids mistaking ordinary text such as
+        // "123" or "true" for JSON when the server omitted Content-Type.
+        return value.startsWith('{') || value.startsWith('[');
+    }
+
+    function looksLikeHTML(text) {
+        return /^\s*(?:<!doctype\s+html\b|<html\b|<!--|<(?:!|\/?[a-z][\w:-]*(?:\s|\/?>)))/i
+            .test(text);
+    }
+
+    function looksLikeXML(text) {
+        return /^\s*<\?xml\b/i.test(text);
+    }
+
+    function parseXML(text) {
+        // application/xml is a universally supported DOMParser input type.
+        // The original media type is retained separately in response metadata.
+        const document = new DOMParser().parseFromString(text, 'application/xml');
+
+        if (
+            document.documentElement?.localName === 'parsererror' ||
+            document.getElementsByTagName('parsererror').length > 0
+        ) {
+            throw new RequestError(
+                'response',
+                'The server returned invalid XML.'
+            );
         }
 
-        const text = await response.text();
+        return document;
+    }
 
-        if (!text) return { data: null, type: 'empty' };
+    function parseJSONSequence(text, separator = '\n') {
+        const records = text
+            .split(separator)
+            .map(record => record.replace(/^\u001e/, '').trim())
+            .filter(Boolean);
 
-        const contentType = response.headers.get('Content-Type') || '';
+        try {
+            return records.map(record => JSON.parse(record));
+        } catch (error) {
+            throw new RequestError(
+                'response',
+                'The server returned an invalid JSON sequence.',
+                error
+            );
+        }
+    }
 
-        if (/(?:\/|\+)json(?:\s*;|\s*$)/i.test(contentType) ||
-            /^\s*[\[{]/.test(text)) {
+    async function parseResponse(response, method) {
+        const contentTypeHeader = response.headers.get('Content-Type') || '';
+        const contentType = normalizedContentType(contentTypeHeader);
+        const contentDisposition = response.headers.get('Content-Disposition') || '';
+
+        const metadata = {
+            contentType,
+            contentTypeHeader,
+            contentDisposition,
+            filename: responseFilename(contentDisposition)
+        };
+
+        if (
+            [204, 205, 304].includes(response.status) ||
+            method === 'HEAD' ||
+            !response.body
+        ) {
+            return { data: null, type: 'empty', ...metadata };
+        }
+
+        // Streaming responses are deliberately not consumed here. The
+        // caller receives the ReadableStream through detail.data.
+        if (contentType === 'text/event-stream') {
+            return {
+                data: response.body,
+                type: 'stream',
+                ...metadata
+            };
+        }
+
+        if (contentType === 'multipart/form-data') {
             try {
-                return { data: JSON.parse(text), type: 'json' };
+                return {
+                    data: await response.formData(),
+                    type: 'formdata',
+                    ...metadata
+                };
             } catch (error) {
-                if (/(?:\/|\+)json/i.test(contentType)) {
-                    throw new RequestError(
-                        'response',
-                        'The server returned invalid JSON.',
-                        error
-                    );
-                }
+                throw new RequestError(
+                    'response',
+                    'The server returned invalid multipart form data.',
+                    error
+                );
             }
         }
 
-        if (/text\/html/i.test(contentType) || /^\s*</.test(text)) {
-            return { data: text, type: 'html' };
+        if (contentType === 'application/x-www-form-urlencoded') {
+            return {
+                data: new URLSearchParams(await response.text()),
+                type: 'urlencoded',
+                ...metadata
+            };
         }
 
-        return { data: text, type: 'text' };
+        if (contentType === 'application/x-ndjson' ||
+            contentType === 'application/ndjson') {
+            return {
+                data: parseJSONSequence(await response.text()),
+                type: 'jsonl',
+                ...metadata
+            };
+        }
+
+        if (contentType === 'application/json-seq') {
+            return {
+                data: parseJSONSequence(await response.text(), '\u001e'),
+                type: 'json-seq',
+                ...metadata
+            };
+        }
+
+        if (isJSONType(contentType)) {
+            const text = await response.text();
+
+            if (!text.trim()) {
+                return { data: null, type: 'empty', ...metadata };
+            }
+
+            try {
+                return {
+                    data: JSON.parse(text),
+                    type: 'json',
+                    rawText: text,
+                    ...metadata
+                };
+            } catch (error) {
+                throw new RequestError(
+                    'response',
+                    'The server declared JSON but returned invalid JSON.',
+                    error
+                );
+            }
+        }
+
+        if (
+            contentType === 'text/html' ||
+            contentType === 'application/xhtml+xml'
+        ) {
+            return {
+                data: await response.text(),
+                type: 'html',
+                ...metadata
+            };
+        }
+
+        if (isXMLType(contentType)) {
+            const text = await response.text();
+
+            try {
+                return {
+                    data: parseXML(text),
+                    rawText: text,
+                    type: 'xml',
+                    ...metadata
+                };
+            } catch (error) {
+                if (error instanceof RequestError) throw error;
+
+                throw new RequestError(
+                    'response',
+                    'The server returned invalid XML.',
+                    error
+                );
+            }
+        }
+
+        // These application/* media types are textual, even though their
+        // MIME type does not begin with text/.
+        const textualApplicationTypes = new Set([
+            'application/javascript',
+            'application/ecmascript',
+            'application/sql',
+            'application/graphql',
+            'application/yaml',
+            'application/x-yaml',
+            'application/toml',
+            'application/rtf'
+        ]);
+
+        if (contentType.startsWith('text/') ||
+            textualApplicationTypes.has(contentType)) {
+            return {
+                data: await response.text(),
+                type: 'text',
+                ...metadata
+            };
+        }
+
+        // If Content-Type is absent, make a conservative text/JSON/HTML
+        // guess. If a non-text MIME type was explicitly supplied, preserve
+        // the body as a Blob instead of corrupting binary data as text.
+        if (!contentType) {
+            const text = await response.text();
+
+            if (!text) {
+                return { data: null, type: 'empty', ...metadata };
+            }
+
+            if (looksLikeJSON(text)) {
+                try {
+                    return {
+                        data: JSON.parse(text),
+                        type: 'json',
+                        rawText: text,
+                        ...metadata
+                    };
+                } catch {
+                    // Without a JSON Content-Type, malformed JSON-looking
+                    // content is retained as ordinary text.
+                }
+            }
+
+            if (looksLikeXML(text)) {
+                return {
+                    data: parseXML(text),
+                    rawText: text,
+                    type: 'xml',
+                    ...metadata
+                };
+            }
+
+            if (looksLikeHTML(text)) {
+                return {
+                    data: text,
+                    type: 'html',
+                    ...metadata
+                };
+            }
+
+            return {
+                data: text,
+                type: 'text',
+                ...metadata
+            };
+        }
+
+        // Images, PDFs, archives, office documents, audio, video,
+        // octet-stream and unknown non-text media are retained as Blob.
+        return {
+            data: await response.blob(),
+            type: 'blob',
+            ...metadata
+        };
+    }
+
+    function responseFilename(contentDisposition) {
+        if (!contentDisposition) return null;
+
+        let filename = null;
+
+        // RFC 5987 / RFC 6266 encoded filename.
+        const encoded = contentDisposition.match(
+            /filename\*\s*=\s*(?:UTF-8'[^']*')?([^;]+)/i
+        );
+
+        if (encoded) {
+            const value = encoded[1].trim().replace(/^"|"$/g, '');
+
+            try {
+                filename = decodeURIComponent(value);
+            } catch {
+                filename = value;
+            }
+        }
+
+        if (!filename) {
+            const ordinary = contentDisposition.match(
+                /filename\s*=\s*(?:"([^"]+)"|([^;]+))/i
+            );
+
+            if (ordinary) {
+                filename = (ordinary[1] || ordinary[2] || '').trim();
+            }
+        }
+
+        if (!filename) return null;
+
+        // Never allow a server-provided filename to contain path segments
+        // or control characters.
+        return filename
+            .replace(/[\/\\\0-\x1f\x7f]/g, '_')
+            .replace(/^\.+/, '')
+            .trim() || null;
     }
 
     function serverMessage(detail) {
         const message = detail.data?.message ??
             detail.data?.data?.message;
 
-        return typeof message === 'string' && message.trim()
-            ? message.trim()
-            : 'Request failed (HTTP ' + detail.status + ').';
+        if (typeof message === 'string' && message.trim()) {
+            return message.trim();
+        }
+
+        // Plain-text error bodies can provide a useful message. Do not put
+        // arbitrary HTML, XML or binary data into a toast.
+        if (
+            detail.responseType === 'text' &&
+            typeof detail.data === 'string' &&
+            detail.data.trim().length > 0 &&
+            detail.data.trim().length <= 500
+        ) {
+            return detail.data.trim();
+        }
+
+        return 'Request failed (HTTP ' + detail.status + ').';
     }
 
     function responsePayload(detail) {
@@ -637,10 +941,10 @@
         }
     }
 
-    function applyHTML(detail) {
+    function responseTarget(detail) {
         const selector = attr(detail, 'target');
 
-        if (!selector || detail.responseType !== 'html') return false;
+        if (!selector) return null;
 
         let target;
 
@@ -649,7 +953,7 @@
         } catch (error) {
             throw new RequestError(
                 'configuration',
-                'Invalid HTML response target selector.',
+                'Invalid response target selector.',
                 error
             );
         }
@@ -657,26 +961,99 @@
         if (!target) {
             throw new RequestError(
                 'configuration',
-                'The configured HTML response target was not found.'
+                'The configured response target was not found.'
             );
         }
 
+        return target;
+    }
+
+    function responseSwap(detail) {
         const strategy = attr(detail, 'swap') || 'innerHTML';
 
         if (!swaps.has(strategy)) {
             throw new RequestError(
                 'configuration',
-                'Unsupported HTML swap strategy: ' + strategy
+                'Unsupported response swap strategy: ' + strategy
             );
         }
 
-        if (strategy === 'textContent') {
-            target.textContent = detail.data;
-        } else {
-            target.insertAdjacentHTML(strategy, detail.data);
+        return strategy;
+    }
+
+    function applyHTML(detail) {
+        if (detail.responseType !== 'html') return false;
+
+        const target = responseTarget(detail);
+        if (!target) return false;
+
+        const strategy = responseSwap(detail);
+        const html = String(detail.data ?? '');
+
+        switch (strategy) {
+            case 'innerHTML':
+                target.innerHTML = html;
+                break;
+
+            case 'outerHTML':
+                target.outerHTML = html;
+                break;
+
+            case 'textContent':
+                target.textContent = html;
+                break;
+
+            default:
+                // insertAdjacentHTML accepts only the four positional
+                // values, not innerHTML/outerHTML.
+                target.insertAdjacentHTML(strategy, html);
+                break;
         }
 
         return true;
+    }
+
+    function applyText(detail) {
+        if (detail.responseType !== 'text') return false;
+
+        const target = responseTarget(detail);
+        if (!target) return false;
+
+        const strategy = responseSwap(detail);
+        const text = String(detail.data ?? '');
+
+        switch (strategy) {
+            case 'innerHTML':
+            case 'textContent':
+                // Plain text must never be interpreted as markup.
+                target.textContent = text;
+                break;
+
+            case 'outerHTML':
+                target.replaceWith(doc.createTextNode(text));
+                break;
+
+            default:
+                target.insertAdjacentText(strategy, text);
+                break;
+        }
+
+        return true;
+    }
+
+    function applyResponse(detail) {
+        switch (detail.responseType) {
+            case 'html':
+                return applyHTML(detail);
+
+            case 'text':
+                return applyText(detail);
+
+            // JSON, XML, FormData, URLSearchParams, Blob and streams are
+            // exposed through detail.data for application-specific handling.
+            default:
+                return false;
+        }
     }
 
     function minimumLength(detail) {
@@ -732,7 +1109,7 @@
         return state;
     }
 
-    async function execute(element, submitter = null) {
+    async function execute(element, submitter = null, trigger = 'click') {
         const state = stateFor(element);
         const requestId = state.request_id;
         const controller = new AbortController();
@@ -743,17 +1120,24 @@
             element,
             submitter,
             form: null,
-            trigger: null,
+            trigger,
             requestId,
             request: null,
             response: null,
             responseType: null,
+            contentType: null,
+            contentTypeHeader: null,
+            contentDisposition: null,
+            filename: null,
+            rawText: null,
             data: null,
             status: null,
             error: null,
             ok: false,
             canceled: false,
             validation: null,
+            contentUpdated: false,
+            // Backward-compatible alias for existing event listeners.
             htmlUpdated: false
         };
 
@@ -809,10 +1193,18 @@
 
             detail.data = parsed.data;
             detail.responseType = parsed.type;
+            detail.contentType = parsed.contentType;
+            detail.contentTypeHeader = parsed.contentTypeHeader;
+            detail.contentDisposition = parsed.contentDisposition;
+            detail.filename = parsed.filename;
+            detail.rawText = parsed.rawText ?? null;
 
             const validationRequested = attr(detail, 'validate') !== null;
 
-            if (validationRequested) {
+            // The built-in field validation protocol expects a JSON
+            // envelope. HTML validation fragments are handled as HTML
+            // responses and plain text remains plain text.
+            if (validationRequested && detail.responseType === 'json') {
                 detail.validation = validationResult(detail);
 
                 if (detail.validation) {
@@ -832,14 +1224,20 @@
                 }
             }
 
+            // A non-2xx response can still contain useful HTML or text
+            // (for example, a 422 validation fragment or a 500 error
+            // fragment). Apply it before reporting the HTTP failure.
+            detail.contentUpdated = applyResponse(detail);
+            detail.htmlUpdated =
+                detail.responseType === 'html' && detail.contentUpdated;
+
+            if (!isCurrent()) return;
+
             if (!detail.response.ok) {
                 throw new RequestError('http', serverMessage(detail));
             }
 
             detail.ok = true;
-            detail.htmlUpdated = applyHTML(detail);
-
-            if (!isCurrent()) return;
 
             if (!validationRequested) {
                 message(detail, 'success');
@@ -862,7 +1260,9 @@
 
             // Validation failures have their own event and feedback.
             if (detail.error.kind !== 'validation') {
-                if (!attr(detail, 'validate') || detail.error.kind !== 'http') {
+                // If an HTML/text error fragment has already been placed
+                // in the target, avoid duplicating it with a generic toast.
+                if (!detail.contentUpdated) {
                     message(detail, 'error');
                 }
 
@@ -921,7 +1321,7 @@
 
             if (state.request_id !== requestId) return;
 
-            void execute(element, submitter);
+            void execute(element, submitter, eventType);
         };
 
         if (delay > 0) {

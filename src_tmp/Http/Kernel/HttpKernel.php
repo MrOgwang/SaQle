@@ -95,6 +95,7 @@ class HttpKernel extends Kernel {
 
              //send the response
              $response->send(); 
+             
              $this->app()->set_stage(AppStage::RESPONSE_SEND);
 
              $this->app()->set_stage(AppStage::TERMINATED);

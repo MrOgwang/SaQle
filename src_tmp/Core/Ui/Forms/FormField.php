@@ -46,26 +46,34 @@ class FormField {
          $this->ui_type = $ui_type;
      }
 
-     private function render_data_attrs(): string {
+     /**
+     * Render the HTML attributes.
+     */
+     public function render_data_attrs(): string {
 
-         $data = $this->attributes['data'] ?? [];
+         $rendered = [];
 
-         $html = '';
+         foreach($this->attributes['data'] ?? [] as $name => $value){
 
-         foreach($data as $key => $value){
+             $name = "data-".$name;
 
-             if($value === null || $value === false){
+             if($value === null){
+                 $rendered[] = $name;
                  continue;
              }
 
-             if($value === true){
-                 $html .= " data-{$key}";
-             }else{
-                 $html .= " data-{$key}='{$value}'";
-             }
+             $rendered[] = sprintf(
+                 '%s=%s',
+                 $name,
+                 htmlspecialchars(
+                     $value,
+                     ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5,
+                     'UTF-8'
+                 )
+             );
          }
 
-         return $html;
+         return implode(' ', $rendered);
      }
 
      public function __get($key){

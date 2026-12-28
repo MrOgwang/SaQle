@@ -25,7 +25,7 @@ final class ExceptionHandler {
              $context = $e->getContext();
          }
 
-	 	 if($request->is_unsafe() && $request->expects_html()){
+	 	 if($request->is_unsafe() && $request->is_navigation_request()){
 	 	 	 return new RedirectMessage($request->uri())
              ->notify('error', $message)
              ->data($context, true);
