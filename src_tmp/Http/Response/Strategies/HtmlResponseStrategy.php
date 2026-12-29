@@ -92,8 +92,8 @@ final class HtmlResponseStrategy implements ResponseStrategy {
                  $default = isset($matches[2]) ? trim($matches[2]) : '';
 
                  $generated = match($type){
-                     'scripts' => $assets['js'] ?? '',
-                     'styles'  => $assets['css'] ?? '',
+                     'scripts' => $assets['js_links'] ?? '',
+                     'styles'  => $assets['css_links'] ?? '',
                      'meta'    => $assets['meta'] ?? '',
                      'title'   => $assets['title'] ?? '',
                      default   => '',
@@ -132,7 +132,15 @@ final class HtmlResponseStrategy implements ResponseStrategy {
 
          $html = (new Renderer($request))->render($tree);
 
-         return new HtmlResponse($html);
+         $assets = PageManager::init()->output();
+
+         return new HtmlResponse($html, headers: [
+             'X-Saqle-Component' => $layout[0],
+             'X-Saqle-Assets' => json_encode([
+                 'css' => $assets['css'],
+                 'js'  => $assets['js']
+             ])
+         ]);
      }
  
      public function build(Request $request, Message $result) : Response {

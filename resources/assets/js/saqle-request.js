@@ -1,5 +1,5 @@
 /*!
- * SaQle Request v2.1.0
+ * SaQle Request v2.2.0
  * Declarative AJAX for HTML forms and elements.
  * Dependency-free. Same-origin requests only.
  */
@@ -827,6 +827,277 @@
             .trim() || null;
     }
 
+    // ---------------------------------------------------------
+    // SaQle response assets
+    // ---------------------------------------------------------
+
+    // Cache promises rather than booleans so concurrent requests share
+    // the same in-flight asset load and a failed load can be retried.
+    const responseAssets = {
+        css: new Map(),
+        js: new Map()
+    };
+
+    function assetURL(value, base) {
+        let url;
+
+        try {
+            url = new URL(value, base);
+        } catch (error) {
+            throw new RequestError(
+                'assets',
+                'Invalid response asset URL.',
+                error
+            );
+        }
+
+        if (
+            !['http:', 'https:'].includes(url.protocol) ||
+            url.origin !== location.origin ||
+            url.username ||
+            url.password
+        ) {
+            throw new RequestError(
+                'assets',
+                'Only same-origin HTTP(S) response assets are supported.'
+            );
+        }
+
+        return url.href;
+    }
+
+    function existingStylesheet(url) {
+        return [...doc.querySelectorAll('link[rel~="stylesheet"][href]')]
+            .find(link => link.href === url) || null;
+    }
+
+    function existingScript(url) {
+        return [...doc.querySelectorAll('script[src]')]
+            .find(script => script.src === url) || null;
+    }
+
+    function loadCSS(value, base) {
+        const url = assetURL(value, base);
+
+        if (responseAssets.css.has(url)) {
+            return responseAssets.css.get(url);
+        }
+
+        const existing = existingStylesheet(url);
+
+        if (existing) {
+            // A stylesheet already present in the document is reused.
+            // If it is still loading, wait for its terminal event.
+            if (existing.sheet) {
+                const promise = Promise.resolve();
+                responseAssets.css.set(url, promise);
+                return promise;
+            }
+
+            const promise = new Promise((resolve, reject) => {
+                existing.addEventListener('load', resolve, { once: true });
+                existing.addEventListener('error', () => {
+                    responseAssets.css.delete(url);
+                    reject(new Error('Failed to load stylesheet: ' + url));
+                }, { once: true });
+            });
+
+            responseAssets.css.set(url, promise);
+            return promise;
+        }
+
+        const promise = new Promise((resolve, reject) => {
+            const link = doc.createElement('link');
+
+            link.rel = 'stylesheet';
+            link.href = url;
+            link.onload = resolve;
+            link.onerror = () => {
+                responseAssets.css.delete(url);
+                reject(new Error('Failed to load stylesheet: ' + url));
+            };
+
+            doc.head.appendChild(link);
+        });
+
+        responseAssets.css.set(url, promise);
+        return promise;
+    }
+
+    function loadJS(value, base, type = 'classic') {
+        const url = assetURL(value, base);
+
+        if (!['classic', 'module'].includes(type)) {
+            throw new RequestError(
+                'assets',
+                'Unsupported JavaScript asset type: ' + type
+            );
+        }
+
+        const key = type + ':' + url;
+
+        if (responseAssets.js.has(key)) {
+            return responseAssets.js.get(key);
+        }
+
+        const existing = existingScript(url);
+
+        if (existing) {
+            const existingType =
+                existing.type.toLowerCase() === 'module'
+                    ? 'module'
+                    : 'classic';
+
+            if (existingType !== type) {
+                throw new RequestError(
+                    'assets',
+                    'JavaScript asset was already included with a different script type: ' + url
+                );
+            }
+
+            // Existing page scripts are treated as already registered. This
+            // avoids executing an asset a second time when it was included
+            // by the original page response.
+            const promise = Promise.resolve();
+            responseAssets.js.set(key, promise);
+            return promise;
+        }
+
+        const promise = new Promise((resolve, reject) => {
+            const script = doc.createElement('script');
+
+            if (type === 'module') {
+                script.type = 'module';
+            } else {
+                // Preserve the order in which classic scripts are appended.
+                script.async = false;
+            }
+
+            // Reuse a page nonce when the application uses nonce-based CSP.
+            const nonceSource = doc.querySelector('script[nonce]');
+            if (nonceSource?.nonce) script.nonce = nonceSource.nonce;
+
+            script.src = url;
+            script.onload = resolve;
+            script.onerror = () => {
+                responseAssets.js.delete(key);
+                reject(new Error('Failed to load JavaScript: ' + url));
+            };
+
+            doc.head.appendChild(script);
+        });
+
+        responseAssets.js.set(key, promise);
+        return promise;
+    }
+
+    function parseResponseAssets(response) {
+        const header = response.headers.get('X-Saqle-Assets');
+
+        if (!header) {
+            return { css: [], js: [] };
+        }
+
+        let assets;
+
+        try {
+            assets = JSON.parse(header);
+        } catch (error) {
+            throw new RequestError(
+                'assets',
+                'The server returned invalid X-Saqle-Assets metadata.',
+                error
+            );
+        }
+
+        if (!assets || typeof assets !== 'object' || Array.isArray(assets)) {
+            throw new RequestError('assets', 'Invalid X-Saqle-Assets structure.');
+        }
+
+        for (const type of ['css', 'js']) {
+            if (assets[type] === undefined) assets[type] = [];
+
+            if (
+                !Array.isArray(assets[type]) ||
+                !assets[type].every(url => typeof url === 'string' && url.trim())
+            ) {
+                throw new RequestError(
+                    'assets',
+                    'The ' + type + ' asset list must be an array of URLs.'
+                );
+            }
+        }
+
+        return assets;
+    }
+
+    // X-Saqle-Assets intentionally remains a pair of URL arrays. Since a
+    // URL cannot tell the browser whether a file is a classic script or an
+    // ES module, module assets may be declared in this optional companion
+    // header: { "/path/to/file.js": "module" }. Unlisted scripts are classic.
+    function parseResponseJSTypes(response, base) {
+        const header = response.headers.get('X-Saqle-JS-Types');
+
+        if (!header) return {};
+
+        let types;
+
+        try {
+            types = JSON.parse(header);
+        } catch (error) {
+            throw new RequestError(
+                'assets',
+                'Invalid X-Saqle-JS-Types metadata.',
+                error
+            );
+        }
+
+        if (!types || typeof types !== 'object' || Array.isArray(types)) {
+            throw new RequestError(
+                'assets',
+                'Invalid JavaScript asset type metadata.'
+            );
+        }
+
+        const normalized = {};
+
+        for (const [value, type] of Object.entries(types)) {
+            if (!['classic', 'module'].includes(type)) {
+                throw new RequestError(
+                    'assets',
+                    'Invalid JavaScript asset type for ' + value
+                );
+            }
+
+            normalized[assetURL(value, base)] = type;
+        }
+
+        return normalized;
+    }
+
+    async function loadResponseCSS(detail) {
+        if (!detail.assets) return;
+
+        const base = detail.response.url || location.href;
+
+        await Promise.all(
+            detail.assets.css.map(url => loadCSS(url, base))
+        );
+    }
+
+    async function loadResponseJS(detail) {
+        if (!detail.assets) return;
+
+        const base = detail.response.url || location.href;
+
+        // Sequential loading preserves the order of classic component
+        // scripts and ensures each script has executed before the next.
+        for (const value of detail.assets.js) {
+            const url = assetURL(value, base);
+            await loadJS(url, base, detail.jsTypes[url] || 'classic');
+        }
+    }
+
     function serverMessage(detail) {
         const message = detail.data?.message ??
             detail.data?.data?.message;
@@ -1131,6 +1402,8 @@
             filename: null,
             rawText: null,
             data: null,
+            assets: null,
+            jsTypes: {},
             status: null,
             error: null,
             ok: false,
@@ -1199,6 +1472,17 @@
             detail.filename = parsed.filename;
             detail.rawText = parsed.rawText ?? null;
 
+            if (detail.responseType === 'html') {
+                const assetBase = detail.response.url || location.href;
+                detail.assets = parseResponseAssets(detail.response);
+                detail.jsTypes = parseResponseJSTypes(detail.response, assetBase);
+
+                // CSS must be ready before the returned fragment is shown.
+                await loadResponseCSS(detail);
+
+                if (!isCurrent()) return;
+            }
+
             const validationRequested = attr(detail, 'validate') !== null;
 
             // The built-in field validation protocol expects a JSON
@@ -1232,6 +1516,14 @@
                 detail.responseType === 'html' && detail.contentUpdated;
 
             if (!isCurrent()) return;
+
+            if (detail.responseType === 'html' && detail.contentUpdated) {
+                // Component scripts may need to query the inserted fragment,
+                // so execute them only after the target has been updated.
+                await loadResponseJS(detail);
+
+                if (!isCurrent()) return;
+            }
 
             if (!detail.response.ok) {
                 throw new RequestError('http', serverMessage(detail));

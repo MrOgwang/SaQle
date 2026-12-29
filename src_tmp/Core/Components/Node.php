@@ -6,7 +6,6 @@ use SaQle\Core\Ui\{
      View, 
      PageManager
 };
-use SaQle\Http\Request\Execution\ActionExecutor;
 use SaQle\Http\Request\Request;
 use Throwable;
 
@@ -53,7 +52,9 @@ class Node {
      }
 
      private function set_parent_context(array $parent_props = [], array $parent_data = []){
+         
          $parent_context = new Context();
+         
          $parent_context->props()->replace($parent_props);
          $parent_context->data()->replace($parent_data);
 

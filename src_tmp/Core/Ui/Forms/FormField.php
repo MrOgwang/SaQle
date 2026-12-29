@@ -168,10 +168,10 @@ class FormField {
      ){
          if(!$append){
              $this->attributes['choices'] = $choices;
-             $this->attributes['type'] = 'select';
+             $this->attributes['type'] = $this->attributes['type'] ?? 'select';
          }else{
              $this->attributes['choices'] = array_merge($this->attributes['choices'] ?? [], $choices);
-             $this->attributes['type'] = 'select';
+             $this->attributes['type'] = $this->attributes['type'] ?? 'select';
          }
 
          return $this;

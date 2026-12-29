@@ -127,12 +127,6 @@ final class ActionExecutor {
          //resolve and initialize component
          $component = self::resolve_component($request->route->target, $request->route->method);
 
-         //keep track of executing component
-         Component::current($component);
-
-         //initialize component
-         $component->initialize($request);
-
          $request->target = $component;
 
          if(!$component->is_executable()){
@@ -140,6 +134,7 @@ final class ActionExecutor {
          }
          
          $controller = $component->get_controller();
+         
          $instance = new $controller();
 
          $args = array_values(new ParameterResolver($request)->resolve($instance, $component->get_method()));
@@ -151,9 +146,7 @@ final class ActionExecutor {
              throw new RuntimeException("The action: [".$component->get_method()."] of the controller: [".$controller."] does not return a Response object!");
          }
 
-         $component->context()->data()->replace($message->get_data());
-
-         $component->finalize($request);
+         $request->target->context()->data()->replace($message->get_data());
 
          return $message;
      }

@@ -60,8 +60,10 @@ class PageManager {
          $js_files  = $this->build($this->js, 'js', $js_cache_path);
 
          return [
-            'css'   => $css_files ? implode("\n", $this->assets_to_links($css_files, "css")) : '',
-            'js'    => $js_files ? implode("\n", $this->assets_to_links($js_files, "js")) : '',
+            'css' => $css_files,
+            'js' => $js_files,
+            'css_links' => $css_files ? implode("\n", $this->assets_to_links($css_files, "css")) : '',
+            'js_links' => $js_files ? implode("\n", $this->assets_to_links($js_files, "js")) : '',
             'meta'  => $this->meta,
             'title' => $this->title
          ];

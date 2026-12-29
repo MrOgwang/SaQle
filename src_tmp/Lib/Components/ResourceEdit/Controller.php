@@ -3,35 +3,35 @@ namespace SaQle\Lib\Components\ResourceEdit;
 
 use SaQle\Http\Message\Message;
 use SaQle\Core\Components\Abstracts\AbstractController;
+use SaQle\Core\Ui\Forms\FormUtils;
+use SaQle\Core\Exceptions\ValidationException;
 
 class Controller extends AbstractController { 
 
 	 public function get(int | string $id) : Message {
 
-	 	 $model = $this->context()->props()->get_or_fail('model'); 
+	 	 $model = request()->route->model_class;
 
 	 	 $object = $model::get()->where($model::get_pk_name()."__eq", $id)->first_or_fail();
 
 	 	 return Message::ok()->with('object', $object);
 	 }
 
-	 public function patch(int | string $id) : Message {
+	 public function patch(int | string $id, string $_bind) : Message {
 
-	 	 $form = session()->get('auto_form', $form); 
+	 	 $form = FormUtils::make_from_bind($_bind, "create");
 
-	 	 $incoming = request()->data->get_all();
+	     $form->submit(request());
 
-	 	 $data = array_intersect_key(
-             $incoming,
-             array_flip(array_keys($form->get_fields()))
-         );
+	     if(!$form->is_valid()){
+	     	 throw new ValidationException(context: [
+                 'errors' => $form->errors(),
+                 'input' => $form->values()
+             ]);
+	     }
 
-	 	 $saved = $model::update($data)->where($model::get_pk_name()."__eq", $id)->now();
+	     $updated = $form->update($id);
 
-		 return Message::redirect(route(resource_route_name("list", $model)))
-		 ->with('message', [
-		 	 'type' => 'success',
-		 	 'message' => 'Updated successfully!'
-		 ]);
+	     return Message::reload()->notify('success', 'Updated successfully!');
 	 }
 }

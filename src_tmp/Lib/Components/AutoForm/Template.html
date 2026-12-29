@@ -1,10 +1,11 @@
 <form method='POST' enctype='multipart/form-data'  class="flex h_center autoform">
+     <input type='hidden' name='_bind' value='{{ $bind }}'/>
      @if($form->get_mode() === "create")
      <input type='hidden' name='_method' value='POST'/>
      @else
      <input type='hidden' name='_method' value='PATCH'/>
      @if($pk && $object)
-     <input type='hidden' name='pk' value='{{ $object->{$pk} }}'/>
+     <input type='hidden' name='_pk' value='{{ $object?->{$pk} }}'/>
      @endif
      @endif
      @csrf

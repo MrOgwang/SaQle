@@ -12,9 +12,9 @@ class Controller extends AbstractController {
 	 	 return Message::ok();
 	 } 
 
-	 public function post() : Message {
+	 public function post(string $_bind) : Message {
 
-	     $form = FormUtils::make_from_bind($this->context()->props()->get_or_fail('bind'), "create");
+	     $form = FormUtils::make_from_bind($_bind, "create");
 
 	     $form->submit(request());
 

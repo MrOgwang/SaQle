@@ -136,12 +136,6 @@ class Component {
 
      }
 
-     public function finalize(Request $request){
-         if($this->def){
-             $this->def->finalize();
-         }
-     }
-
      public function get_selected_template_name() : ?string {
          return $this->selected_template_name;
      }

@@ -55,8 +55,9 @@ final class Definition extends AbstractDefinition {
              }
          }
 
-         $this->context()->props()->set('form', $form);
-         $this->context()->props()->set('pk', $pk);
+         $this->props()->set('form', $form);
+         $this->props()->set('pk', $pk);
+         $this->props()->set('bind', $bind);
      } 
 }
 

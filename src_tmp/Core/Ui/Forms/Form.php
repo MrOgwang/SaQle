@@ -39,6 +39,9 @@ final class Form {
      //custom save handler
      private array $save_handler = [];
 
+     //custom update handler
+     private array $update_handler = [];
+
      //form submission instance
      private ?FormSubmission $submission = null;
 
@@ -276,6 +279,27 @@ final class Form {
      }
 
      /**
+      * Set a custom update handler for this form.
+      * 
+      * @param string $class - the class name
+      * @param string $method - the save method on given class
+      * */
+     public function update_with(string $class, string $method) : static {
+
+         if(!class_exists($class)){
+             throw new RuntimeException("The update handler class [{$class}] does not exist!");
+         }
+
+         if(!method_exists($class, $method)){
+             throw new RuntimeException("The update handler method [{$method}] not found in class [{$class}]!");
+         }
+
+         $this->update_handler = [$class, $method];
+
+         return $this;
+     }
+
+     /**
       * Handle form submission
       * */
       public function submit(Request $request) : FormSubmission {
@@ -372,5 +396,24 @@ final class Form {
          $handler = resolve($class);
 
          return $handler->$method($data);
+     }
+
+     public function update(string $pk) : mixed {
+
+         $data = $this->validated();
+
+         if(!$this->update_handler){
+
+             $model = $this->model_class;
+
+             return $model::update($data)->where($model::get_pk_name()."__eq", $pk)->now();
+         }
+
+         $class = $this->save_handler[0];
+         $method = $this->save_handler[1];
+
+         $handler = resolve($class);
+
+         return $handler->$method($data, $pk);
      }
 }

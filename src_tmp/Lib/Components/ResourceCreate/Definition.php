@@ -25,9 +25,9 @@ final class Definition extends AbstractDefinition {
          $form_name = $resource->create()->get_attribute("form", "default_form");
          $bind = $model_name.":".$form_name;
 
-         $this->context()->props()->set('model', $model);
-         $this->context()->props()->set('resource', $this->resource($model));
-         $this->context()->props()->set('bind', $bind);
+         $this->props()->set('model', $model);
+         $this->props()->set('resource', $this->resource($model));
+         $this->props()->set('bind', $bind);
      }
 
 }

@@ -292,14 +292,6 @@ protected function initialize(array $props = []) : void
 ```
 Initializes the component with the supplied properties. Component properties include those provided when a component is declared in UI via the `<ui:component/>` tag.
 
-##### `finalize()`	
-
-```php
-public function finalize() : void
-```
-
-Provides a lifecycle hook for final component setup.
-
 ##### `path(?string $append)`
 
 ```php
