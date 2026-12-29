@@ -330,7 +330,7 @@ class MakeMigrations extends Command {
              foreach($added_columns as $ac => $acv){
                  $columns_def = "";
                  foreach($acv['columns'] as $acdef_key => $acdef_val){
-                    $columns_def .= "\t\t\t\t\t\t'".$acdef_key."' => '".$acdef_val."',\n";
+                    $columns_def .= "\t\t\t\t\t\t'".$acdef_key."' => ".var_export($acdef_val, true).",\n";
                  }
                  $up .= "\t\t\t\t['action' => 'add_columns', 'params' => ['name' => '".$acv['name']."', 'model' => '".$acv['model']."', 'columns' => [\n".$columns_def."\t\t\t\t]]],\n";
                  $down .= "\t\t\t\t['action' => 'drop_columns', 'params' => ['name' => '".$acv['name']."', 'model' => '".$acv['model']."', 'columns' => [\n".$columns_def."\t\t\t\t]]],\n";
@@ -344,7 +344,7 @@ class MakeMigrations extends Command {
              foreach($removed_columns as $rc => $rcv){
                  $columns_def = "";
                  foreach($rcv['columns'] as $rcdef_key => $rcdef_val){
-                    $columns_def .= "\t\t\t\t\t\t'".$rcdef_key."' => '".$rcdef_val."',\n";
+                    $columns_def .= "\t\t\t\t\t\t'".$rcdef_key."' => ".var_export($rcdef_val, true).",\n";
                  }
                  $up .= "\t\t\t\t['action' => 'drop_columns', 'params' => ['name' => '".$rcv['name']."', 'model' => '".$rcv['model']."', 'columns' => [\n".$columns_def."\t\t\t\t]]],\n";
                  $down .= "\t\t\t\t['action' => 'add_columns', 'params' => ['name' => '".$rcv['name']."', 'model' => '".$rcv['model']."', 'columns' => [\n".$columns_def."\t\t\t\t]]],\n";
@@ -497,7 +497,7 @@ class MakeMigrations extends Command {
              $mfields = $m::get_fields();
 
              foreach($mfields as $mfn => $mfv){
-                 $mfvdef = $dbdriver->translate_field_definition($mfv->get_definition());
+                 $mfvdef = $mfv->get_definition();
 
                  if($mfvdef){
                      $db_col_name = $mfv->get_column();
@@ -566,10 +566,13 @@ class MakeMigrations extends Command {
              $mfields = $m::get_fields();
              $fields_template.= "\t\t\t'".$n."' => [\n";
              foreach($mfields as $mfn => $mfv){
+                 $def = var_export($mfv->get_definition(), true);
+                 
                  $db_col_name = $mfv->get_column();
+
                  $fields_template .= "\t\t\t\t'".$db_col_name."' => [\n";
                  $fields_template .= "\t\t\t\t\t'field' => '".$mfv::class."',\n";
-                 $fields_template .= "\t\t\t\t\t'def' => '".$dbdriver->translate_field_definition($mfv->get_definition())."',\n";
+                 $fields_template .= "\t\t\t\t\t'def' => ".$def.",\n";
                  $fields_template .= "\t\t\t\t\t'params' => [\n"; 
 
                  $params = [];

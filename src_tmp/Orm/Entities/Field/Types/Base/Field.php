@@ -14,6 +14,7 @@ use SaQle\Orm\Entities\Field\Attributes\{
 	 FormControl
 };
 use ReflectionClass;
+use BackedEnum;
 
 class Field implements IField {
 
@@ -228,7 +229,22 @@ class Field implements IField {
 	 	 return $this->render_callback;
 	 }
 
-	 protected function get_properties_with_attribute(string $attribute_class){
+	 protected function normalize_value(mixed $value): mixed {
+
+	     if($value instanceof BackedEnum){
+	         return $value->value;
+	     }
+
+	     if(is_array($value)){
+	         foreach($value as $key => $item){
+	             $value[$key] = $this->normalize_value($item);
+	         }
+	     }
+
+	     return $value;
+	 }
+
+	 protected function get_properties_with_attribute(string $attribute_class) : array {
 	 	 
 	 	 $reflection = new ReflectionClass($this);
 	     $result = [];
@@ -245,19 +261,21 @@ class Field implements IField {
 	         $key = $attribute_instance->get_key() ?? $property->getName();
 	         $value = $property->getValue($this);
 
-	         $result[$key] = $value;
+	         $result[$key] = $this->normalize_value($value);
 	     }
 
 	     return $result;
 	 }
 
-	 public function get_definition(): ?object {
+	 public function get_definition(): ?array{
+	 	 
 	 	 $is_field = $this instanceof VirtualField || ($this instanceof RelationField && $this->navigation) ? false : true;
+	     
 	     if (!$is_field) {
 	         return null;
 	     }
 
-	     return (object)$this->get_properties_with_attribute(FieldDefinition::class);
+	     return $this->get_properties_with_attribute(FieldDefinition::class);
 	 }
 
 	 public function get_form_field_attrs() : array {

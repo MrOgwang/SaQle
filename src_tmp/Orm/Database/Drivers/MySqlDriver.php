@@ -12,6 +12,7 @@ use SaQle\Core\Exceptions\Model\{
      TableRenameOperationFailedException,
      TableCreateOperationFailedException
 };
+use Exception;
 use PDO;
 
 class MySqlDriver extends DbDriver {
@@ -353,10 +354,12 @@ class MySqlDriver extends DbDriver {
               * Only add columns that are not presently existing on this table.
               * */
              $columns_to_add = [];
+
              foreach($columns as $col_name => $col_def){
-                if(!$this->check_column_exists($table, $col_name)){
-                    $columns_to_add[] = $col_def;
-                }
+                 if(!$this->check_column_exists($table, $col_name)){
+                     $def = $this->translate_field_definition($col_def !== null ? (object)$col_def : null);
+                     $columns_to_add[] = $def;
+                 }
              }
             
              $definitions = array_map(function($c){
@@ -367,7 +370,7 @@ class MySqlDriver extends DbDriver {
              $sql = "ALTER TABLE $table $definitions";
              $data = null;
              return $this->execute($sql, $data)['response'];
-         }catch(\Exception $e){
+         }catch(Exception $e){
             throw $e;
          }
      }
@@ -545,12 +548,13 @@ class MySqlDriver extends DbDriver {
      	 }
      }
 
-     /**
-      * Translate a framework field definiton to sql statement
-      * */
+     // Translate a framework field definiton to sql statement 
      public function translate_field_definition(?object $def = null) : string {
-     	 if(!$def)
+     	 
+         if(!$def)
      	 	 return "";
+
+         $def->type = ColumnType::from($def->type);
 
          $column_type = $this->resolve_db_column_type($def->type, $def);
 
@@ -591,7 +595,7 @@ class MySqlDriver extends DbDriver {
                      'statement_error_code' => $error_code
                  ]);
              }
-         }catch(\Exception $e){
+         }catch(Exception $e){
              throw $e;
          }
 
@@ -599,18 +603,20 @@ class MySqlDriver extends DbDriver {
      }
 
      //Create a database table from migration
-     public function create_table_from_migration(string $table, array $column_sqls, bool $temporary = false){
-         return $this->create_table($table, implode(", ", $column_sqls), $temporary);
+     public function create_table_from_migration(string $table, array $columns, bool $temporary = false){
+
+         $defs = array_map(fn($c) => $this->translate_field_definition((object)$c), $columns);
+         
+         return $this->create_table($table, implode(", ", $defs), $temporary);
      }
 
      //create table from model class
      public function create_table_from_model(string $table, string $model_class, bool $temporary = false){
      	 
-     	 $defs = [];
-     	 $fields = $model_class::get_fields();
-     	 foreach($fields as $f){
-     	 	 $defs[] = $this->translate_field_definition($f->get_definition());
-     	 }
+         $defs = array_map(function ($f){
+             $def = $f->get_definition();
+             return $this->translate_field_definition($def !== null ? (object)$def : null);
+         }, $model_class::get_fields());
 
          return $this->create_table($table, implode(", ", $defs), $temporary);
      }

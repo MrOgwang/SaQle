@@ -170,6 +170,6 @@ abstract class DbDriver {
     abstract protected function resolve_db_column_type(ColumnType $type, object $context) : string;
     abstract public function translate_field_definition(?object $def = null) : string;
     
-    abstract public function create_table_from_migration(string $table, array $column_sqls, bool $temporary = false);
+    abstract public function create_table_from_migration(string $table, array $columns, bool $temporary = false);
     abstract public function create_table_from_model(string $table, string $model_class, bool $temporary = false);
 }

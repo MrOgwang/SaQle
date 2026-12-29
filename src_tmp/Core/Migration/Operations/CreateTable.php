@@ -11,9 +11,9 @@ class CreateTable implements MigrationOperation {
 
      }
 
-     private function extract_field_defs(array $schema, string $table): array {
+     private function extract_field_defs(array $schema, string $table): ?array {
          if (!isset($schema[$table])) {
-             return [];
+             return null;
          }
 
          return array_filter(array_map(fn($field) => $field['def'], $schema[$table]));
@@ -26,6 +26,10 @@ class CreateTable implements MigrationOperation {
          $this->cli->info("Attempting to create table: {$name}!\n");
 
          $field_defs = $this->extract_field_defs($snapshot->get_model_fields(), $name);
+
+         if($field_defs === null){
+             return false;
+         }
          
          if(!$dbdriver->create_table_from_migration($name, $field_defs)){
 
