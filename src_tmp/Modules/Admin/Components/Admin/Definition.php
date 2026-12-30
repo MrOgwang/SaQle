@@ -9,6 +9,12 @@ use SaQle\Admin\{
      Platform
 };
 use SaQle\Auth\Context\ActorContext;
+use SaQle\Core\Components\Config\{
+    DependencyConfig,
+    TemplateConfig,
+    ThemeConfig,
+    RoutesConfig
+};
 
 final class Definition extends AbstractDefinition {
 

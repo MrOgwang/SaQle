@@ -3,6 +3,12 @@ namespace SaQle\Lib\Components\Error;
 
 use SaQle\Core\Components\Abstracts\AbstractDefinition;
 use SaQle\Http\HttpStatus;
+use SaQle\Core\Components\Config\{
+    DependencyConfig,
+    TemplateConfig,
+    ThemeConfig,
+    RoutesConfig
+};
 
 final class Definition extends AbstractDefinition {
 	 protected function initialize(array $props = []) : void { 

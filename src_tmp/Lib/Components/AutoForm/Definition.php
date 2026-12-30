@@ -7,6 +7,12 @@ use SaQle\Core\Ui\Forms\{
      FormContext,
      Form
 };
+use SaQle\Core\Components\Config\{
+    DependencyConfig,
+    TemplateConfig,
+    ThemeConfig,
+    RoutesConfig
+};
 use RuntimeException;
 
 final class Definition extends AbstractDefinition {

@@ -10,6 +10,12 @@ use SaQle\Admin\{
      Admin
 };
 use SaQle\Core\Ui\Forms\FormContext;
+use SaQle\Core\Components\Config\{
+    DependencyConfig,
+    TemplateConfig,
+    ThemeConfig,
+    RoutesConfig
+};
 
 final class Definition extends AbstractDefinition {
 

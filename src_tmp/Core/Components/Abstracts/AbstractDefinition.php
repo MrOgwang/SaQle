@@ -7,6 +7,12 @@ use SaQle\Core\Components\{
      Context,
      Component
 };
+use SaQle\Core\Components\Config\{
+    DependencyConfig,
+    TemplateConfig,
+    ThemeConfig,
+    RoutesConfig
+};
 use SaQle\Core\Data\Data;
 use ReflectionClass;
 
@@ -49,10 +55,10 @@ abstract class AbstractDefinition {
 
      /**
       * If a component has multiple template variations,
-      * return which to display
+      * configure which template to use and how
       * */
-     public function template(Request $request): ?string {
-         return null;
+     public function template(TemplateConfig $config, Request $request) {
+         
      }
 
      /**

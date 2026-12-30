@@ -162,6 +162,12 @@ namespace {$namespace};
 
 use SaQle\Core\Components\Abstracts\AbstractDefinition;
 use SaQle\Http\Request\Request;
+use SaQle\Core\Components\Config\{
+     DependencyConfig,
+     TemplateConfig,
+     ThemeConfig,
+     RoutesConfig
+};
 
 class Definition extends AbstractDefinition {
 
@@ -174,8 +180,8 @@ class Definition extends AbstractDefinition {
      }
 
      //template selection
-     public function template(Request \$request): ?string {
-         return null;
+     public function template(TemplateConfig \$config, Request \$request) {
+         
      }
 
      //declare dependencies

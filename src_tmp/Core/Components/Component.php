@@ -8,6 +8,7 @@ use SaQle\Core\Ui\PageManager;
 use ReflectionClass;
 use ReflectionProperty;
 use SaQle\Http\Request\Request;
+use SaQle\Core\Components\Config\TemplatePosition;
 
 class Component {
 
@@ -74,9 +75,14 @@ class Component {
      //the component context
      private Context $context;
 
+     //the component configuration object
+     private ComponentConfig $config;
+
      private string $selected_template_path = "";
 
      private ?string $selected_template_name = null;
+
+     private array $selected_template = [];
 
      private bool $initialized = false;
 
@@ -93,6 +99,8 @@ class Component {
          $this->source_owner = $this->owner;
 
          $this->context = new Context();
+
+         $this->config = new ComponentConfig();
      }
 
      public static function current(?Component $component = null): ?static {
@@ -107,7 +115,12 @@ class Component {
      public function initialize(Request $request, array $props = []){
 
          $this->selected_template_path = path_join([config('base_path'), $this->compiled_template_path]);
-         
+
+         $this->selected_template = [
+             'templates' => [$this->selected_template_path],
+             'insert'    => null
+         ];
+
          if($this->definition){
 
              $def_class = $this->definition;
@@ -115,9 +128,16 @@ class Component {
 
              if($this->has_many_templates()){
 
-                 $t = $def->template($request);
+                 $template_config = $this->config->template();
+
+                 $def->template($template_config, $request);
+
+                 $t = $template_config->get_template();
+                 $insert_point = $template_config->get_insert_position();
 
                  if($t){
+
+                     $main_template_path = $this->selected_template_path;
 
                      $this->selected_template_name = $t;
 
@@ -125,6 +145,19 @@ class Component {
                          config('base_path'),
                          $this->template_variations[strtolower($this->selected_template_name)]['compiled_template_path']
                      ]); 
+
+                     $this->selected_template = [
+                         'templates' => [$this->selected_template_path],
+                         'insert'    => null
+                     ];
+
+                     if($insert_point !== TemplatePosition::MAIN){
+
+                         $this->selected_template = [
+                             'templates' => [$main_template_path, $this->selected_template_path],
+                             'insert'    => $insert_point
+                         ];
+                     }
                  }
              }
 
@@ -134,6 +167,10 @@ class Component {
 
          $this->initialized = true;
 
+     }
+
+     public function get_selected_template() : array {
+         return $this->selected_template;
      }
 
      public function get_selected_template_name() : ?string {
@@ -547,33 +584,5 @@ class Component {
          }
 
          return false;
-     }
-
-     /**
-      * Get to render template path. This is the compiled template path
-      * or compiled template variation.
-      * */
-     public function get_rendered_template(Request $request){
-
-         $template_path = $this->compiled_template_path;
- 
-         $template = null;
- 
-         if($this->has_many_templates() && $this->definition){
-
-             $template_name = $definition->template($request);
-
-             if($template_name){
-
-                 $template_name = strtolower($template_name);
-
-                 $compiled_template_path = $this->component->get_template_variations()[$template_name]['compiled_template_path'] ?? $compiled_template_path;
-
-                 $compiled_template_path = path_join([config('base_path'), $compiled_template_path]);
-             }
-         }
-
-         return [$template, $template_path];
-
      }
 }

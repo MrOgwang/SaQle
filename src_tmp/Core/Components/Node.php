@@ -75,7 +75,8 @@ class Node {
          $page_manager->add_css($css);
          $page_manager->add_js($js);
          
-         $view = new View($this->component->get_selected_template_path()); 
+         $selected_templates = $this->component->get_selected_template();
+         $view = new View($selected_templates); 
 
          $view->set_context($this->component->context()->expose());
          

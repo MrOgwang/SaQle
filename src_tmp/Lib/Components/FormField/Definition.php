@@ -9,6 +9,12 @@ use SaQle\Core\Ui\Forms\{
      FormField as FormFieldContainer,
      FormFieldsCompiler
 };
+use SaQle\Core\Components\Config\{
+    DependencyConfig,
+    TemplateConfig,
+    ThemeConfig,
+    RoutesConfig
+};
 use RuntimeException;
 
 final class Definition extends AbstractDefinition {
@@ -111,12 +117,16 @@ final class Definition extends AbstractDefinition {
          return $file_name;
      } 
 
-     public function template(Request $request): ?string {
+     public function template(TemplateConfig $config, Request $request) {
 
          $field = $this->props()->get_or_fail('field');
 
-         $name = $this->make_file_name($field->type);
-
+         $name = match($field->type){
+             'datetime-local' => 'DateTimeLocal',
+             'textarea'       => 'TextArea',
+             default          =>  $this->make_file_name($field->type)
+         };
+         
          $path = path_join([ 
              $this->path('Templates'),
              $name,
@@ -124,13 +134,7 @@ final class Definition extends AbstractDefinition {
          ]);
 
          if(file_exists($path)){
-             return $name;
+             $config->template($name)->replace_main();
          }
-
-         return match($field->type){
-             'datetime-local' => 'DateTimeLocal',
-             'textarea'       => 'TextArea',
-             default          => null
-         };
      }
 }
