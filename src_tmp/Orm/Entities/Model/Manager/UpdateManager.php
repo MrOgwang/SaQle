@@ -4,34 +4,34 @@ declare(strict_types = 1);
 namespace SaQle\Orm\Entities\Model\Manager;
 
 use SaQle\Core\Exceptions\Model\UpdateOperationFailedException;
-use SaQle\Orm\Entities\Model\Manager\Containers\DataContainer;
-use SaQle\Core\Assert\Assert;
 use SaQle\Orm\Query\References\QueryReferenceMap;
 use SaQle\Orm\Query\Helpers\FilterManager;
-use SaQle\Orm\Entities\Model\Manager\Utils\{EventUtils, ImageUtils};
+use SaQle\Orm\Entities\Model\Manager\Utils\{
+	 EventUtils, 
+	 ImageUtils,
+	 SaveUtils
+};
 use SaQle\Core\Events\ModelEventPhase;
 use SaQle\Orm\Entities\Model\Schema\Model;
+use SaQle\Core\Files\Commits\FileCommitCoordinator;
+use SaQle\Core\Files\Storage\TempStorage;
 use Exception;
 
 class UpdateManager extends QueryManager {
-	 use ImageUtils, EventUtils;
+	 use ImageUtils, EventUtils, SaveUtils;
 	 
 	 use FilterManager {
 		 FilterManager::__construct as private __filterConstruct;
 	 }
 
-     private array $clean_data;
-	 private DataContainer $container;
+	 //NOTE: this is used when filtering
 	 private ?QueryReferenceMap $query_reference_map = null;
 
-	 public function __construct(Model $model, array $data){
-	 	 Assert::isNonEmptyMap($data, "The data to update is not properly defined!");
-	 	 
+	 private bool $multiple = false;
+
+	 public function __construct(Model $model, bool $multiple = false){
+	 
 	 	 parent::__construct($model);
-
-         $this->container  = new DataContainer();
-
-	 	 $this->container->data = $data;
 
 	 	 $this->setup_query_reference_map(
 		 	 table_name:    $this->model->table->get_table_name(),
@@ -44,13 +44,9 @@ class UpdateManager extends QueryManager {
 
 		 $this->__filterConstruct();
 
-		 [$clean_data, $file_data] = $this->model->get_update_data($this->container->data, []);
-		 
-		 $this->container->files = $file_data;
-		 
-		 $this->clean_data = $clean_data;
-
 		 $this->dbdriver->set_update_query($this);
+
+		 $this->multiple = $multiple;
 	 }
 
 	 protected function after_where(string $field_name, $value){
@@ -61,11 +57,8 @@ class UpdateManager extends QueryManager {
 	 	 return $this->query_reference_map;
 	 }
 
-	 public function get_clean_data(){
-	 	return $this->clean_data;
-	 }
-
 	 public function now(){
+
 	 	 try{
 	 	 	 //connect to the database
 	 	 	 $this->dbdriver->connect_with_database();
@@ -74,7 +67,7 @@ class UpdateManager extends QueryManager {
 	 	 	 $query_info = $this->get_query_info();
 
 	 	 	 //send a pre update signal to observers
-		 	 $named_args = $this->get_named_args('update', $query_info, null, null, $this->clean_data, $this->container->files);
+		 	 $named_args = $this->get_named_args('update', $query_info, null, null, $this->get_data(), $this->get_files());
 	 	     $this->dispatch_event($this->model::class, ModelEventPhase::UPDATING, $named_args, resolve('request')->user);
 
              //execute
@@ -88,12 +81,27 @@ class UpdateManager extends QueryManager {
 			 	 ]);
 			 }
 
-			 //save files
-			 //$this->auto_save_files(array_values($this->container->files));
+			 //fetch the newly updated rows: rowCount returns the number of updated rows.
+			 $rows = $this->model::class::get()->set_raw_filters($this->get_raw_filters())->all();
 
-			 //get updates
-		 	 $updateddata = $this->model::class::get()->set_raw_filters($this->get_raw_filters())->all();
-		 	 $result = $statement->rowCount() > 0 ? $updateddata : ($updateddata[0] ?? false);
+			 //commit the files if any.
+			 $updated_rows = [];
+
+			 foreach($rows as $row){
+
+			 	 $file_commiter = new FileCommitCoordinator();
+
+			 	 $file_commiter->commit($this->model, $this->get_files(), $row);
+
+			 	 $saved_files = $file_commiter->get_comitted_files();
+
+			 	 $updated_rows[] = $this->update_files($row, $saved_files);
+			 }
+
+			 //Cleanup session directory
+             TempStorage::cleanup_session($this->get_upload_session());
+
+		 	 $result = $this->multiple ? $updated_rows : ($updated_rows[0] ?? false);
 
 		 	 //send a post update signal to observers
 		 	 $this->dispatch_event($this->model::class, ModelEventPhase::UPDATED, $named_args, resolve('request')->user, $result);

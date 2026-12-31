@@ -2,13 +2,11 @@
 
 namespace SaQle\Core\Files\Commits;
 
-use SaQle\Core\Files\Storage\TempStorage;
-
 final class FileCommitCoordinator {
     
      protected array $committed = [];
 
-     public function commit(object $model, array $files, string $session, mixed $row): void {
+     public function commit(object $model, array $files, mixed $row): void {
 
          foreach($files as $field_name => $refs){
 
@@ -29,9 +27,6 @@ final class FileCommitCoordinator {
                  'commits' => $commits
              ];
          }
-
-         //Cleanup session directory
-         TempStorage::cleanup_session($session);
      }
 
      public function rollback(): void {

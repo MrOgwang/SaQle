@@ -50,8 +50,16 @@ abstract class Model implements ITableSchema, IModel, JsonSerializable {
 	 private static bool $from_database = false;
 
      /**
+      * When updating data, most often you will only be updating
+      * a few fields out of all the model fields.
+      * 
+      * Turn this on when performing updates
+      * */
+     private static bool $is_updating = false;
+
+     /**
       * A key => value array of raw model data: keys are field names.
-      * Values may be simple, other model objects or arrays of model objects
+      * Values may be simple, other model objects or model collections
       * */
      private array $data = [];
 
@@ -67,7 +75,7 @@ abstract class Model implements ITableSchema, IModel, JsonSerializable {
       * file_upload_session - a unique id generated per model instance. used when committing files later
       * references - the generated file references after temporary save
       * */
-     private array $files = [
+     private array $files = [ 
      	 'file_upload_session' => '',
      	 'references' => []
      ];
@@ -104,39 +112,44 @@ abstract class Model implements ITableSchema, IModel, JsonSerializable {
 	 	 /**
 	 	  * if a model instance is not created from static and from database,
 	 	  * the field values must be provided in the constructor
+          * 
+          * Pass in the $is_updating marker to allow for partial
+          * data
 	 	  * */
 	 	 if(!self::$from_static_method && !self::$from_database){
-	 	 	 $kwargs = $this->initialize_model_data($kwargs);
-         }
+	 	 	 
+             $this->initialize_model_data($kwargs, self::$is_updating);
 
+             //turn $is_updating off when initialization is complete
+             self::$is_updating = false;
+         }
          /**
           * If the model instance is being hydrated from the database,
           * convert the file values into StoredFile objects
           * */
-         if(self::$from_database){
-             $kwargs = $this->format_data($kwargs);
+         elseif(self::$from_database){
+             $kwargs = $this->map_columns_to_fields($kwargs);
 
              $kwargs = $this->convert_file_fields($kwargs);
-         }
 
-         $this->data = $kwargs;
+             $this->data = $kwargs;
+         }
+         
 	 	 $this->readonly = self::$from_static_method;
+
          self::$from_static_method = false;
      }
 
-     public function initialize_model_data(array $data, bool $return = true){
+     public function initialize_model_data(array $data, bool $is_updating = false){
      	 
          Assert::isNonEmptyMap($data, "The data provided is not properly defined!");
-
-         //convert columns to fields
-     	 $data = $this->format_data($data);
 
          //ensure all the data keys are field names defined on model
  	 	 $this->assert_correct_fields($data);
 
  	 	 //fill in defaults for all the fields that haven't been provided
-         $this->fill_defaults($data);
-
+         $this->fill_defaults($data, $is_updating);
+ 
          //normalize values
          $this->run_data_normalization($data);
 
@@ -146,8 +159,10 @@ abstract class Model implements ITableSchema, IModel, JsonSerializable {
          //compute missing values
          $this->fill_computed_values($data);
 
-         //make sure data is provided for all the required fields
-         $this->assert_required_fields($data);
+         //make sure data is provided for all the required fields. Don't run this when updating
+         if(!$is_updating){
+             $this->assert_required_fields($data);
+         }
 
          //transform values
          $this->run_data_transformation($data);
@@ -157,9 +172,6 @@ abstract class Model implements ITableSchema, IModel, JsonSerializable {
 
          //save files to temporary holding
          $this->save_model_files($data);
-
-         if($return)
-         	 return $data;
 
          $this->data = $data;
      }
@@ -325,55 +337,6 @@ abstract class Model implements ITableSchema, IModel, JsonSerializable {
          }
 
 	     $this->files['file_upload_session'] = $session;
-	 }
-
-     private function rename_uploaded_files($field, &$clean_data, $file_key, $data_state = null){
-	 	$original_clean_data = $clean_data;
-	 	if(is_array($clean_data[$file_key]['name'])){
-             foreach($clean_data[$file_key]['name'] as $n_index => $n){
-                 $clean_data[$file_key]['name'][$n_index] = $field->rename(
-                 	$data_state ? $data_state : $original_clean_data, 
-                 	$clean_data[$file_key]['name'][$n_index], 
-                 	$n_index
-                 );
-             }
-         }else{
-             $clean_data[$file_key]['name'] = $field->rename(
-             	$data_state ? $data_state : $original_clean_data, 
-             	$clean_data[$file_key]['name']
-             );
-         }
-	 }
-
-	 private function prepare_file_data(&$clean_data, $data_state = null){
-	 	 /**
-	 	  * Prepare files data: Only the file names will be saved in db.
-	 	  * 1. Rename the files using the rename callback that was provided on the model if any
-	 	  * 2. Get the file path using the path callback that was provided on the model if any.
-	 	  * 3. Reset the file values in clean data to file names only
-	 	  * */
-	 	 $file_data = [];
-	 	 foreach($this->table->get_file_field_names() as $ffn){
-	 	 	$db_col = $this->table->get_field_column_refs()[$ffn];
-	 	 	#if the file exists.
-	 	 	if(isset($clean_data[$db_col]) && is_array($clean_data[$db_col])){
-	 	 		 $file_config = [
-	 	 		 	 'crop_dimensions'   => $this->table->get_clean_fields()[$ffn]->crop_dimensions, 
-	 	 		     'resize_dimensions' => $this->table->get_clean_fields()[$ffn]->resize_dimensions
-	 	 		 ];
-
-	 	 		 //rename files
-	 	 		 $this->rename_uploaded_files($this->table->get_clean_fields()[$ffn], $clean_data, $db_col, $data_state);
-
-	 	 		 //get the file path
-	 	 		 $file_config['path'] = $this->table->get_clean_fields()[$ffn]->path($data_state ? $data_state : $clean_data);
-	 			 $file_data[$db_col] = (Object)['file' => $clean_data[$db_col], 'config' => $file_config];
-
-	 			 //reset the file value in clean data to file names only.
-	     	     $clean_data[$db_col] = is_array($clean_data[$db_col]['name']) ? implode("~", $clean_data[$db_col]['name']) : $clean_data[$db_col]['name'];
-	 	 	}
-	 	 }
-	 	 return $file_data;
 	 }
 
      private function assert_field_exists(string $field_name, bool $strict = false) : void {
@@ -633,47 +596,23 @@ abstract class Model implements ITableSchema, IModel, JsonSerializable {
      }
 
      /**
-      * Takes in a key => value array of data and converts all the keys to column names or field names
-      * depending on the keytype setting.
+      * When a model is hydrated from the database, the associative array row comes
+      * with database column names. 
       * 
-      * @param array $data - the data to convert
-      * @param string $keytype - fields or columns
+      * These should be mapped to the model field names.
       * 
       * */
-     private function format_data(array $data, string $keytype = 'fields'){
-     	 
-         $formatted_values = [];
+     private function map_columns_to_fields(array $row){
 
- 	     $db_columns = $this->table->get_field_column_refs();
- 	     $db_columns_flip = array_flip($db_columns);
-	 	 foreach($data as $k => $v){
-	 	 	 $field_name = null;
-	 	 	 $col_name   = null;
-	 	 	 if(array_key_exists($k, $db_columns)){
-	 	 	 	 $field_name = $k;
-	 	 	 	 $col_name = $db_columns[$k];
-	 	 	 }
+         $mapped = [];
 
-	 	 	 if(!$field_name && !$col_name){
-	 	 	 	 if(array_key_exists($k, $db_columns_flip)){
-	 	 	 	     $col_name = $k;
-	 	 	 	     $field_name = $db_columns_flip[$k];
-	 	 	     }
-	 	 	 }
+         foreach($this->table->get_field_column_refs() as $field => $column){
+             if(array_key_exists($column, $row)){
+                 $mapped[$field] = $row[$column];
+             }
+         }
 
-	 	 	 if(!$field_name && !$col_name){
-	 	 	 	 $formatted_values[$k] = $v;
-	 	 	 	 continue;
-	 	 	 }
-
-	 	 	 if($keytype === 'fields'){
-	 	 	 	 $formatted_values[$field_name] = $v;
-	 	 	 }else{
-	 	 	 	 $formatted_values[$col_name] = $v;
-	 	 	 }
-	 	 }
-
-	 	 return $formatted_values;
+         return $mapped;
      }
 
      /**
@@ -701,22 +640,36 @@ abstract class Model implements ITableSchema, IModel, JsonSerializable {
      	 }
      }
 
-     private function fill_defaults(array &$data){
-     	
-     	 foreach($this->table->get_clean_fields() as $f){
-     	 	 if(!in_array($f->get_name(), $this->table->get_defined_field_names())){
-     	 	 	 continue;
-     	 	 }
+     /**
+      * When initializing a model with data, most often you will not provide values
+      * for every field. 
+      * 
+      * Filling defaults ensure that by the time model initializing completes,
+      * all the model fields are filled.
+      * */
+     private function fill_defaults(array &$data, bool $is_updating){
+     	 if(!$is_updating){
+             $this->fill_insert_defaults($data);
+         }else{
+             $this->fill_update_defaults($data);
+         }
+     }
 
-     	 	 if(!array_key_exists($f->get_name(), $data)){
-     	 	 	 if($f->is_primary()){
-     	 	 	 	 $data[$f->get_name()] = $this->table->get_pk_type() === 'UUID' ? Str::guid() : 1;
-     	 	 	 	 continue;
-     	 	 	 }
+     private function fill_insert_defaults(array &$data){
+         foreach($this->table->get_clean_fields() as $f){
+             if(!in_array($f->get_name(), $this->table->get_defined_field_names())){
+                 continue;
+             }
 
-     	 	 	 $data[$f->get_name()] = $f->get_default();
-     	 	 }
-     	 }
+             if(!array_key_exists($f->get_name(), $data)){
+                 if($f->is_primary()){
+                     $data[$f->get_name()] = $this->table->get_pk_type() === 'UUID' ? Str::guid() : 1;
+                     continue;
+                 }
+
+                 $data[$f->get_name()] = $f->get_default();
+             }
+         }
 
          $user_id = null;
 
@@ -724,20 +677,40 @@ abstract class Model implements ITableSchema, IModel, JsonSerializable {
              $user_id = ActorContext::actor()->actor_id();
          }
 
-     	 //inject creator and modifier fields, created and modified date time fields and deleted fields
-	 	 if($this->table->has_user_audit()){
-	 	 	 $data['author'] = $user_id;
-	 	 	 $data['modifier'] = $user_id;
-	 	 }
-	 	 if($this->table->has_timestamps()){
-	 	 	 $data['created_at'] = time();
-	 	 	 $data['modified_at'] = time();
-	 	 }
-	 	 if($this->table->has_soft_delete()){
-	 	 	 $data['is_removed'] = 0;
-	 	 	 $data['remover'] = null;
-	 	 	 $data['removed_at'] = null;
-	 	 }
+         //inject creator and modifier fields, created and modified date time fields and deleted fields
+         if($this->table->has_user_audit()){
+             $data['author'] = $user_id;
+             $data['modifier'] = $user_id;
+         }
+
+         if($this->table->has_timestamps()){
+             $data['created_at'] = time();
+             $data['modified_at'] = time();
+         }
+
+         if($this->table->has_soft_delete()){
+             $data['is_removed'] = 0;
+             $data['remover'] = null;
+             $data['removed_at'] = null;
+         }
+     }
+
+     private function fill_update_defaults(array &$data){
+
+         //Inject modifier and modified date time fields
+         if($this->table->has_user_audit()){
+             $user_id = null;
+
+             if(!ActorContext::is_system()){
+                 $user_id =  ActorContext::actor()->actor_id();
+             }
+
+             $data['modifier'] = $user_id;
+         }
+         
+         if($this->table->has_timestamps()){
+             $data['modified_at'] = time();
+         }
      }
 
      private function fill_computed_values(array &$data){
@@ -748,6 +721,7 @@ abstract class Model implements ITableSchema, IModel, JsonSerializable {
              }
 
              $compute_callback = $f->get_compute();
+
              if($compute_callback){
                  $field_name = $f->get_name();
                  $data[$field_name] = $compute_callback((Object)$data);
@@ -770,12 +744,14 @@ abstract class Model implements ITableSchema, IModel, JsonSerializable {
      }
 
      private function run_data_normalization(array &$data){
+
          foreach($this->table->get_clean_fields() as $f){
              if(!in_array($f->get_name(), $this->table->get_defined_field_names())){
                  continue;
              }
 
              $normalize_callback = $f->get_normalize();
+
              if($normalize_callback){
                  $field_name = $f->get_name();
                  $data[$field_name] = $normalize_callback($data[$field_name], (Object)$data);
@@ -795,7 +771,9 @@ abstract class Model implements ITableSchema, IModel, JsonSerializable {
       *                       the model
       * */
      private function assert_correct_fields(array $data){
-     	 $model_field_names = array_keys($this->table->get_field_column_refs());
+     	 
+         $model_field_names = array_keys($this->table->get_field_column_refs());
+
      	 foreach(array_keys($data) as $dk){
      	 	 if(!in_array($dk, $model_field_names)){
      	 		 throw new UndefinedFieldException('The key: '.$dk.' is not a field on this model!');
@@ -811,7 +789,7 @@ abstract class Model implements ITableSchema, IModel, JsonSerializable {
       * @param bool  $with_computed - whether to leave out computed fields or not
       * */
      private function run_data_validation(array &$data, bool $with_computed = true){
-     	 
+        
      	 $errors = [];
 
      	 foreach($data as $field_name => $field_value){
@@ -840,58 +818,13 @@ abstract class Model implements ITableSchema, IModel, JsonSerializable {
          }
 	 }
 
-	 public function get_update_data($data, $data_state = null, $skip_validation = false){
-	 	 $column_refs = $this->table->get_table_column_names();
-
-	 	 //convert any values coming in with column names to field names
-	 	 $data = $this->format_data($data);
-
-         //ensure all the data keys are column names or fields defined on model
-	 	 $this->assert_correct_fields($data);
-
-         //run validation on the data
-         $this->run_data_validation($data, true);
-
-         //strip the primary key field, navigtaional and virtual fields, and the deleted field
-	 	 unset($data[$this->table->get_is_removed_column()]);
-	 	 //unset($data[$this->table->get_pk_name()]);
-	 	 $actual_fields = array_keys($column_refs);
-
-         $clean_data = [];
-     	 foreach(array_keys($data) as $_dk){
-     	 	 if(in_array($_dk, $actual_fields)){
-     	 	 	 $clean_data[$_dk] = $data[$_dk];
-     	 	 }
-     	 }
-     	 $data = $clean_data;
-
-     	 //Inject modifier and modified date time fields
-	 	 if($this->table->has_user_audit()){
-             $user_id = null;
-
-             if(!ActorContext::is_system()){
-                 $user_id =  ActorContext::actor()->actor_id();
-             }
-
-	 	 	 $data['modifier'] = $user_id;
-	 	 }
-	 	 if($this->table->has_timestamps()){
-	 	 	 $data['modified_at'] = time();
-	 	 }
-
-	 	 //Make sure data only uses db column names.
-	 	 $data = $this->format_data($data, 'columns');
-
-	 	 //Prepare file data.
-	 	 $file_data = $this->prepare_file_data($data, $data_state);
-
-	 	 return [$data, $file_data];
-	 }
-
      //change the connection right before an operation
 	 public static function using(string $connection){
-	 	 $model_instance = self::make();
+	 	 
+         $model_instance = self::make();
+
 	 	 $model_instance->set_connection($connection);
+
          return new ModelProxy($model_instance);
      }
 
@@ -904,13 +837,18 @@ abstract class Model implements ITableSchema, IModel, JsonSerializable {
 
      //add new row(s) to database or batch create new instances
 	 public static function create(array $data) : CreateManager {
-	 	 $model_instance = new static(...$data);
+	 	 
+         $model_instance = new static(...$data);
+
 	 	 $model_instance->set_connection();
+
 	 	 return new CreateManager($model_instance);
 	 }
 
      public static function create_many(array $data) : CreateManager {
+
          $model_class = get_called_class();
+
          $collection_class = $model_class::collection_class();
 
          //assert data is valid
@@ -945,10 +883,26 @@ abstract class Model implements ITableSchema, IModel, JsonSerializable {
 
 	 //update exisitng rows (s)
 	 public static function update(array $data){
-	 	 $model_instance = self::make();
+
+         self::$is_updating = true;
+	 	 
+         $model_instance = new static(...$data);
+
 	 	 $model_instance->set_connection();
-	 	 return new UpdateManager($model_instance, $data);
+
+	 	 return new UpdateManager($model_instance);
 	 }
+
+     public static function update_many(array $data){
+
+         self::$is_updating = true;
+         
+         $model_instance = new static(...$data);
+
+         $model_instance->set_connection();
+
+         return new UpdateManager($model_instance, true);
+     }
 
 	 //delete one or more rows
      public static function delete(?bool $permanently = null){

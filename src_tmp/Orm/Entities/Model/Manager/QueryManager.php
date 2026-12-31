@@ -54,6 +54,12 @@ class QueryManager {
 	 public function get_model_class(){
 	 	 return $this->model instanceof ModelCollection ? $this->model[0]::class : $this->model::class;
 	 }
+
+	 public function get_primary_key_column(){
+	 	 return $this->model instanceof ModelCollection ? 
+	 	 $this->model[0]->table->get_field_column_refs()[$this->model[0]->table->get_pk_name()] :
+	 	 $this->model->table->get_field_column_refs()[$this->model->table->get_pk_name()];
+	 }
 }
 
 

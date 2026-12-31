@@ -126,7 +126,7 @@ class MySqlDriver extends DbDriver {
              $manager->get_query_reference_map(), 
              $manager->get_configurations()
          );
-         $clean_data = $manager->get_clean_data();
+         $clean_data = $manager->get_data();
          $data = $where_clause->data ? array_merge(array_values($clean_data), $where_clause->data) : array_values($clean_data);
          $database = $this->config->get_database();
          $table = $manager->table_name();

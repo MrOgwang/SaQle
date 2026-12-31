@@ -9,16 +9,28 @@ final class ModelProxy {
      ){}
 
      public function create(array $data) : CreateManager {
-         $this->model_instance->initialize_model_data($data, false);
+         
+         $this->model_instance->initialize_model_data($data);
+
          return new CreateManager($this->model_instance);
+     }
+
+     public function update(array $data): UpdateManager {
+
+         $this->model_instance->initialize_model_data($data, true);
+
+         return new UpdateManager($this->model_instance);
+     }
+
+     public function update_many(array $data): UpdateManager {
+
+         $this->model_instance->initialize_model_data($data, true);
+
+         return new UpdateManager($this->model_instance, true);
      }
 
      public function get($tablealiase = null, $tableref = null): ReadManager {
          return new ReadManager($this->model_instance, $tablealiase, $tableref);
-     }
-
-     public function update(array $data): UpdateManager {
-         return new UpdateManager($this->model_instance, $data);
      }
 
      public function delete(bool $permanently = false): DeleteManager {

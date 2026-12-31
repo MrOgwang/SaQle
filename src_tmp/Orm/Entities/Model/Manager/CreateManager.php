@@ -4,9 +4,11 @@ declare(strict_types = 1);
 namespace SaQle\Orm\Entities\Model\Manager;
 
 use SaQle\Core\Exceptions\Model\InsertOperationFailedException;
-use SaQle\Orm\Entities\Model\Manager\Containers\DataContainer;
-use SaQle\Core\Assert\Assert;
-use SaQle\Orm\Entities\Model\Manager\Utils\{EventUtils, ImageUtils};
+use SaQle\Orm\Entities\Model\Manager\Utils\{
+	 EventUtils, 
+	 ImageUtils,
+	 SaveUtils
+};
 use SaQle\Core\Events\ModelEventPhase;
 use SaQle\Orm\Entities\Model\Schema\Model;
 use SaQle\Orm\Entities\Model\Collection\ModelCollection;
@@ -17,7 +19,7 @@ use Exception;
 use PDO;
 
 class CreateManager extends QueryManager {
-	 use ImageUtils, EventUtils;
+	 use ImageUtils, EventUtils, SaveUtils;
 
 	 public function __construct(IModel $model){
 	 	 parent::__construct($model);
@@ -29,62 +31,14 @@ class CreateManager extends QueryManager {
 	 	 }
 	 }
 
-	 private function swap_properties_with_columns(array $data){
-	 	 $clean_fields = $this->model instanceof ModelCollection ? 
-	 	 $this->model[0]->table->get_clean_fields() :
-	 	 $this->model->table->get_clean_fields();
-
-     	 $swapped = [];
-     	 foreach($clean_fields as $pk => $pv){
-     	 	 $ck = $clean_fields[$pk]->get_column();
-     	 	 if(array_key_exists($ck, $data) || array_key_exists($pk, $data)){
-     	 	 	 $swapped[$ck] = $data[$ck] ?? ($data[$pk] ?? null);
-     	 	 }
-     	 }
-
-     	 return $swapped;
-     }
-
      private function is_multiple_inserts(){
      	 return $this->model instanceof ModelCollection;
      }
-
-     private function extract_data(string $type = 'data'){
-     	 $origianl_data = $type === 'data' ? $this->model->get_insert_data() : $this->model->get_file_references();
-	 	 if(is_assoc($origianl_data)){
-             return $this->swap_properties_with_columns($origianl_data);
-         }
-
-         $data = [];
-         foreach($origianl_data as $d){
-         	 $data[] = $this->swap_properties_with_columns($d);
-         }
-
-	 	 return $data;
-     }
-
-	 public function get_data(){
-	 	 return $this->extract_data('data');
-	 }
-
-	 public function get_files(){
-	 	 return $this->extract_data('files');
-	 }
-
-	 public function get_upload_session(){
-	 	 return $this->model->get_upload_session();
-	 }
 
 	 public function get_duplicate_action(){
 	 	 return $this->model instanceof ModelCollection ? 
 	 	 $this->model[0]->table->get_action_on_duplicate() :
 	 	 $this->model->table->get_action_on_duplicate();
-	 }
-
-	 public function get_primary_key_column(){
-	 	 return $this->model instanceof ModelCollection ? 
-	 	 $this->model[0]->table->get_field_column_refs()[$this->model[0]->table->get_pk_name()] :
-	 	 $this->model->table->get_field_column_refs()[$this->model->table->get_pk_name()];
 	 }
 
 	 public function get_primary_key_type(){
@@ -151,7 +105,7 @@ class CreateManager extends QueryManager {
               * this is clearly looked at.
               * */
 		 	 if(!$multiple){
-		 	 	 $file_commiter->commit($this->model, $this->get_files(), $this->get_upload_session(), $result);
+		 	 	 $file_commiter->commit($this->model, $this->get_files(), $result);
 		 	     $saved_files = $file_commiter->get_comitted_files();
 
 		 	     //update created row
@@ -166,33 +120,6 @@ class CreateManager extends QueryManager {
      	 }catch(Exception $ex){
      	 	 throw $ex;
      	 }
-	 }
-
-	 private function update_files($created_row, $saved_files){
-	 	 if($saved_files){
-	 	 	 
-             $set_parts = [];
-             $params = [];
-
-			 foreach($saved_files as $column => $value){
-			     $set_parts[] = "{$column} = ?";
-			     $params[] = $value;
-			 }
-
-             $model_class = $this->get_model_class();
-             $table_name = $this->table_name();
-             $pk_name = $this->get_primary_key_column();
-             $pk_value = $created_row->$pk_name;
-
-             $sql = "UPDATE {$table_name} SET ".implode(', ', $set_parts). " WHERE {$pk_name} = ?";
-
-             $params[] = $pk_value;
-             $updated = $model_class::run($sql, 'update', $params)->now();
-
-             return $model_class::get()->where($pk_name, $pk_value)->first_or_null();
-	 	 }
-
-	 	 return $created_row;
 	 }
 
 	 private function get_created_rows($statement){
