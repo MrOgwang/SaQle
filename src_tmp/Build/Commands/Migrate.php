@@ -101,7 +101,7 @@ class Migrate extends Command {
          ];
 
          if($tenant_id){
-             $migration['tenant_id'] = $tenant_id;
+             $migration['tenant'] = $tenant_id;
          }
 
          return $model::using(system_connection())->create($migration)->now();

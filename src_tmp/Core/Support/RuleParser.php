@@ -62,9 +62,7 @@ final class RuleParser {
              'true'  => true,
              'false' => false,
              'null'  => null,
-             default => is_numeric($value)
-                ? (str_contains($value, '.') ? (float)$value : (int)$value)
-                : $value
+             default => is_numeric($value) ? (str_contains($value, '.') ? (float)$value : (int)$value) : $value
          };
      }
 }

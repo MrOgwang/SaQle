@@ -135,7 +135,7 @@ final class ActionExecutor {
          
          $controller = $component->get_controller();
          
-         $instance = new $controller();
+         $instance = resolve($controller);
 
          $args = array_values(new ParameterResolver($request)->resolve($instance, $component->get_method()));
 
